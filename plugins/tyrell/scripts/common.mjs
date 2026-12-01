@@ -6,9 +6,9 @@
  * it off): the card for a published version from jsDelivr, then unpkg, then
  * the newest card; npm dist-tags. Only the package name and a version go out.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, relative } from 'node:path'
+import { dirname, join, relative, sep } from 'node:path'
 
 export const CACHE = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'tyrell-agents')
 const SESSIONS = join(CACHE, 'sessions')
@@ -192,6 +192,65 @@ export function saveSession(id, state) {
 
 export function loadSession(id) {
   return id ? readJson(sessionFile(id)) : null
+}
+
+/** Files Claude wrote this session, one path per line, collected by track.mjs. */
+const touchedFile = (id) => sessionFile(id).replace(/\.json$/, '.touched')
+
+export function trackTouched(id, file) {
+  mkdirSync(SESSIONS, { recursive: true })
+  appendFileSync(touchedFile(id), `${file}\n`)
+}
+
+/** The files written since the last call; takes them, so each is checked once. */
+export function takeTouched(id) {
+  const taken = `${touchedFile(id)}.${process.pid}`
+  try { renameSync(touchedFile(id), taken) } catch { return [] }
+  const files = [...new Set(readFileSync(taken, 'utf8').split('\n').filter(Boolean))]
+  rmSync(taken, { force: true })
+  return files
+}
+
+/** gitignore-style glob: `dir/**`, `*` within a segment, `**` across; no slash = any depth. */
+function globRegex(pattern) {
+  const p = pattern.replace(/^\.?\//, '')
+  const anchored = p.replace(/\/$/, '').includes('/')
+  const body = p.replace(/\/$/, '').replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*\*/g, '\0').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]').replace(/\0/g, '.*')
+  return new RegExp(`^${anchored ? '' : '(?:.*/)?'}${body}(?:/|$)`)
+}
+
+/**
+ * Whether the lint skips a file. Off for the whole session with TYRELL_LINT=off.
+ * Per directory, a `.tyrell.json` in the file's directory or any parent:
+ * { "lint": false } turns it off below that directory (the nearest file that
+ * sets "lint" wins), and "ignore": ["tooling/portal/**", "core/**"] skips
+ * paths relative to that file's directory. Files under a dot-directory
+ * (.git, .stversions, .scratch...) are always skipped.
+ */
+export function lintSkipper() {
+  if (/^(off|0|false|no)$/i.test(process.env.TYRELL_LINT || '')) return () => true
+  const configs = new Map()
+  const configAt = (dir) => {
+    if (!configs.has(dir)) {
+      const c = readJson(join(dir, '.tyrell.json'))
+      configs.set(dir, c && { lint: c.lint, ignore: (Array.isArray(c.ignore) ? c.ignore : []).map(globRegex) })
+    }
+    return configs.get(dir)
+  }
+  return (file) => {
+    if (/(^|[\\/])\.[^\\/]+[\\/]/.test(file)) return true
+    let lintDecided = false
+    for (let dir = dirname(file); ; dir = dirname(dir)) {
+      const c = configAt(dir)
+      if (c) {
+        if (!lintDecided && typeof c.lint === 'boolean') { if (!c.lint) return true; lintDecided = true }
+        const rel = relative(dir, file).split(sep).join('/')
+        if (c.ignore.some((r) => r.test(rel))) return true
+      }
+      if (dirname(dir) === dir) return false
+    }
+  }
 }
 
 export function pruneSessions(days = 7) {

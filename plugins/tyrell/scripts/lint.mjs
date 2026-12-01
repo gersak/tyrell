@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Stop: check the UI files changed since the last check for hand-rolled
- * controls, raw colors and removed Tyrell API, and hand the findings back to
- * Claude (exit 2) once per turn. A line carrying `tyrell-ignore` is skipped.
- * Runs only in sessions where session-start found Tyrell.
+ * Stop: check the UI files Claude wrote since the last check (recorded by
+ * track.mjs) for hand-rolled controls, raw colors and removed Tyrell API, and
+ * hand the findings back to Claude (exit 2) once per turn. Never looks at
+ * files another session, the user or a sync tool changed. Skips what
+ * lintSkipper() rules out (TYRELL_LINT=off, .tyrell.json, dot-directories)
+ * and lines carrying `tyrell-ignore`. Runs only in sessions where
+ * session-start found Tyrell.
  */
-import { execFileSync } from 'node:child_process'
-import { statSync } from 'node:fs'
-import { extname, join, relative } from 'node:path'
-import { loadSession, readInput, readText, saveSession, sourceFiles } from './common.mjs'
+import { extname, relative } from 'node:path'
+import { lintSkipper, loadSession, readInput, readText, takeTouched } from './common.mjs'
 
 const MAX_SHOWN = 40
 const CONTROL = '(?:btn|pill|chip|badge|seg|segmented|drawer)'
@@ -97,38 +98,16 @@ function lintLine(line, kind) {
   return found
 }
 
-function changedFiles(root) {
-  try {
-    const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 })
-    const top = git('rev-parse', '--show-toplevel').trim()
-    const parts = git('status', '--porcelain', '--untracked-files=all', '-z').split('\0').filter(Boolean)
-    const files = []
-    for (let i = 0; i < parts.length; i++) {
-      const entry = parts[i]
-      const status = entry.slice(0, 2)
-      if (status[0] === 'R' || status[0] === 'C') i++ // -z puts the old path next
-      if (!status.includes('D')) files.push(join(top, entry.slice(3)))
-    }
-    return files
-  } catch {
-    return [...sourceFiles(root, { maxFiles: 2000 })]
-  }
-}
-
-const mtime = (f) => { try { return statSync(f).mtimeMs } catch { return 0 } }
-
 try {
   const input = await readInput()
   const state = loadSession(input.session_id)
   // stop_hook_active: Claude is already answering this hook's findings; one round per turn.
   if (state && !input.stop_hook_active) {
-    const since = state.lastCheck
-    saveSession(input.session_id, { ...state, lastCheck: Date.now() })
-
+    const skip = lintSkipper()
     const findings = []
-    for (const file of changedFiles(state.root)) {
+    for (const file of takeTouched(input.session_id)) {
       const kind = kindOf(file)
-      if (!kind || /\.min\.|[\\/](vendor|dist|build|target|node_modules|cljs-runtime)[\\/]/.test(file) || mtime(file) <= since) continue
+      if (!kind || /\.min\.|[\\/](vendor|dist|build|target|node_modules|cljs-runtime)[\\/]/.test(file) || skip(file)) continue
       const text = readText(file, 300 * 1024)
       if (!text) continue
       text.split('\n').forEach((line, i) => {
@@ -138,14 +117,14 @@ try {
     }
 
     if (findings.length) {
-      let out = `Tyrell lint: ${findings.length} issue(s) in files changed this turn (the Tyrell rules card explains each).\n`
+      let out = `Tyrell lint: ${findings.length} issue(s) in files you changed this turn (the Tyrell rules card explains each).\n`
       let last = null
       for (const f of findings.slice(0, MAX_SHOWN)) {
         if (f.file !== last) { out += `${relative(state.root, f.file)}\n`; last = f.file }
         out += `  ${f.line}: ${f.msg}\n      ${f.src}\n`
       }
       if (findings.length > MAX_SHOWN) out += `…and ${findings.length - MAX_SHOWN} more.\n`
-      out += 'Fix them, or keep a line on purpose by adding a `tyrell-ignore` comment to it.\n'
+      out += 'Fix them, or keep a line on purpose with a `tyrell-ignore` comment on it. A part of the project that deliberately does not use Tyrell goes in a `.tyrell.json` "ignore" list (ask the user first).\n'
       process.stderr.write(out)
       process.exit(2)
     }

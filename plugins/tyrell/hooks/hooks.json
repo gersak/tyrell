@@ -8,6 +8,14 @@
         ]
       }
     ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/track.mjs\"", "timeout": 5 }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
