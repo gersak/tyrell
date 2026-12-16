@@ -32,7 +32,7 @@ try {
       if (!card.exact) lines.push(`${found.version} ships no card of its own; this one is from ${card.from}. Where they differ, that version's guides and CHANGELOG win.`)
       lines.push('', card.text)
     } else if (!imported) {
-      lines.push(`Its rules card couldn't be loaded. Use the Tyrell component for every control (never hand-rolled buttons, pills, selects, modals) and colors from Tyrell classes only. Docs: https://gersak.github.io/tyrell/llms.txt`)
+      lines.push(`Its rules card couldn't be loaded. Use the Tyrell component for every control (never hand-rolled buttons, pills, selects, modals) and colors from Tyrell classes only. Docs: https://gersak.github.io/tyrell/llms.txt; example apps: https://gersak.github.io/tyrell/templates/index.html`)
     } else if (!newer) {
       lines.length = 0 // CLAUDE.md already carries the card and there's no news
     }

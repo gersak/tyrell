@@ -802,6 +802,10 @@
 
 (defn header-actions []
   [:div.flex.items-center.gap-2.flex-shrink-0
+   ;; Static pages outside the SPA router, so a plain link with the deploy base.
+   [:a.px-2.py-1.rounded-md.text-sm.font-medium.ty-text.hover:ty-text-primary.transition-colors
+    {:href (str (when-not (str/blank? ROUTER_BASE) (str "/" ROUTER_BASE)) "/templates/index.html")}
+    "App starters"]
    ;; ty colors have hover: variants but no group-hover:, so the button carries
    ;; the hover color and the icon + label inherit it.
    [:button.inline-flex.items-center.gap-2.rounded-md.border.ty-border.ty-elevated.ty-text-.cursor-pointer.transition-colors.hover:ty-border-primary.hover:ty-text-primary

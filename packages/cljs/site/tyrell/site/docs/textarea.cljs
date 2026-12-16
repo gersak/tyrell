@@ -313,7 +313,8 @@ ta.addEventListener('change', (e) => save(e.detail.value));"]
                    :button [:ty-button {:size "sm" :flavor "primary"} "Publish"])]]))
 
    (api-section
-    {:properties validation-properties
+    {:properties (into [["validate" "(value, validity) => string" "Your own rule, run on every change after the built-in ones. A message fails the field and shows under it; '' passes."]]
+                       validation-properties)
      :attributes ["Value"
                   ["value" "string" "\"\"" "Current text."]
                   ["name" "string" "Form field name."]

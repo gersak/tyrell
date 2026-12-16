@@ -248,7 +248,7 @@ describe(`React ${React.version} wrappers`, () => {
     ['TyInput', <TyInput className="w" label="Email" type="email" />, 'ty-input', { label: 'Email', type: 'email' }],
     ['TyInput rules', <TyInput className="w" pattern="[a-z]+" minLength={2} maxLength={8} />, 'ty-input', { pattern: '[a-z]+', minlength: '2', maxlength: '8' }],
     ['TyInput range', <TyInput className="w" type="currency" min={1} max={99} />, 'ty-input', { min: '1', max: '99' }],
-    ['TyInput messages', <TyInput className="w" tooShortMessage="Short" tooLongMessage="Long" />, 'ty-input', { 'too-short-message': 'Short', 'too-long-message': 'Long' }],
+    ['TyInput messages', <TyInput className="w" tooShortMessage="Short" tooLongMessage="Long" patternMessage="Letters only" />, 'ty-input', { 'too-short-message': 'Short', 'too-long-message': 'Long', 'pattern-message': 'Letters only' }],
     ['TyIcon', <TyIcon className="w" name="check" size="lg" />, 'ty-icon', { name: 'check', size: 'lg' }],
     ['TyStep', <TyStep className="w" id="one" label="One" status="completed" />, 'ty-step', { label: 'One', status: 'completed' }],
     ['TyResizeObserver', <TyResizeObserver className="w" id="r" />, 'ty-resize-observer', { id: 'r' }],

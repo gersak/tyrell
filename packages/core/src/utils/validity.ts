@@ -451,3 +451,45 @@ export function lengthValidity(
   }
   return result;
 }
+
+const VALIDITY_KEYS = [
+  'valueMissing', 'typeMismatch', 'patternMismatch', 'tooLong', 'tooShort',
+  'rangeUnderflow', 'rangeOverflow', 'stepMismatch', 'badInput',
+] as const;
+
+/** What a field's `validate` function sees: the built-in rules' result. */
+export type ValidateState = Readonly<Record<typeof VALIDITY_KEYS[number] | 'valid', boolean>>;
+
+/**
+ * A field's `validate` property: return a message to fail the field, '' (or
+ * nothing) to pass. It gets the value and the built-in rules' result, so it
+ * can add rules of its own and reword a built-in failure.
+ */
+export type Validator = (value: string, validity: ValidateState) => string | null | undefined | void;
+
+/**
+ * Run `validate` over the built-in result. A message it returns fails the
+ * field (customError) and is the message shown; '' keeps the built-in
+ * result, so it can never make a failing built-in rule pass. A validator
+ * that throws is reported and counts as passing: a bug in it shouldn't
+ * lock the user out of the form.
+ */
+export function withValidator(
+  validate: Validator | null,
+  value: string,
+  flags: ValidityStateFlags,
+  message?: string,
+): { flags: ValidityStateFlags; message?: string } {
+  if (!validate) return { flags, message };
+  const state = Object.fromEntries(VALIDITY_KEYS.map((k) => [k, !!flags[k]])) as Record<string, boolean>;
+  state.valid = !VALIDITY_KEYS.some((k) => state[k]);
+  let custom: unknown;
+  try {
+    custom = validate(value, Object.freeze(state) as ValidateState);
+  } catch (e) {
+    console.error('[tyrell] validate() threw; the field counts as passing it.', e);
+    return { flags, message };
+  }
+  if (typeof custom !== 'string' || custom === '') return { flags, message };
+  return { flags: { ...flags, customError: true }, message: custom };
+}

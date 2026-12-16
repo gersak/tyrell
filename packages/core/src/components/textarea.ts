@@ -13,7 +13,7 @@ import { ensureStyles } from '../utils/styles.js'
 import { textareaStyles } from '../styles/textarea.js'
 import { CustomScrollbar, isCustomScrollbarEnabled } from '../utils/custom-scrollbar.js'
 import { customScrollbarStyles } from '../styles/custom-scrollbar.js'
-import { nativeMessage, lengthValidity, toLimit } from '../utils/validity.js'
+import { nativeMessage, lengthValidity, toLimit, withValidator, type Validator } from '../utils/validity.js'
 import { REQUIRED_ICON_SVG } from '../utils/icons.js'
 
 /** For typing TyComponent only — actual state lives in private fields. */
@@ -185,6 +185,7 @@ export class TyTextarea extends TyComponent<TextareaState> implements TyTextarea
   private _scrollbar: CustomScrollbar | null = null
 
   private _isFocused = false
+  private _validate: Validator | null = null
 
   constructor() {
     super()  // TyComponent handles attachInternals() and attachShadow()
@@ -226,6 +227,14 @@ export class TyTextarea extends TyComponent<TextareaState> implements TyTextarea
 
   get value(): string { return this.getProperty('value') }
   set value(v: string) { this.setProperty('value', v) }
+
+  /** Your own rule, run after the built-in ones on every change: return a
+   *  message to fail the field, '' to pass. See utils/validity.ts withValidator. */
+  get validate(): Validator | null { return this._validate }
+  set validate(fn: Validator | null) {
+    this._validate = typeof fn === 'function' ? fn : null
+    this.updateValidity()
+  }
 
   get name(): string { return this.getProperty('name') }
   set name(v: string) { this.setProperty('name', v) }
@@ -698,9 +707,9 @@ export class TyTextarea extends TyComponent<TextareaState> implements TyTextarea
     const current = ta ? ta.value : String(this.value ?? '')
     if (current.trim() === '') {
       if (this.required) {
-        this.applyValidity({ valueMissing: true }, nativeMessage('textarea', { required: true }), ta ?? undefined)
+        this.applyRules(current, { valueMissing: true }, nativeMessage('textarea', { required: true }), ta)
       } else {
-        this.applyValidity({})
+        this.applyRules(current, {}, undefined, ta)
       }
       return
     }
@@ -710,7 +719,13 @@ export class TyTextarea extends TyComponent<TextareaState> implements TyTextarea
       tooShortMessage: this.tooShortMessage,
       tooLongMessage: this.tooLongMessage,
     }, ta)
-    this.applyValidity({ tooShort: !!tooShort, tooLong: !!tooLong }, tooShort ?? tooLong, ta ?? undefined)
+    this.applyRules(current, { tooShort: !!tooShort, tooLong: !!tooLong }, tooShort ?? tooLong, ta)
+  }
+
+  /** The built-in result, then the `validate` function over it. */
+  private applyRules(value: string, flags: ValidityStateFlags, message: string | undefined, ta: HTMLTextAreaElement | null): void {
+    const result = withValidator(this._validate, value, flags, message)
+    this.applyValidity(result.flags, result.message, ta ?? undefined)
   }
 }
 

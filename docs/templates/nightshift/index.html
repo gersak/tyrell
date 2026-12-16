@@ -1,0 +1,1595 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Night shift · Tyrell template</title>
+    <script>
+      // Dark first: light only when the visitor picked it.
+      if (localStorage.getItem("theme") !== "light") document.documentElement.classList.add("dark");
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Space+Grotesk:wght@500..700&display=swap" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/dist/tyrell.js"></script>
+    <script type="module" src="icons.js"></script>
+
+    <style>
+      /* Layout and the pieces Tyrell leaves to you (shell, menus, cards, tables,
+         accordions, popovers). Colors are --ty-* tokens only, so light/dark and
+         theme seeds just work. Controls are Tyrell components, never styled here. */
+      :root {
+        --tpl-font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --tpl-display: var(--tpl-font);
+        --tpl-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --tpl-radius: 10px;
+        --tpl-radius-sm: 6px;
+        --tpl-gap: 20px;
+        --tpl-pad: 20px;
+        --tpl-sidebar: 248px;
+        --tpl-topbar: 60px;
+        --tpl-page-max: 1280px;
+        --tpl-shadow: 0 1px 2px oklch(0 0 0 / 0.05), 0 1px 3px oklch(0 0 0 / 0.04);
+        --tpl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+        interpolate-size: allow-keywords;
+      }
+
+      html.dark {
+        --tpl-shadow: 0 1px 2px oklch(0 0 0 / 0.4);
+      }
+
+      /* ---------- Base ---------- */
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+
+      /* Popups lock scrolling (overflow: hidden on <html>). Reserving the scrollbar's
+         space keeps the page and fixed elements from jumping sideways when they open. */
+
+      html {
+        scrollbar-gutter: stable;
+      }
+
+      body {
+        min-height: 100dvh;
+        font-family: var(--tpl-font);
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--ty-text);
+        background: var(--ty-surface-canvas);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-family: var(--tpl-display);
+        color: var(--ty-text-strong);
+        letter-spacing: -0.011em;
+        line-height: 1.25;
+        text-wrap: balance;
+      }
+
+      p {
+        margin: 0;
+        text-wrap: pretty;
+      }
+
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--ty-color-primary);
+        outline-offset: 2px;
+      }
+
+      ::selection {
+        background: var(--ty-bg-primary-bold);
+      }
+
+      .muted {
+        color: var(--ty-text-soft);
+      }
+
+      .faint {
+        color: var(--ty-text-faint);
+      }
+
+      .mono {
+        font-family: var(--tpl-mono);
+        font-size: 0.92em;
+      }
+
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ---------- Layout helpers ---------- */
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .stack {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--tpl-gap);
+        min-width: 0;
+      }
+
+      .spacer {
+        flex: 1;
+      }
+
+      /* Main + aside: 2/3 + 1/3, stacks below 1100px */
+
+      .split {
+        display: grid;
+        gap: var(--tpl-gap);
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        align-items: start;
+      }
+
+      @media (max-width: 1100px) {
+        .split {
+            grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* ---------- App shell: sidebar + main ---------- */
+
+      .app {
+        display: grid;
+        grid-template-columns: var(--tpl-sidebar) minmax(0, 1fr);
+        min-height: 100dvh;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px 12px;
+        overflow-y: auto;
+        background: var(--ty-surface-elevated);
+        border-right: 1px solid var(--ty-elevated-border);
+      }
+
+      .sidebar-footer {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .main {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: var(--tpl-topbar);
+        padding: 10px 28px;
+        background: color-mix(in oklab, var(--ty-surface-canvas) 82%, transparent);
+        backdrop-filter: saturate(1.4) blur(12px);
+        -webkit-backdrop-filter: saturate(1.4) blur(12px);
+        border-bottom: 1px solid var(--ty-content-border);
+      }
+
+      .page {
+        width: 100%;
+        max-width: var(--tpl-page-max);
+        margin: 0 auto;
+        padding: 28px;
+        display: grid;
+        /* minmax(0, 1fr): an implicit auto column would grow to the widest table */
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--tpl-gap);
+        align-content: start;
+      }
+
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .page-header h1 {
+        font-size: 26px;
+        font-weight: 650;
+      }
+
+      .page-header p {
+        margin-top: 4px;
+        color: var(--ty-text-soft);
+      }
+
+      .page-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 8px 10px;
+        font-family: var(--tpl-display);
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--ty-text-strong);
+        letter-spacing: -0.01em;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: var(--tpl-radius-sm);
+        color: var(--ty-solid-primary-fg);
+        background: var(--ty-solid-primary);
+        box-shadow: inset 0 -2px 0 oklch(0 0 0 / 0.15);
+      }
+
+      /* Below 900px the sidebar turns into a horizontal strip on top. */
+
+      @media (max-width: 900px) {
+        .app {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .sidebar {
+            position: static;
+            height: auto;
+            flex-direction: row;
+            align-items: center;
+            padding: 8px 12px;
+            overflow-x: auto;
+            border-right: 0;
+            border-bottom: 1px solid var(--ty-elevated-border);
+            scrollbar-width: none;
+        }
+
+        .sidebar .brand {
+            padding: 0 8px 0 0;
+        }
+
+        .sidebar .brand-name,
+          .sidebar .menu-label,
+          .sidebar .sidebar-footer,
+          .sidebar .menu.sidebar-footer,
+          .sidebar .hide-mobile {
+            display: none;
+        }
+
+        .sidebar .menu {
+            display: flex;
+        }
+
+        .sidebar .menu a {
+            white-space: nowrap;
+        }
+
+        .topbar,
+          .page {
+            padding-inline: 16px;
+        }
+      }
+
+      /* Vertical nav: <nav class="menu"><a aria-current="page">…</a></nav> */
+
+      .menu {
+        display: grid;
+        gap: 2px;
+      }
+
+      .menu a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 34px;
+        padding: 6px 10px;
+        border-radius: var(--tpl-radius-sm);
+        font-weight: 500;
+        color: var(--ty-text-soft);
+        transition:
+          background-color 0.15s,
+          color 0.15s;
+      }
+
+      .menu a:hover {
+        color: var(--ty-text-strong);
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .menu a[aria-current="page"],
+      .menu a[aria-current="true"] {
+        color: var(--ty-color-primary-strong);
+        background: var(--ty-bg-primary);
+      }
+
+      .menu a ty-icon {
+        flex: none;
+      }
+
+      .menu a > ty-tag {
+        margin-left: auto;
+      }
+
+      /* Popup menu: put it inside <ty-popup>, items are ghost ty-buttons. */
+
+      .popover {
+        color: var(--ty-text);
+        text-align: left;
+        min-width: 220px;
+        padding: 6px;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-lg);
+      }
+
+      .popover-menu {
+        display: grid;
+        gap: 1px;
+      }
+
+      .popover-menu ty-button {
+        width: 100%;
+        --ty-button-pad-x: 10px;
+      }
+
+      /* Plain items read as text, not muted buttons; slotted icons follow the host color. */
+
+      .popover-menu ty-button:not([flavor]) {
+        color: var(--ty-text);
+        --ty-button-color: var(--ty-text);
+      }
+
+      .popover-menu ty-button[flavor="danger"] {
+        color: var(--ty-color-danger);
+      }
+
+      .popover-menu ty-button::part(button) {
+        justify-content: flex-start;
+      }
+
+      /* Chevron or shortcut in a menu row sits at the right edge
+         (slotted children are flex items of the inner button). */
+
+      .popover-menu ty-button > [slot="end"] {
+        margin-left: auto;
+      }
+
+      .popover-label {
+        padding: 8px 10px 4px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ty-text-faint);
+      }
+
+      /* ty-button's :host display beats the [hidden] attribute */
+
+      .popover-menu [hidden] {
+        display: none;
+      }
+
+      .popover-menu hr,
+      .divider {
+        height: 1px;
+        margin: 6px 0;
+        border: 0;
+        background: var(--ty-floating-border);
+      }
+
+      /* ---------- Cards ---------- */
+
+      .card {
+        min-width: 0;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+        box-shadow: var(--tpl-shadow);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 16px var(--tpl-pad);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .card-header:last-child {
+        border-bottom: 0;
+      }
+
+      .card-header h2,
+      .card-header h3 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .card-header p {
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      .card-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* A card whose first thing is a table or list, edge to edge */
+
+      .card > .table-wrap:last-child .table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      /* Clickable card */
+
+      a.card {
+        display: block;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s,
+          transform 0.2s var(--tpl-ease);
+      }
+
+      a.card:hover {
+        border-color: var(--ty-border-primary);
+        box-shadow: var(--ty-shadow-md);
+        transform: translateY(-2px);
+      }
+
+      /* ---------- Stats / KPIs ---------- */
+
+      .stats {
+        display: grid;
+        gap: var(--tpl-gap);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      }
+
+      /* Phones: KPIs two per row */
+
+      @media (max-width: 640px) {
+        .stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .stat {
+            padding: 14px;
+        }
+
+        .stat-value {
+            font-size: 21px !important;
+        }
+
+        .stat-meta {
+            font-size: 11.5px;
+        }
+      }
+
+      .stat {
+        display: grid;
+        gap: 6px;
+        padding: 18px var(--tpl-pad);
+      }
+
+      .stat-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      .stat-value {
+        font-family: var(--tpl-display);
+        font-size: 28px;
+        font-weight: 650;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        color: var(--ty-text-strong);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stat-meta {
+        font-size: 12.5px;
+        color: var(--ty-text-faint);
+      }
+
+      /* ---------- Tables ---------- */
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13.5px;
+      }
+
+      .table th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 9px 16px;
+        text-align: left;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 550;
+        color: var(--ty-text-soft);
+        background: color-mix(in oklab, var(--ty-surface-elevated), var(--ty-text) 3%);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .table td {
+        padding: 11px 16px;
+        white-space: nowrap;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .table tbody tr {
+        transition: background-color 0.12s;
+      }
+
+      .table tbody tr:hover {
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .table tbody tr[aria-selected="true"] {
+        background: var(--ty-bg-primary-soft);
+      }
+
+      .table tbody tr[hidden] {
+        display: none;
+      }
+
+      .table .num {
+        text-align: right;
+      }
+
+      .table .strong {
+        font-weight: 550;
+        color: var(--ty-text-strong);
+      }
+
+      /* ---------- Accordion: <div class="accordion"><details><summary>… ---------- */
+
+      .accordion {
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+        overflow: hidden;
+      }
+
+      .accordion details + details {
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .accordion summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px var(--tpl-pad);
+        list-style: none;
+        cursor: pointer;
+        font-weight: 550;
+        color: var(--ty-text-strong);
+        transition: background-color 0.15s;
+      }
+
+      .accordion summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .accordion summary::after {
+        content: "";
+        flex: none;
+        width: 7px;
+        height: 7px;
+        margin-left: auto;
+        margin-right: 4px;
+        border-right: 1.5px solid var(--ty-text-soft);
+        border-bottom: 1.5px solid var(--ty-text-soft);
+        transform: translateY(-2px) rotate(45deg);
+        transition: transform 0.25s var(--tpl-ease);
+      }
+
+      .accordion details[open] > summary::after {
+        transform: translateY(2px) rotate(225deg);
+      }
+
+      .accordion summary:hover {
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .accordion details::details-content {
+        block-size: 0;
+        overflow: hidden;
+        transition:
+          block-size 0.3s var(--tpl-ease),
+          content-visibility 0.3s allow-discrete;
+      }
+
+      .accordion details[open]::details-content {
+        block-size: auto;
+      }
+
+      .accordion-body {
+        padding: 0 var(--tpl-pad) 18px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Lists ---------- */
+
+      .list > li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px var(--tpl-pad);
+      }
+
+      .list > li + li {
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .list-text {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .list-text strong {
+        display: block;
+        font-weight: 550;
+        color: var(--ty-text-strong);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .list-text small {
+        display: block;
+        font-size: 12.5px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Avatars ---------- */
+
+      .avatar {
+        --size: 32px;
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        width: var(--size);
+        height: var(--size);
+        border-radius: 50%;
+        font-size: calc(var(--size) * 0.38);
+        font-weight: 650;
+        letter-spacing: 0;
+        overflow: hidden;
+        user-select: none;
+      }
+
+      .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* ---------- Timeline ---------- */
+
+      .timeline {
+        position: relative;
+        display: grid;
+        gap: 18px;
+      }
+
+      .timeline::before {
+        content: "";
+        position: absolute;
+        top: 6px;
+        bottom: 6px;
+        left: 5px;
+        width: 1px;
+        background: var(--ty-border-soft);
+      }
+
+      .timeline > li {
+        position: relative;
+        padding-left: 26px;
+      }
+
+      .timeline > li::before {
+        content: "";
+        position: absolute;
+        top: 5px;
+        left: 1px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--dot, var(--ty-border-bold));
+        box-shadow: 0 0 0 3px var(--ty-surface-elevated);
+      }
+
+      .timeline time {
+        display: block;
+        font-size: 12px;
+        color: var(--ty-text-faint);
+      }
+
+      /* ---------- Bits ---------- */
+
+      .dot {
+        flex: none;
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      kbd,
+      .kbd {
+        display: inline-grid;
+        place-items: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 5px;
+        border-radius: 5px;
+        font-family: var(--tpl-mono);
+        font-size: 11px;
+        color: var(--ty-text-soft);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-border-soft);
+        border-bottom-width: 2px;
+      }
+
+      /* ty-modal is transparent: the panel inside carries surface + radius. */
+
+      .modal-panel {
+        width: min(560px, calc(100vw - 32px));
+        border-radius: calc(var(--tpl-radius) + 4px);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+      }
+
+      .modal-panel > header {
+        padding: 20px 24px 0;
+      }
+
+      .modal-panel > header h2 {
+        font-size: 18px;
+        font-weight: 650;
+      }
+
+      .modal-panel > header p {
+        margin-top: 4px;
+        color: var(--ty-text-soft);
+      }
+
+      .modal-panel > .modal-body {
+        padding: 20px 24px;
+      }
+
+      .modal-panel > footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 14px 24px;
+        border-top: 1px solid var(--ty-floating-border);
+      }
+
+      /* Template switcher pill shown on every template (links back to the gallery) */
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+          *::before,
+          *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+      }
+
+      /* Night shift flavor: one electric violet on true black, crisp status
+         colors, mono everywhere, every corner square. Only these variables
+         and the canvas glow change the look. */
+      :root {
+        --ty-primary-seed: oklch(0.55 0.24 290);
+        --ty-success-seed: oklch(0.5 0.16 158);
+        --ty-warning-seed: oklch(0.5 0.15 72);
+        --ty-danger-seed: oklch(0.5 0.2 20);
+        --ty-neutral-hue: 285;
+        --ty-neutral-chroma: 0.006;
+        --ty-surface-chroma: 0.004;
+        --ty-radius-sm: 0;
+        --ty-radius-base: 0;
+        --ty-radius-md: 0;
+        --ty-radius-lg: 0;
+        --ty-radius-xl: 0;
+        --ty-radius-full: 0;
+        --ty-button-radius-sm: 0;
+        --ty-button-radius-md: 0;
+        --ty-button-radius-lg: 0;
+        --tpl-font: "JetBrains Mono", ui-monospace, monospace;
+        --tpl-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+        --tpl-radius: 0;
+        --tpl-radius-sm: 0;
+        --tpl-gap: 14px;
+        --tpl-pad: 16px;
+        --tpl-sidebar: 60px;
+        --tpl-page-max: 1480px;
+        --tpl-shadow: none;
+      }
+
+      body {
+        font-size: 13px;
+      }
+
+      .avatar,
+      .dot,
+      .timeline > li::before {
+        border-radius: 0;
+      }
+
+      /* Dark: near-black surfaces separated by hairlines, not by lightness */
+      html.dark {
+        --ty-l-surface-canvas: 0.075;
+        --ty-l-surface-content: 0.1;
+        --ty-l-surface-elevated: 0.115;
+        --ty-l-surface-floating: 0.15;
+        --ty-l-surface-input: 0.09;
+        --ty-l-border-content: 0.2;
+        --ty-l-border-elevated: 0.22;
+        --ty-l-border-floating: 0.3;
+        --ty-l-border: 0.3;
+        --ty-l-border-soft: 0.22;
+      }
+
+      /* Canvas: a violet glow from the top edge, fading into black */
+      body {
+        background:
+          radial-gradient(80rem 32rem at 60% -12rem, color-mix(in oklch, var(--ty-color-primary) 26%, transparent), transparent 70%),
+          var(--ty-surface-canvas);
+        background-attachment: fixed;
+      }
+
+      .card {
+        background: color-mix(in oklch, var(--ty-surface-elevated) 88%, transparent);
+      }
+
+      .eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ty-text-faint);
+      }
+
+      /* Icon rail */
+      .sidebar {
+        align-items: center;
+        padding: 12px 8px;
+      }
+
+      .sidebar .brand {
+        padding: 0 0 12px;
+      }
+
+      .sidebar .menu a {
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+      }
+
+      .sidebar .menu a[aria-current="page"] {
+        box-shadow: inset 2px 0 0 var(--ty-color-primary);
+      }
+
+      .topbar {
+        padding-inline: 20px;
+      }
+
+      .wordmark {
+        font-family: var(--tpl-display);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ty-text-strong);
+      }
+
+      .clock {
+        font-variant-numeric: tabular-nums;
+        color: var(--ty-text-soft);
+      }
+
+      .page {
+        padding: 20px;
+      }
+
+      .page-header h1 {
+        font-size: 22px;
+        letter-spacing: 0;
+      }
+
+      .stat-value {
+        font-family: var(--tpl-font);
+        font-size: 24px;
+        font-weight: 600;
+      }
+
+      .card-header {
+        padding-block: 12px;
+      }
+
+      .card-header h2,
+      .card-header h3 {
+        font-family: var(--tpl-font);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      /* Services */
+      .services {
+        display: grid;
+        gap: var(--tpl-gap);
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+      }
+
+      .service {
+        display: grid;
+        gap: 12px;
+        padding: var(--tpl-pad);
+      }
+
+      .service header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .service h3 {
+        font-family: var(--tpl-font);
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+
+      .service dl {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 0;
+      }
+
+      .service dt {
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ty-text-faint);
+      }
+
+      .service dd {
+        margin: 2px 0 0;
+        font-variant-numeric: tabular-nums;
+        color: var(--ty-text-strong);
+      }
+
+      .uptime {
+        display: grid;
+        grid-template-columns: repeat(60, 1fr);
+        gap: 3px;
+        height: 22px;
+      }
+
+      .uptime i {
+        background: var(--ty-color-success);
+        opacity: 0.55;
+      }
+
+      .uptime i.warn {
+        background: var(--ty-color-warning);
+        opacity: 1;
+      }
+
+      .uptime i.down {
+        background: var(--ty-color-danger);
+        opacity: 1;
+      }
+
+      .uptime i:hover {
+        opacity: 1;
+        outline: 1px solid var(--ty-text-strong);
+      }
+
+      .pulse {
+        position: relative;
+      }
+
+      .pulse::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: currentColor;
+        animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+      }
+
+      @keyframes ping {
+        75%,
+        100% {
+          transform: scale(2.4);
+          opacity: 0;
+        }
+      }
+
+      .alert {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 16px;
+        border: 1px solid var(--ty-elevated-border);
+        border-left: 2px solid var(--ty-color-warning);
+        background: linear-gradient(90deg, var(--ty-bg-warning), transparent 60%);
+      }
+
+      /* Live log */
+      .log {
+        margin: 0;
+        padding: 10px 0;
+        font-size: 12px;
+        line-height: 1.7;
+      }
+
+      .log li {
+        display: grid;
+        grid-template-columns: 64px 44px minmax(0, 1fr);
+        gap: 10px;
+        padding: 0 16px;
+        animation: slide-in 0.35s var(--tpl-ease);
+      }
+
+      .log li:hover {
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .log time {
+        color: var(--ty-text-faint);
+      }
+
+      .log .msg {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--ty-text);
+      }
+
+      @keyframes slide-in {
+        from {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+      }
+
+      .tab-panel {
+        height: 100%;
+        overflow-y: auto;
+      }
+
+      .accordion {
+        border: 0;
+        background: transparent;
+      }
+
+      .accordion summary {
+        font-weight: 500;
+      }
+
+      .accordion summary .meta {
+        margin-left: auto;
+        color: var(--ty-text-faint);
+        font-size: 12px;
+      }
+
+      /* Command palette */
+      .palette {
+        width: min(600px, calc(100vw - 32px));
+      }
+
+      .palette .modal-body {
+        padding: 12px;
+      }
+
+      .palette .popover-menu {
+        max-height: 320px;
+        overflow-y: auto;
+        padding: 6px;
+      }
+
+      .palette .popover-menu ty-button kbd {
+        margin-left: auto;
+      }
+
+      .palette .popover-menu ty-button[data-active]::part(button) {
+        color: var(--ty-color-primary-strong);
+        background: var(--ty-bg-primary);
+      }
+
+      .palette-group {
+        padding: 10px 10px 4px;
+      }
+
+      @media (max-width: 900px) {
+        .sidebar .menu a {
+          width: 40px;
+        }
+
+        .hide-mobile {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <!-- Icon rail: every link gets a tooltip -->
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Night shift home">
+          <span class="brand-mark"><ty-icon name="activity" size="sm"></ty-icon></span>
+        </a>
+        <nav class="menu" aria-label="Main">
+          <a href="#" aria-current="page" aria-label="Overview"><ty-icon name="gauge"></ty-icon><ty-tooltip placement="right">Overview</ty-tooltip></a>
+          <a href="#" aria-label="Services"><ty-icon name="server"></ty-icon><ty-tooltip placement="right">Services</ty-tooltip></a>
+          <a href="#" aria-label="Incidents"><ty-icon name="siren"></ty-icon><ty-tooltip placement="right">Incidents</ty-tooltip></a>
+          <a href="#" aria-label="Deploys"><ty-icon name="rocket"></ty-icon><ty-tooltip placement="right">Deploys</ty-tooltip></a>
+          <a href="#" aria-label="Logs"><ty-icon name="scroll-text"></ty-icon><ty-tooltip placement="right">Logs</ty-tooltip></a>
+        </nav>
+        <nav class="menu sidebar-footer" aria-label="Account">
+          <a href="#" aria-label="Settings"><ty-icon name="settings"></ty-icon><ty-tooltip placement="right">Settings</ty-tooltip></a>
+        </nav>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <span class="wordmark">Night shift</span>
+          <span class="faint hide-mobile">/</span>
+          <ty-select value="production" id="env" class="hide-mobile">
+            <ty-tag slot="trigger" size="md" clickable flavor="success"><span class="dot" slot="start"></span><span data-label>production</span> <ty-icon slot="end" name="chevron-down" size="xs"></ty-icon></ty-tag>
+            <ty-option value="production">production</ty-option>
+            <ty-option value="staging">staging</ty-option>
+            <ty-option value="preview">preview</ty-option>
+          </ty-select>
+          <span class="spacer"></span>
+          <span class="clock hide-mobile" id="clock">--:--:-- UTC</span>
+          <ty-button size="md" id="open-palette">
+            <ty-icon slot="start" name="command" size="sm"></ty-icon>
+            <span class="hide-mobile">Commands</span>
+            <kbd slot="end">⌘K</kbd>
+          </ty-button>
+          <ty-button action appearance="ghost" size="md" aria-label="Toggle theme" data-theme-toggle><ty-icon name="sun"></ty-icon></ty-button>
+        </header>
+
+        <main class="page">
+          <div class="page-header">
+            <div>
+              <div class="eyebrow">eu-central-1 · 14 services</div>
+              <h1>Overview</h1>
+            </div>
+            <div class="page-actions">
+              <ty-select value="24h" id="range">
+                <ty-button slot="trigger" size="md"><ty-icon slot="start" name="clock" size="sm"></ty-icon> <span data-label>Last 24 hours</span> <ty-icon slot="end" name="chevron-down" size="sm"></ty-icon></ty-button>
+                <ty-option value="1h">Last hour</ty-option>
+                <ty-option value="24h">Last 24 hours</ty-option>
+                <ty-option value="7d">Last 7 days</ty-option>
+                <ty-option value="30d">Last 30 days</ty-option>
+              </ty-select>
+              <ty-button size="md" flavor="danger"><ty-icon slot="start" name="siren" size="sm"></ty-icon> Declare incident</ty-button>
+            </div>
+          </div>
+
+          <div class="alert" role="status">
+            <ty-icon name="triangle-alert" class="ty-text-warning"></ty-icon>
+            <span><strong class="ty-text+">Degraded performance</strong> <span class="muted">· payments-api p95 latency above 800 ms since 02:14 UTC</span></span>
+            <span class="spacer"></span>
+            <ty-button size="md" appearance="outlined" flavor="warning" id="goto-incident">Open INC-4192</ty-button>
+          </div>
+
+          <section class="stats" aria-label="Golden signals">
+            <div class="card stat">
+              <div class="stat-label">Requests / s</div>
+              <div class="stat-value" id="rps">18,402</div>
+              <div class="stat-meta"><span class="ty-text-success">+4.2%</span> vs. yesterday</div>
+            </div>
+            <div class="card stat">
+              <div class="stat-label">Error rate</div>
+              <div class="stat-value">0.42%</div>
+              <div class="stat-meta"><span class="ty-text-warning">+0.31 pp</span> budget 0.50%</div>
+            </div>
+            <div class="card stat">
+              <div class="stat-label">p95 latency</div>
+              <div class="stat-value ty-text-warning">312 ms</div>
+              <div class="stat-meta">SLO 250 ms</div>
+            </div>
+            <div class="card stat">
+              <div class="stat-label">Open alerts</div>
+              <div class="stat-value">3</div>
+              <div class="stat-meta"><span class="ty-text-danger">1 critical</span> · 2 warning</div>
+            </div>
+          </section>
+
+          <!-- Services: uptime bars are drawn from data-uptime -->
+          <section class="services" aria-label="Services">
+            <article class="card service" data-uptime="57:warn">
+              <header><span class="dot ty-text-success"></span><h3>api-gateway</h3><span class="spacer"></span><ty-tag size="sm" flavor="success" no-pill>Operational</ty-tag><ty-button action appearance="ghost" size="sm" aria-label="Service options" data-service-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></header>
+              <div class="uptime" aria-label="60 day uptime, 99.99%"></div>
+              <dl><div><dt>Uptime</dt><dd>99.99%</dd></div><div><dt>p95</dt><dd>84 ms</dd></div><div><dt>RPS</dt><dd>9.1k</dd></div></dl>
+            </article>
+            <article class="card service" data-uptime="58:down,59:down,52:warn">
+              <header><span class="dot ty-text-warning pulse"></span><h3>payments-api</h3><span class="spacer"></span><ty-tag size="sm" flavor="warning">Degraded</ty-tag><ty-button action appearance="ghost" size="sm" aria-label="Service options" data-service-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></header>
+              <div class="uptime" aria-label="60 day uptime, 99.71%"></div>
+              <dl><div><dt>Uptime</dt><dd>99.71%</dd></div><div><dt>p95</dt><dd class="ty-text-warning">842 ms</dd></div><div><dt>RPS</dt><dd>1.4k</dd></div></dl>
+            </article>
+            <article class="card service" data-uptime="">
+              <header><span class="dot ty-text-success"></span><h3>auth</h3><span class="spacer"></span><ty-tag size="sm" flavor="success">Operational</ty-tag><ty-button action appearance="ghost" size="sm" aria-label="Service options" data-service-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></header>
+              <div class="uptime" aria-label="60 day uptime, 100%"></div>
+              <dl><div><dt>Uptime</dt><dd>100%</dd></div><div><dt>p95</dt><dd>41 ms</dd></div><div><dt>RPS</dt><dd>3.8k</dd></div></dl>
+            </article>
+            <article class="card service" data-uptime="21:down,22:warn">
+              <header><span class="dot ty-text-success"></span><h3>search</h3><span class="spacer"></span><ty-tag size="sm" flavor="success">Operational</ty-tag><ty-button action appearance="ghost" size="sm" aria-label="Service options" data-service-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></header>
+              <div class="uptime" aria-label="60 day uptime, 99.94%"></div>
+              <dl><div><dt>Uptime</dt><dd>99.94%</dd></div><div><dt>p95</dt><dd>126 ms</dd></div><div><dt>RPS</dt><dd>2.2k</dd></div></dl>
+            </article>
+            <article class="card service" data-uptime="35:warn">
+              <header><span class="dot ty-text-success"></span><h3>workers</h3><span class="spacer"></span><ty-tag size="sm" flavor="success">Operational</ty-tag><ty-button action appearance="ghost" size="sm" aria-label="Service options" data-service-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></header>
+              <div class="uptime" aria-label="60 day uptime, 99.98%"></div>
+              <dl><div><dt>Uptime</dt><dd>99.98%</dd></div><div><dt>Queue</dt><dd>214</dd></div><div><dt>Jobs/s</dt><dd>640</dd></div></dl>
+            </article>
+            <article class="card service" data-uptime="">
+              <header><span class="dot ty-text-"></span><h3>cdn-edge</h3><span class="spacer"></span><ty-tag size="sm">Maintenance 04:00</ty-tag><ty-button action appearance="ghost" size="sm" aria-label="Service options" data-service-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></header>
+              <div class="uptime" aria-label="60 day uptime, 100%"></div>
+              <dl><div><dt>Uptime</dt><dd>100%</dd></div><div><dt>Hit rate</dt><dd>96.2%</dd></div><div><dt>Egress</dt><dd>3.1 Gb/s</dd></div></dl>
+            </article>
+          </section>
+
+          <div class="split">
+            <section class="card" aria-label="Incidents, deploys and on-call">
+              <ty-tabs height="430px" active="incidents" id="ops-tabs">
+                <ty-tab id="incidents" label="Incidents">
+                  <div class="tab-panel accordion">
+                    <details name="incident" open id="inc-4192">
+                      <summary><ty-tag size="sm" flavor="danger">SEV-2</ty-tag> payments-api latency <span class="meta">02:14 · ongoing</span></summary>
+                      <div class="accordion-body stack" style="gap: 14px">
+                        <ty-copy value="INC-4192" label="Incident ID" size="sm"></ty-copy>
+                        <ol class="timeline">
+                          <li style="--dot: var(--ty-color-danger)"><strong class="ty-text+">Alert fired: p95 &gt; 800 ms</strong><time>02:14 · pagerduty</time></li>
+                          <li style="--dot: var(--ty-color-primary)"><strong class="ty-text+">Acknowledged by D. Okafor</strong><time>02:17</time></li>
+                          <li><strong class="ty-text+">Suspect: connection pool exhaustion after deploy 8c1f0e2</strong><time>02:31</time></li>
+                        </ol>
+                        <div class="row">
+                          <ty-button size="md" flavor="primary"><ty-icon slot="start" name="undo-2" size="sm"></ty-icon> Roll back 8c1f0e2</ty-button>
+                          <ty-button size="md" appearance="ghost">Add update</ty-button>
+                        </div>
+                      </div>
+                    </details>
+                    <details name="incident">
+                      <summary><ty-tag size="sm" flavor="warning">SEV-3</ty-tag> search reindex lag <span class="meta">Dec 14 · resolved</span></summary>
+                      <div class="accordion-body">Reindex backlog peaked at 41 minutes after a mapping change. Resolved by scaling the indexer to 6 workers. Postmortem due Dec 18.</div>
+                    </details>
+                    <details name="incident">
+                      <summary><ty-tag size="sm">SEV-4</ty-tag> Stale DNS in staging <span class="meta">Dec 11 · resolved</span></summary>
+                      <div class="accordion-body">TTL on the internal zone was 24 h. Lowered to 60 s; no customer impact.</div>
+                    </details>
+                  </div>
+                </ty-tab>
+
+                <ty-tab id="deploys" label="Deploys">
+                  <div class="tab-panel table-wrap">
+                    <table class="table">
+                      <thead><tr><th>Commit</th><th>Service</th><th>Author</th><th>Status</th><th class="num">When</th></tr></thead>
+                      <tbody>
+                        <tr><td class="mono strong">8c1f0e2</td><td>payments-api</td><td>d.okafor</td><td><ty-tag size="sm" flavor="danger">Suspect</ty-tag></td><td class="num muted">02:06</td></tr>
+                        <tr><td class="mono strong">41aa9d0</td><td>workers</td><td>s.lindqvist</td><td><ty-tag size="sm" flavor="primary"><ty-icon slot="start" name="loader-circle" size="xs" spin></ty-icon>Rolling out</ty-tag></td><td class="num muted">now</td></tr>
+                        <tr><td class="mono strong">e93b7c4</td><td>api-gateway</td><td>m.costa</td><td><ty-tag size="sm" flavor="success">Live</ty-tag></td><td class="num muted">yesterday</td></tr>
+                        <tr><td class="mono strong">0f2d815</td><td>search</td><td>a.haddad</td><td><ty-tag size="sm" flavor="success">Live</ty-tag></td><td class="num muted">Dec 14</td></tr>
+                        <tr><td class="mono strong">7b6e2a1</td><td>auth</td><td>j.park</td><td><ty-tag size="sm">Rolled back</ty-tag></td><td class="num muted">Dec 13</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </ty-tab>
+
+                <ty-tab id="oncall" label="On-call">
+                  <ul class="tab-panel list">
+                    <li>
+                      <span class="avatar ty-bg-primary ty-text-primary">DO</span>
+                      <div class="list-text"><strong>Dami Okafor</strong><small>Primary · until 09:00 UTC</small></div>
+                      <ty-button size="md"><ty-icon slot="start" name="phone" size="sm"></ty-icon> Page</ty-button>
+                    </li>
+                    <li>
+                      <span class="avatar ty-bg-neutral ty-text-neutral">SL</span>
+                      <div class="list-text"><strong>Sara Lindqvist</strong><small>Secondary · until 09:00 UTC</small></div>
+                      <ty-button size="md"><ty-icon slot="start" name="phone" size="sm"></ty-icon> Page</ty-button>
+                    </li>
+                    <li>
+                      <span class="avatar ty-bg-neutral ty-text-neutral">MC</span>
+                      <div class="list-text"><strong>Mateus Costa</strong><small>Next primary · from 09:00 UTC</small></div>
+                      <ty-tag size="md">Tomorrow</ty-tag>
+                    </li>
+                  </ul>
+                </ty-tab>
+              </ty-tabs>
+            </section>
+
+            <section class="card" aria-label="Live log">
+              <div class="card-header">
+                <span class="dot ty-text-success pulse" style="width: 6px; height: 6px"></span>
+                <h3>Live log</h3>
+                <div class="card-actions">
+                  <label class="row" style="gap: 8px; font-size: 12px"><span class="muted">Follow</span><ty-switch id="follow" checked size="xs" flavor="primary"></ty-switch></label>
+                </div>
+              </div>
+              <ty-scroll-container max-height="380px">
+                <ol class="log" id="log"></ol>
+              </ty-scroll-container>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Service options: cloned into each card's ⋯ button. "Silence alerts" opens a submenu. -->
+    <template id="service-menu">
+      <ty-popup placement="bottom-end">
+        <div class="popover popover-menu" style="min-width: 230px">
+          <ty-button appearance="ghost"><ty-icon slot="start" name="layout-dashboard" size="sm"></ty-icon> Open dashboard</ty-button>
+          <ty-button appearance="ghost"><ty-icon slot="start" name="scroll-text" size="sm"></ty-icon> View logs</ty-button>
+          <ty-button appearance="ghost">
+            <ty-icon slot="start" name="bell-off" size="sm"></ty-icon> Silence alerts
+            <ty-icon slot="end" name="chevron-right" size="sm"></ty-icon>
+            <ty-popup placement="right-start">
+              <div class="popover popover-menu" style="min-width: 180px">
+                <div class="popover-label">Silence for</div>
+                <ty-button appearance="ghost" data-silence="15 min">15 minutes</ty-button>
+                <ty-button appearance="ghost" data-silence="1 h">1 hour</ty-button>
+                <ty-button appearance="ghost" data-silence="4 h">4 hours</ty-button>
+                <ty-button appearance="ghost" data-silence="until resolved">Until resolved</ty-button>
+              </div>
+            </ty-popup>
+          </ty-button>
+          <hr />
+          <ty-button appearance="ghost" flavor="danger"><ty-icon slot="start" name="rotate-cw" size="sm"></ty-icon> Restart service</ty-button>
+        </div>
+      </ty-popup>
+    </template>
+
+    <!-- Command palette (⌘K) -->
+    <ty-modal id="palette" label="Command palette" sheet>
+      <div class="modal-panel palette">
+        <div class="modal-body">
+          <ty-input id="palette-search" placeholder="Type a command or service…" size="lg" autofocus>
+            <ty-icon slot="start" name="search" size="sm"></ty-icon>
+          </ty-input>
+        </div>
+        <div class="popover-menu" id="palette-list">
+          <div class="palette-group eyebrow">Actions</div>
+          <ty-button appearance="ghost" size="lg"><ty-icon slot="start" name="siren" size="sm"></ty-icon> Declare incident <kbd>I</kbd></ty-button>
+          <ty-button appearance="ghost" size="lg"><ty-icon slot="start" name="undo-2" size="sm"></ty-icon> Roll back last deploy</ty-button>
+          <ty-button appearance="ghost" size="lg"><ty-icon slot="start" name="phone" size="sm"></ty-icon> Page on-call</ty-button>
+          <ty-button appearance="ghost" size="lg"><ty-icon slot="start" name="bell-off" size="sm"></ty-icon> Silence alerts for 1 hour</ty-button>
+          <div class="palette-group eyebrow">Services</div>
+          <ty-button appearance="ghost" size="lg"><ty-icon slot="start" name="server" size="sm"></ty-icon> api-gateway</ty-button>
+          <ty-button appearance="ghost" size="lg"><ty-icon slot="start" name="server" size="sm"></ty-icon> payments-api</ty-button>
+          <ty-button appearance="ghost" size="lg"><ty-icon slot="start" name="server" size="sm"></ty-icon> search</ty-button>
+          <ty-button appearance="ghost" size="lg"><ty-icon slot="start" name="server" size="sm"></ty-icon> workers</ty-button>
+        </div>
+        <footer style="justify-content: flex-start; gap: 16px; font-size: 12px" class="muted">
+          <span><kbd>↵</kbd> run</span><span><kbd>esc</kbd> close</span>
+        </footer>
+      </div>
+    </ty-modal>
+
+    <script type="module">
+      // Theme: html.dark, remembered across visits (the <head> applies it before first paint).
+      const themeToggle = document.querySelector("[data-theme-toggle]");
+      const syncThemeIcon = () =>
+        themeToggle.querySelector("ty-icon").setAttribute("name", document.documentElement.classList.contains("dark") ? "sun" : "moon");
+      themeToggle.addEventListener("click", () => {
+        localStorage.setItem("theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
+        syncThemeIcon();
+      });
+      syncThemeIcon();
+
+      // Menus: picking an item closes every popup it sits in, like a native menu.
+      // An item that opens a submenu (has its own ty-popup) keeps the chain open.
+      document.addEventListener("click", (e) => {
+        const item = e.target.closest(".popover-menu ty-button, .mega a, [data-close-popup]");
+        if (!item || item.querySelector(":scope > ty-popup")) return;
+        for (let popup = item.closest("ty-popup"); popup; popup = popup.parentElement?.closest("ty-popup")) popup.closePopup();
+      });
+
+      // Uptime bars: 60 days, data-uptime lists the bad ones as "day:state".
+      document.querySelectorAll("[data-uptime]").forEach((card) => {
+        const marks = Object.fromEntries(card.dataset.uptime.split(",").filter(Boolean).map((m) => m.split(":")));
+        card.querySelector(".uptime").innerHTML = Array.from({ length: 60 }, (_, day) => `<i class="${marks[day] ?? ""}"></i>`).join("");
+      });
+
+      // Service menus: clone into each ⋯ button; silencing marks the card.
+      const serviceMenu = document.getElementById("service-menu");
+      document.querySelectorAll("[data-service-menu]").forEach((b) => b.append(serviceMenu.content.cloneNode(true)));
+      document.querySelector(".services").addEventListener("click", (e) => {
+        const pick = e.target.closest("[data-silence]");
+        if (!pick) return;
+        const header = pick.closest(".service").querySelector("header");
+        header.querySelector("[data-silenced]")?.remove();
+        header.querySelector("[data-service-menu]").insertAdjacentHTML(
+          "beforebegin",
+          `<ty-tag size="sm" data-silenced><ty-icon slot="start" name="bell-off" size="xs"></ty-icon>${pick.dataset.silence}</ty-tag>`,
+        );
+      });
+
+      // Clock
+      const clock = document.getElementById("clock");
+      const tick = () => (clock.textContent = new Date().toISOString().slice(11, 19) + " UTC");
+      tick();
+      setInterval(tick, 1000);
+
+      // Trigger selects show the picked label.
+      for (const select of document.querySelectorAll("#env, #range")) {
+        select.addEventListener("change", (e) => {
+          select.querySelector("[data-label]").textContent = select.querySelector(`ty-option[value="${e.detail.value}"]`).textContent;
+          if (select.id === "env") select.querySelector("ty-tag").setAttribute("flavor", e.detail.value === "production" ? "success" : "neutral");
+        });
+      }
+
+      // Alert banner jumps to the incident tab.
+      document.getElementById("goto-incident").addEventListener("click", () => {
+        document.getElementById("ops-tabs").setAttribute("active", "incidents");
+        document.getElementById("inc-4192").open = true;
+        document.getElementById("ops-tabs").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      // Live log: fake a stream.
+      const log = document.getElementById("log");
+      const follow = document.getElementById("follow");
+      const lines = [
+        ["INFO", "neutral", "api-gateway  GET /v2/orders 200 41ms"],
+        ["WARN", "warning", "payments-api pool wait 612ms (max 20)"],
+        ["INFO", "neutral", "workers      job.email.send ok 118ms"],
+        ["ERR", "danger", "payments-api POST /charge 504 timeout"],
+        ["INFO", "neutral", "auth         token.refresh ok 9ms"],
+        ["INFO", "neutral", "search       query p=1 hits=212 33ms"],
+        ["WARN", "warning", "workers      retry job.invoice.pdf #2"],
+        ["INFO", "success", "deploy       41aa9d0 → 3/6 pods ready"],
+      ];
+      let n = 0;
+      function addLine() {
+        const [level, flavor, msg] = lines[n++ % lines.length];
+        const li = document.createElement("li");
+        li.innerHTML = `<time>${new Date().toISOString().slice(11, 19)}</time><span class="ty-text-${flavor}">${level}</span><span class="msg"></span>`;
+        li.querySelector(".msg").textContent = msg;
+        log.prepend(li);
+        if (log.children.length > 60) log.lastElementChild.remove();
+      }
+      for (let i = 0; i < 14; i++) addLine();
+      setInterval(() => follow.checked && addLine(), 1400);
+
+      // Requests/s ticker
+      const rps = document.getElementById("rps");
+      setInterval(() => (rps.textContent = (18000 + Math.round(Math.random() * 900)).toLocaleString("en")), 2000);
+
+      // Command palette: ⌘K / Ctrl+K, filter as you type, arrows + Enter.
+      const palette = document.getElementById("palette");
+      const search = document.getElementById("palette-search");
+      const items = [...document.querySelectorAll("#palette-list ty-button")];
+      let active = 0;
+      const visible = () => items.filter((i) => !i.hidden);
+      function mark() {
+        items.forEach((i) => i.removeAttribute("data-active"));
+        visible()[active]?.setAttribute("data-active", "");
+      }
+      function openPalette() {
+        search.value = "";
+        document.querySelectorAll("#palette-list [hidden]").forEach((i) => (i.hidden = false));
+        active = 0;
+        mark();
+        palette.show();
+        setTimeout(() => search.focus(), 50);
+      }
+      document.getElementById("open-palette").addEventListener("click", openPalette);
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+          e.preventDefault();
+          openPalette();
+        }
+      });
+      search.addEventListener("input", (e) => {
+        const q = (e.detail.value ?? "").toLowerCase();
+        items.forEach((i) => (i.hidden = !i.textContent.toLowerCase().includes(q)));
+        // Hide a group label when none of its items match.
+        document.querySelectorAll("#palette-list .palette-group").forEach((label) => {
+          let next = label.nextElementSibling, any = false;
+          while (next && !next.matches(".palette-group")) (any ||= !next.hidden), (next = next.nextElementSibling);
+          label.hidden = !any;
+        });
+        active = 0;
+        mark();
+      });
+      // Capture on document: key events inside ty-modal don't bubble out to the element.
+      document.addEventListener("keydown", (e) => {
+        if (!palette.hasAttribute("open")) return;
+        const list = visible();
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          active = (active + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length;
+          mark();
+          list[active]?.scrollIntoView({ block: "nearest" });
+        }
+        if (e.key === "Enter" && list[active]) {
+          e.preventDefault();
+          list[active].click();
+        }
+      }, true);
+      items.forEach((i) => i.addEventListener("click", () => palette.hide()));
+    </script>
+    <!-- Gallery link, only when the page is opened on its own (not inside the gallery viewer). Delete it in your app. -->
+    <a href="../index.html" id="gallery-link" hidden
+       style="position: fixed; left: 50%; bottom: 16px; z-index: 50; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font: 550 12px/16px system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0; text-decoration: none; color: var(--ty-text); background: var(--ty-surface-floating); border: 1px solid var(--ty-floating-border); box-shadow: var(--ty-shadow-lg)">
+      <ty-icon name="arrow-left" size="sm"></ty-icon> All starters
+    </a>
+    <script>
+      if (window === window.top) document.getElementById("gallery-link").hidden = false;
+    </script>
+  </body>
+</html>

@@ -263,3 +263,25 @@ describe(`React ${React.version} TyInput error and flavor`, () => {
     expect(b.getAttribute('flavor')).to.equal(React.version.startsWith('18') ? 'neutral' : null);
   });
 });
+
+describe(`React ${React.version} validate prop`, () => {
+  it('TyInput: validate blocks the form with its message, and follows re-renders', async () => {
+    const reserved = (v: string) => (v === 'admin' ? 'That name is reserved' : '');
+    const { host, rerender } = await mount(<form><TyInput name="u" value="admin" validate={reserved} /></form>, 'ty-input');
+    const el = host as any;
+    const form = el.closest('form') as HTMLFormElement;
+    expect(el.getAttribute('validate'), 'never an attribute').to.equal(null);
+    expect(form.checkValidity()).to.equal(false);
+    expect(el.validationMessage).to.equal('That name is reserved');
+    await rerender(<form><TyInput name="u" value="admin" /></form>);
+    expect(el.validate).to.equal(null);
+    expect(form.checkValidity(), 'prop removed, rule gone').to.equal(true);
+  });
+
+  it('TyTextarea: validate sees the value', async () => {
+    const noTodo = (v: string) => (/todo/i.test(v) ? 'Remove the TODO' : '');
+    const { host } = await mount(<TyTextarea value="fix this TODO" validate={noTodo} />, 'ty-textarea');
+    expect((host as any).validity.customError).to.equal(true);
+    expect((host as any).validationMessage).to.equal('Remove the TODO');
+  });
+});

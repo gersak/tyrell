@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Template · Tyrell</title>
+    <script>
+      const theme = localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      if (theme === "dark") document.documentElement.classList.add("dark");
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/dist/tyrell.js"></script>
+    <script type="module" src="icons.js"></script>
+
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+
+      html, body { height: 100%; }
+
+      body {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        margin: 0;
+        font: 14px/1.5 "Inter", ui-sans-serif, system-ui, sans-serif;
+        color: var(--ty-text);
+        background: var(--ty-surface-canvas);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: var(--ty-surface-elevated);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .crumbs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        color: var(--ty-text-soft);
+        white-space: nowrap;
+      }
+
+      .crumbs strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--ty-text-strong);
+        font-weight: 600;
+      }
+
+      .spacer { flex: 1; }
+
+      .widths {
+        display: flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--ty-surface-content);
+        border: 1px solid var(--ty-content-border);
+      }
+
+      .widths ty-button[aria-pressed="true"]::part(button) {
+        background: var(--ty-surface-floating);
+        color: var(--ty-text-strong);
+        box-shadow: var(--ty-shadow-sm);
+      }
+
+      .stage {
+        display: flex;
+        justify-content: center;
+        overflow: auto;
+        padding: var(--pad, 0);
+        background: var(--ty-surface-canvas);
+      }
+
+      iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: var(--ty-surface-canvas);
+        transition: width 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+
+      /* Framed widths: a device-sized box in the middle of the stage */
+      .stage.framed { --pad: 24px; }
+
+      .stage.framed iframe {
+        flex: none;
+        border-radius: 14px;
+        border: 1px solid var(--ty-border);
+        box-shadow: var(--ty-shadow-lg);
+      }
+
+      @media (max-width: 720px) {
+        .widths, .hide-sm { display: none; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="bar">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="index.html" aria-label="All templates"><ty-icon class="ty-text-primary" style="width: 56px; height: 20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 67 24" fill="none"> <path d="M27.8988 16.8749H25.4476L19.7178 3.53871C19.675 3.43896 19.743 3.32523 19.8455 3.32523H21.717C21.9366 3.32523 22.1361 3.4621 22.2279 3.67572L27.8988 16.8749Z" fill="currentColor"/> <path d="M27.8988 16.8749H25.4476L19.7178 3.53871C19.675 3.43896 19.743 3.32523 19.8455 3.32523H21.717C21.9366 3.32523 22.1361 3.4621 22.2279 3.67572L27.8988 16.8749Z" fill="currentColor"/> <path d="M4.00003 16.8749H6.45119L12.181 3.53871C12.2238 3.43896 12.1558 3.32523 12.0533 3.32523H10.1818C9.96221 3.32523 9.76272 3.4621 9.67094 3.67572L4.00003 16.8749Z" fill="currentColor"/> <path d="M4.00003 16.8749H6.45119L12.181 3.53871C12.2238 3.43896 12.1558 3.32523 12.0533 3.32523H10.1818C9.96221 3.32523 9.76272 3.4621 9.67094 3.67572L4.00003 16.8749Z" fill="currentColor"/> <path d="M24.2221 16.8749H7.67676L11.8131 7.65189C11.9067 7.44317 12.1038 7.31041 12.32 7.31041H19.5788C19.795 7.31041 19.9921 7.44317 20.0857 7.65189L24.2221 16.8749Z" fill="currentColor"/> <path d="M59.3609 16.7968V6H61V16.7968H59.3609Z" fill="currentColor"/> <path d="M55.6478 16.7968V6H57.2869V16.7968H55.6478Z" fill="currentColor"/> <path d="M50.3949 16.8865C49.5799 16.8865 48.9887 16.7369 48.6215 16.4377C48.2632 16.1385 48.084 15.6342 48.084 14.9246V10.706C48.084 9.99643 48.2408 9.50916 48.5543 9.24416C48.8678 8.97061 49.4052 8.83383 50.1665 8.83383H51.8191C52.5894 8.83383 53.1358 8.97061 53.4582 9.24416C53.7896 9.50916 53.9553 9.99643 53.9553 10.706V13.7706H49.7232V15.4119C49.7232 15.523 49.7814 15.5786 49.8978 15.5786H53.7403V16.8865H50.3949ZM49.8978 10.0905C49.7814 10.0905 49.7232 10.1503 49.7232 10.27V12.6422H52.3296V10.27C52.3296 10.1503 52.2714 10.0905 52.155 10.0905H49.8978Z" fill="currentColor"/> <path d="M47.3379 8.83383V10.0905H45.3091C45.1837 10.0905 45.121 10.1503 45.121 10.27L45.1345 16.7968H43.5222L43.4954 8.94924H44.9464L45.0673 9.74425C45.2464 9.1373 45.7436 8.83383 46.5586 8.83383H47.3379Z" fill="currentColor"/> <path d="M40.0379 18.4766V16.0915C39.8498 16.6386 39.3706 16.9122 38.6003 16.9122H37.6464C36.9747 16.9122 36.482 16.7882 36.1685 16.5403C35.855 16.2839 35.6983 15.8308 35.6983 15.1811V8.94923H37.324V15.476C37.324 15.5957 37.3867 15.6555 37.5121 15.6555H40.0379L40.0245 8.94923H41.6502L41.6636 18.0021C41.6636 18.7116 41.48 19.216 41.1128 19.5152C40.7545 19.8144 40.1723 19.964 39.3662 19.964H35.967V18.6561H39.8633C39.9797 18.6561 40.0379 18.5962 40.0379 18.4766Z" fill="currentColor"/> <path d="M34.8503 10.1674H32.929V15.3222C32.929 15.4333 32.9873 15.4888 33.1037 15.4888H34.8503V16.7968H33.6008C32.7947 16.7968 32.208 16.6472 31.8408 16.348C31.4825 16.0488 31.3033 15.5487 31.3033 14.8477V10.1674H30.336V8.94923H31.3033V6.94888H32.929V8.94923H34.8503V10.1674Z" fill="currentColor"/> </svg></ty-icon></a>
+        <span>/</span>
+        <a href="index.html" class="hide-sm">Templates</a>
+        <span class="hide-sm">/</span>
+        <strong id="name">…</strong>
+      </nav>
+      <span class="spacer"></span>
+      <div class="widths" role="group" aria-label="Preview width">
+        <ty-button size="sm" appearance="ghost" pill data-width="" aria-pressed="true"><ty-icon slot="start" name="monitor" size="sm"></ty-icon>Desktop</ty-button>
+        <ty-button size="sm" appearance="ghost" pill data-width="820"><ty-icon slot="start" name="tablet" size="sm"></ty-icon>Tablet</ty-button>
+        <ty-button size="sm" appearance="ghost" pill data-width="390"><ty-icon slot="start" name="smartphone" size="sm"></ty-icon>Phone</ty-button>
+      </div>
+      <a id="source" target="_blank" rel="noopener"><ty-button size="sm" appearance="outlined" tabindex="-1"><ty-icon slot="start" name="code" size="sm"></ty-icon><span class="hide-sm">Source</span></ty-button></a>
+      <a id="open"><ty-button action size="sm" appearance="ghost" tabindex="-1" aria-label="Open full page"><ty-icon name="external-link"></ty-icon><ty-tooltip placement="bottom">Open without this bar</ty-tooltip></ty-button></a>
+      <ty-button action size="sm" appearance="ghost" aria-label="Toggle theme" id="theme"><ty-icon name="moon"></ty-icon></ty-button>
+    </div>
+
+    <div class="stage" id="stage"><iframe id="frame" title="Template"></iframe></div>
+
+    <script type="module">
+      const SOURCE = "https://github.com/gersak/tyrell/blob/master/packages/cljs/public/templates/";
+      const root = document.documentElement;
+      const frame = document.getElementById("frame");
+      const stage = document.getElementById("stage");
+
+      const { templates } = await (await fetch("templates.json")).json();
+      const t = templates.find((x) => x.id === new URLSearchParams(location.search).get("t")) ?? templates[0];
+      document.title = `${t.name} · Tyrell templates`;
+      document.getElementById("name").textContent = t.name;
+      document.getElementById("source").href = SOURCE + t.path;
+      document.getElementById("open").href = t.path;
+      frame.src = t.path;
+
+      // Theme lives in localStorage and the template reads it too, so both stay in step.
+      const themeButton = document.getElementById("theme");
+      const syncIcon = () => themeButton.querySelector("ty-icon").setAttribute("name", root.classList.contains("dark") ? "sun" : "moon");
+      // Use the template's own toggle when it has one, so its icon stays right too.
+      themeButton.addEventListener("click", () => {
+        const inner = frame.contentDocument?.querySelector("[data-theme-toggle]");
+        if (inner) return inner.click();
+        const dark = root.classList.toggle("dark");
+        localStorage.setItem("theme", dark ? "dark" : "light");
+        frame.contentDocument?.documentElement.classList.toggle("dark", dark);
+        syncIcon();
+      });
+      // Follow the template's theme, whoever changed it.
+      frame.addEventListener("load", () => {
+        new MutationObserver(() => {
+          root.classList.toggle("dark", frame.contentDocument.documentElement.classList.contains("dark"));
+          syncIcon();
+        }).observe(frame.contentDocument.documentElement, { attributes: true, attributeFilter: ["class"] });
+      });
+      syncIcon();
+
+      document.querySelectorAll("[data-width]").forEach((button) =>
+        button.addEventListener("click", () => {
+          document.querySelectorAll("[data-width]").forEach((b) => b.setAttribute("aria-pressed", b === button));
+          const width = button.dataset.width;
+          stage.classList.toggle("framed", !!width);
+          frame.style.width = width ? `${width}px` : "";
+        }),
+      );
+    </script>
+  </body>
+</html>

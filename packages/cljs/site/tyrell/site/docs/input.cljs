@@ -60,7 +60,7 @@
   [["html" "HTML" "html"
     "<form action=\"/invite\" method=\"post\">
   <ty-input name=\"email\" label=\"Email\" type=\"email\" required></ty-input>
-  <ty-input name=\"code\" label=\"Invite code\" required pattern=\"[A-Z]{3}-[0-9]{4}\"></ty-input>
+  <ty-input name=\"code\" label=\"Invite code\" required pattern=\"[A-Z]{3}-[0-9]{4}\" pattern-message=\"Format: ABC-1234\"></ty-input>
   <ty-input name=\"handle\" label=\"Handle\" required minlength=\"3\" maxlength=\"15\"></ty-input>
   <ty-input name=\"seats\" label=\"Seats\" type=\"number\" required min=\"1\" max=\"50\"></ty-input>
   <ty-button flavor=\"primary\">Send</ty-button>
@@ -70,7 +70,7 @@
 
 <form onSubmit={(e) => { e.preventDefault(); send(new FormData(e.currentTarget)) }}>
   <TyInput name=\"email\" label=\"Email\" type=\"email\" required />
-  <TyInput name=\"code\" label=\"Invite code\" required pattern=\"[A-Z]{3}-[0-9]{4}\" />
+  <TyInput name=\"code\" label=\"Invite code\" required pattern=\"[A-Z]{3}-[0-9]{4}\" patternMessage=\"Format: ABC-1234\" />
   <TyInput name=\"handle\" label=\"Handle\" required minLength={3} maxLength={15} />
   <TyInput name=\"seats\" label=\"Seats\" type=\"number\" required min={1} max={50} />
   <TyButton flavor=\"primary\">Send</TyButton>
@@ -80,21 +80,21 @@
 
 [:form {:on-submit #(do (.preventDefault %) (send! (js/FormData. (.-currentTarget %))))}
  [:> ty/Input {:name \"email\" :label \"Email\" :type \"email\" :required true}]
- [:> ty/Input {:name \"code\" :label \"Invite code\" :required true :pattern \"[A-Z]{3}-[0-9]{4}\"}]
+ [:> ty/Input {:name \"code\" :label \"Invite code\" :required true :pattern \"[A-Z]{3}-[0-9]{4}\" :patternMessage \"Format: ABC-1234\"}]
  [:> ty/Input {:name \"handle\" :label \"Handle\" :required true :min-length 3 :max-length 15}]
  [:> ty/Input {:name \"seats\" :label \"Seats\" :type \"number\" :required true :min 1 :max 50}]
  [:> ty/Button {:flavor \"primary\"} \"Send\"]]"]
    ["replicant" "Replicant" "clojure"
     "[:form {:on {:submit #(do (.preventDefault %) (send! (js/FormData. (.-target %))))}}
  [:ty-input {:name \"email\" :label \"Email\" :type \"email\" :required \"\"}]
- [:ty-input {:name \"code\" :label \"Invite code\" :required \"\" :pattern \"[A-Z]{3}-[0-9]{4}\"}]
+ [:ty-input {:name \"code\" :label \"Invite code\" :required \"\" :pattern \"[A-Z]{3}-[0-9]{4}\" :pattern-message \"Format: ABC-1234\"}]
  [:ty-input {:name \"handle\" :label \"Handle\" :required \"\" :minlength \"3\" :maxlength \"15\"}]
  [:ty-input {:name \"seats\" :label \"Seats\" :type \"number\" :required \"\" :min \"1\" :max \"50\"}]
  [:ty-button {:flavor \"primary\"} \"Send\"]]"]
    ["datastar" "Datastar" "html"
     "<form data-on:submit__prevent=\"@post('/invite', {contentType: 'form'})\">
   <ty-input name=\"email\" label=\"Email\" type=\"email\" required></ty-input>
-  <ty-input name=\"code\" label=\"Invite code\" required pattern=\"[A-Z]{3}-[0-9]{4}\"></ty-input>
+  <ty-input name=\"code\" label=\"Invite code\" required pattern=\"[A-Z]{3}-[0-9]{4}\" pattern-message=\"Format: ABC-1234\"></ty-input>
   <ty-input name=\"handle\" label=\"Handle\" required minlength=\"3\" maxlength=\"15\"></ty-input>
   <ty-input name=\"seats\" label=\"Seats\" type=\"number\" required min=\"1\" max=\"50\"></ty-input>
   <ty-button flavor=\"primary\">Send</ty-button>
@@ -229,7 +229,7 @@ input.addEventListener('change', (e) => save(e.detail.value));"]
                                         (str/join "&"))))}}
          [:div.gap-3 {:style {:display "grid" :grid-template-columns "repeat(auto-fit, minmax(150px, 1fr))"}}
           [:ty-input {:name "email" :label "Email" :type "email" :required "" :value "ada@"}]
-          [:ty-input {:name "code" :label "Invite code" :required "" :pattern "[A-Z]{3}-[0-9]{4}" :value "abc-12"
+          [:ty-input {:name "code" :label "Invite code" :required "" :pattern "[A-Z]{3}-[0-9]{4}" :pattern-message "Format: ABC-1234" :value "abc-12"
                       :placeholder "ABC-1234"}]
           [:ty-input {:name "handle" :label "Handle" :required "" :minlength "3" :maxlength "15" :value "ad"}]
           [:ty-input {:name "seats" :label "Seats" :type "number" :required "" :min "1" :max "50" :value "80"}]]
@@ -311,7 +311,8 @@ input.addEventListener('change', (e) => save(e.detail.value));"]
       [:ty-input {:label "Handle" :flavor "danger" :value "admin" :error "Taken"}]]))
 
    (api-section
-    {:properties validation-properties
+    {:properties (into [["validate" "(value, validity) => string" "Your own rule, run on every change after the built-in ones. A message fails the field and shows under it; '' passes. validity holds the built-in result, so it can reword those messages too."]]
+                       validation-properties)
      :attributes ["Value"
                   ["type" "string" "\"text\"" "text, email, password, tel, url, or a formatted number: number, currency, percent, compact."]
                   ["value" "string" "\"\"" "Current value. Numeric types hold the plain number."]
@@ -321,8 +322,9 @@ input.addEventListener('change', (e) => save(e.detail.value));"]
                   ["label" "string" "Label above the field."]
                   ["required" "boolean" "false" "Marks the label and blocks form submission while empty."]
                   ["pattern" "string" "Regex the whole value must match. Text types."]
+                  ["pattern-message" "string" "Wording for a pattern mismatch. Without it, the browser's own."]
                   ["minlength / maxlength" "number" "Character limits. Typing stops at maxlength. Text types."]
-                  ["min / max" "number" "Smallest / largest numeric value. number, currency, percent, compact."]
+                  ["min / max" "number" "Smallest / largest numeric value. number, currency, percent, compact. Validates, doesn't clamp: a value out of range blocks submit and shows the message."]
                   ["too-short-message / too-long-message" "string" "Wording for the length messages. {minlength} {maxlength} {length} are filled in."]
                   ["error" "string" "Message under the field. Empty string clears it. While it's set, the field looks like flavor=\"danger\", whatever its flavor. When it clears, your flavor's look comes back; the flavor attribute itself never changes. Validation never overwrites or removes one you set, not even on form.reset(); clear it to let validation messages show again."]
                   ["disabled" "boolean" "false" "Not editable, left out of the form."]

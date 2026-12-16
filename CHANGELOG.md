@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.23] - 2026-12-16
+
+### Added
+
+- App starters on the docs site (`/templates/index.html`): reference app layouts (Ledger, Atelier, Night shift), one self-contained HTML file each, with a viewer (desktop/tablet/phone widths, source link) and a community section fed by `templates.json`. Source and contribution rules: `packages/cljs/public/templates/`.
+- `AGENTS.md`, `llms.txt` and the Claude Code plugin (0.2.1) point agents at the app starters.
+- `ty-input`: `pattern-message` (React `patternMessage`) sets the wording of a pattern mismatch; without it the browser's own.
+- `ty-input`, `ty-textarea`: `validate` property (React prop), `(value, validity) => message`. Your own rule on top of the built-in ones: a message fails the field, blocks the form and shows under it; `''` passes. It gets the built-in result, so it can reword those messages too.
+
+### Fixed
+
+- `ty-input`: setting `value` after the user typed now replaces the typed text, like a native input. Before, writing back the last value set by code (most often `value = ''` to clear a field) did nothing.
+- `ty-date-picker`: the field honors `--input-bg`, `--input-color`, `--input-border`, `--input-border-hover` and `--input-border-focus` like `ty-input` and `ty-select`.
+
 ## [1.0.0-rc.22] - 2026-11-12
 
 ### Fixed

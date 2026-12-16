@@ -156,6 +156,14 @@ Put fields in a real `<form>` and validation needs no code, in any framework. Th
 - **Where messages show.** Fields with their own error line: `ty-input`, `ty-textarea`, `ty-select`, `ty-date-picker`, `ty-radio-group`, `ty-file-upload`. The message goes under the field, no browser bubble. `ty-checkbox`, `ty-switch` and `ty-calendar` have none, so the browser shows its bubble.
 - **When.** On a submit, on `reportValidity()` and on `checkValidity()` (the field's or its form's). A field the user edited also shows its message when it loses focus. That message waits until the click or tap that moved focus has finished, so the button below the field doesn't move under the pointer; on touch it shows at most about 1 s after a press that never becomes a click (a long press or a drag). `ty-select` shows it as soon as a user change leaves it empty. `ty-date-picker` shows it after a user change (pick, clear, time edit); an untouched picker shows nothing on blur, by design. A shown message clears as soon as the value is valid. For a check that shows nothing, read `field.validity.valid` or `form.matches(':invalid')`.
 - **Focus.** A submit button click, Enter in a single-line field, `form.requestSubmit()` and `form.reportValidity()` focus the first invalid field in form order, like a native form, also when error-line fields and bubble fields (`ty-checkbox`, `ty-switch`, native inputs) are mixed. Disabled fields and fields that are not shown (`display: none`, `visibility: hidden`, an inactive `ty-wizard` step) are skipped. Only `checkValidity()` never moves focus. Enter in a textarea or contenteditable, or Enter that confirms IME input, is not a submit. Forms inside a shadow root (Lit, Stencil) work the same. Every field's `focus()` reaches its interactive element.
+- **Your own rules: `validate`.** A function property on `ty-input` and `ty-textarea`, called on every change with the value and the built-in rules' result: `(value, validity) => message`. A non-empty message fails the field like a built-in rule (`validity.customError`): it blocks the form, shows under the field on submit or blur, and clears itself once the function returns `''`. `validity` has the native flags (`valueMissing`, `patternMismatch`, `tooShort`, `rangeOverflow`, …) and `valid`, so one function can add rules and reword the browser's messages. It can't make a failing built-in rule pass, and one that throws is logged and counts as passing. For a numeric field `value` is the parsed number as a string (`"1500"`, not `"€1,500.00"`). Set it as a property (React: the `validate` prop); `pattern-message`, `too-short-message` and `too-long-message` cover the HTML-only cases.
+
+  ```js
+  username.validate = (value, validity) =>
+    validity.patternMismatch ? 'Lowercase letters and _ only'
+    : value === 'admin' ? 'That name is reserved'
+    : '';
+  ```
 - **Your own `error`.** Server-side errors go in `error` (Datastar: `data-attr:error="$errors.email"`). Once you set `error`, validation never overwrites or removes it: not on blur, submit or `reportValidity()`, not when the field becomes valid, not on `form.reset()`. The field still blocks the form while a rule fails. Set `error` to `''` to let validation messages show again. With server rendering the server owns `error`: a morph or swap that renders the field without it clears the message, so render it again while the error stands. Messages that validation wrote itself are cleared when the field becomes valid or the form is reset.
 - **Reset.** `form.reset()` restores values from their attributes and clears every message validation wrote (after a submit, a blur after editing, or `reportValidity()`). Fields count as untouched again. Your `error` stays, and `setCustomValidity()` is not cleared, same as native.
 - **Validate without submitting** (a wizard's Next): `form.reportValidity()` or `field.reportValidity()` (needs a ref).
@@ -249,20 +257,20 @@ the rung; use `--ty-button-height` to go smaller.
 | `error` | string | - | Message under the field; `''` clears it. While it is set, the field looks like `flavor="danger"` on a red tint, whatever its flavor. When it clears, your flavor's look comes back. `flavor` keeps what you set, so `[flavor="danger"]` doesn't match a field that only has an error |
 | `disabled` | boolean | `false` | |
 | `required` | boolean | `false` | |
-| `pattern` | string | | Regex the whole value must match (text types) → `patternMismatch` |
+| `pattern` | string | | Regex the whole value must match (text types) → `patternMismatch`. Browsers compile it with the `v` flag: escape `-` inside a class (`[a-z0-9\-]`), because an invalid pattern is silently ignored. `pattern-message` sets the wording; without it the browser's own |
 | `minlength` / `maxlength` | number | | Character limits (text types) → `tooShort` / `tooLong`; typing stops at `maxlength` |
-| `min` / `max` | number | | Numeric bounds for `number`, `currency`, `percent`, `compact` → `rangeUnderflow` / `rangeOverflow` |
+| `min` / `max` | number | | Numeric bounds for `number`, `currency`, `percent`, `compact` → `rangeUnderflow` / `rangeOverflow`. They validate, they don't clamp: the user can type 500 into `max="50"`; the form then refuses to submit and shows the message under the field |
 | `too-short-message` / `too-long-message` | string | | Wording for the length messages; `{minlength}` `{maxlength}` `{length}` are filled in. Without it, too-short is the browser's own (localized) for typed text, like every other message |
 | `size` | string | `'sm'` | `xs` \| `sm` \| `md` \| `lg` \| `xl` — 28/32/36/40/44px, shared by every field. In a row with a button: field `md` + button `lg` (36). See [CSS_GUIDE.md → Component Sizing](./CSS_GUIDE.md#component-sizing) |
 | `flavor` | string | `'neutral'` | Built-ins, `+`/`-` shades, or a custom flavor from `--ty-color-X` tokens. Colors the border + focus ring; per-instance override via `--input-accent` / `--input-accent-bold` / `--input-ring`. |
 | `currency` | string | `'USD'` | ISO 4217 code (for `type="currency"`) |
 | `locale` | string | `'en-US'` | Locale for numeric formatting |
-| `precision` | number | - | Decimal places |
+| `precision` | number | - | Decimal places. `precision="0"` rounds to whole numbers (there is no `step`) |
 | `debounce` | number | `0` | Debounce ms (0-5000) |
 
 **Slots:** `start`, `end` | **Events:** `input`, `change` -> `{ value, formattedValue, rawValue, originalEvent }` | `focus`, `blur`
 
-**Forms and validation:** the rules above block the form and show their message under the field, with no code. See [Forms and validation](#forms-and-validation).
+**Forms and validation:** the rules above block the form and show their message under the field, with no code. Rules of your own: the `validate` property. See [Forms and validation](#forms-and-validation).
 
 **Password reveal:** `type="password"` renders a built-in eye toggle after the end slot — toggles visibility of the typed value (native input type only; component `type` and form value unchanged).
 
@@ -312,7 +320,7 @@ Just the box: no label text, no error line. Wrap it in a `<label>`, so the whole
 | `min-height` | string | - | |
 | `max-height` | string | - | |
 
-**Properties:** `minLength` / `maxLength` (number, `-1` when unset; a negative value removes the rule), `tooShortMessage`, `tooLongMessage`.
+**Properties:** `minLength` / `maxLength` (number, `-1` when unset; a negative value removes the rule), `tooShortMessage`, `tooLongMessage`, `validate` (see [Forms and validation](#forms-and-validation)).
 
 **Events:** `input`, `change` -> `{ value, originalEvent }`. `input` fires once per edit; `change` on blur, if the value changed, like native.
 

@@ -31,9 +31,9 @@ Never hand-roll a control: no `.btn`, `.pill`, `.badge`, `.chip`, `.seg`, `.togg
 | Reorder, kanban | `ty-sortable` |
 | Scroll area with edge shadows | `ty-scroll-container` |
 | Icon | `ty-icon` |
-| Field label, error text | the `label` / `error` attribute on the component |
+| Label, error, limits | attributes: `label`, `error`, `required`, `pattern`, `minlength`/`maxlength`, `min`/`max`; own rules: `validate` |
 
-Plain HTML with Tyrell color classes and Tailwind is right for layout, cards and panels, tables, sidebars and nav, headings and text, KPI/stat blocks, empty states and links.
+Plain HTML with Tyrell color classes and Tailwind is right for layout, cards, tables, nav, text, stats and empty states. Example apps: https://gersak.github.io/tyrell/templates/
 
 ## 2. A prototype sets the look, Tyrell sets the widgets
 

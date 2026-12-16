@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>App starters · Tyrell</title>
+    <script>
+      const theme = localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      if (theme === "dark") document.documentElement.classList.add("dark");
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/dist/tyrell.js"></script>
+    <script type="module" src="icons.js"></script>
+
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+
+      html { scrollbar-gutter: stable; }
+
+      body {
+        margin: 0;
+        font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--ty-text);
+        background: var(--ty-surface-canvas);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, h3, p { margin: 0; }
+
+      a { color: inherit; text-decoration: none; }
+
+      code {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.9em;
+      }
+
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 28px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-block: 16px;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--ty-text-soft);
+        font-weight: 500;
+      }
+
+      .spacer { flex: 1; }
+
+      .link {
+        color: var(--ty-color-primary);
+        font-weight: 500;
+      }
+
+      .link:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .intro {
+        display: grid;
+        gap: 12px;
+        padding: 40px 0 8px;
+      }
+
+      .intro h1 {
+        font-size: clamp(32px, 5vw, 52px);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: var(--ty-text-strong);
+      }
+
+      .intro p {
+        max-width: 64ch;
+        font-size: 16px;
+        color: var(--ty-text-soft);
+      }
+
+      section {
+        display: grid;
+        gap: 16px;
+        padding-top: 40px;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+      }
+
+      .section-head h2 {
+        font-size: 20px;
+        font-weight: 650;
+        color: var(--ty-text-strong);
+      }
+
+      .section-head p {
+        color: var(--ty-text-soft);
+      }
+
+      .gallery {
+        display: grid;
+        gap: 24px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      }
+
+      .card {
+        display: block;
+        min-width: 0;
+        border-radius: 14px;
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+        transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+      }
+
+      a.card:hover {
+        border-color: var(--ty-border-primary);
+        box-shadow: var(--ty-shadow-md);
+        transform: translateY(-2px);
+      }
+
+      .preview {
+        position: relative;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        border-radius: 14px 14px 0 0;
+        border-bottom: 1px solid var(--ty-elevated-border);
+        background: var(--ty-surface-canvas);
+      }
+
+      .preview iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1440px;
+        height: 900px;
+        border: 0;
+        transform-origin: 0 0;
+        pointer-events: none;
+      }
+
+      .meta {
+        display: grid;
+        gap: 10px;
+        padding: 18px 20px 20px;
+      }
+
+      .meta h3 {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 18px;
+        font-weight: 650;
+        color: var(--ty-text-strong);
+      }
+
+      .meta h3 small {
+        font-size: 12.5px;
+        font-weight: 400;
+        color: var(--ty-text-faint);
+      }
+
+      .meta p { color: var(--ty-text-soft); }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .empty {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 24px;
+        border-radius: 14px;
+        border: 1px dashed var(--ty-border);
+        color: var(--ty-text-soft);
+      }
+
+      .empty strong {
+        display: block;
+        color: var(--ty-text-strong);
+      }
+
+      .how {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      }
+
+      .how .card {
+        padding: 20px;
+      }
+
+      .how h3 {
+        margin-bottom: 6px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .how p { color: var(--ty-text-soft); }
+
+      pre {
+        margin: 12px 0 0;
+        padding: 14px 16px;
+        overflow-x: auto;
+        border-radius: 10px;
+        font: 12px/1.6 "JetBrains Mono", ui-monospace, monospace;
+        color: var(--ty-text);
+        background: var(--ty-surface-content);
+        border: 1px solid var(--ty-content-border);
+      }
+
+      footer {
+        padding: 48px 0 64px;
+        color: var(--ty-text-faint);
+      }
+
+      @media (max-width: 640px) {
+        .wrap { padding: 0 16px; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="logo" href="../index.html" aria-label="Tyrell docs">
+          <ty-icon class="ty-text-primary" style="width: 84px; height: 30px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 67 24" fill="none"> <path d="M27.8988 16.8749H25.4476L19.7178 3.53871C19.675 3.43896 19.743 3.32523 19.8455 3.32523H21.717C21.9366 3.32523 22.1361 3.4621 22.2279 3.67572L27.8988 16.8749Z" fill="currentColor"/> <path d="M27.8988 16.8749H25.4476L19.7178 3.53871C19.675 3.43896 19.743 3.32523 19.8455 3.32523H21.717C21.9366 3.32523 22.1361 3.4621 22.2279 3.67572L27.8988 16.8749Z" fill="currentColor"/> <path d="M4.00003 16.8749H6.45119L12.181 3.53871C12.2238 3.43896 12.1558 3.32523 12.0533 3.32523H10.1818C9.96221 3.32523 9.76272 3.4621 9.67094 3.67572L4.00003 16.8749Z" fill="currentColor"/> <path d="M4.00003 16.8749H6.45119L12.181 3.53871C12.2238 3.43896 12.1558 3.32523 12.0533 3.32523H10.1818C9.96221 3.32523 9.76272 3.4621 9.67094 3.67572L4.00003 16.8749Z" fill="currentColor"/> <path d="M24.2221 16.8749H7.67676L11.8131 7.65189C11.9067 7.44317 12.1038 7.31041 12.32 7.31041H19.5788C19.795 7.31041 19.9921 7.44317 20.0857 7.65189L24.2221 16.8749Z" fill="currentColor"/> <path d="M59.3609 16.7968V6H61V16.7968H59.3609Z" fill="currentColor"/> <path d="M55.6478 16.7968V6H57.2869V16.7968H55.6478Z" fill="currentColor"/> <path d="M50.3949 16.8865C49.5799 16.8865 48.9887 16.7369 48.6215 16.4377C48.2632 16.1385 48.084 15.6342 48.084 14.9246V10.706C48.084 9.99643 48.2408 9.50916 48.5543 9.24416C48.8678 8.97061 49.4052 8.83383 50.1665 8.83383H51.8191C52.5894 8.83383 53.1358 8.97061 53.4582 9.24416C53.7896 9.50916 53.9553 9.99643 53.9553 10.706V13.7706H49.7232V15.4119C49.7232 15.523 49.7814 15.5786 49.8978 15.5786H53.7403V16.8865H50.3949ZM49.8978 10.0905C49.7814 10.0905 49.7232 10.1503 49.7232 10.27V12.6422H52.3296V10.27C52.3296 10.1503 52.2714 10.0905 52.155 10.0905H49.8978Z" fill="currentColor"/> <path d="M47.3379 8.83383V10.0905H45.3091C45.1837 10.0905 45.121 10.1503 45.121 10.27L45.1345 16.7968H43.5222L43.4954 8.94924H44.9464L45.0673 9.74425C45.2464 9.1373 45.7436 8.83383 46.5586 8.83383H47.3379Z" fill="currentColor"/> <path d="M40.0379 18.4766V16.0915C39.8498 16.6386 39.3706 16.9122 38.6003 16.9122H37.6464C36.9747 16.9122 36.482 16.7882 36.1685 16.5403C35.855 16.2839 35.6983 15.8308 35.6983 15.1811V8.94923H37.324V15.476C37.324 15.5957 37.3867 15.6555 37.5121 15.6555H40.0379L40.0245 8.94923H41.6502L41.6636 18.0021C41.6636 18.7116 41.48 19.216 41.1128 19.5152C40.7545 19.8144 40.1723 19.964 39.3662 19.964H35.967V18.6561H39.8633C39.9797 18.6561 40.0379 18.5962 40.0379 18.4766Z" fill="currentColor"/> <path d="M34.8503 10.1674H32.929V15.3222C32.929 15.4333 32.9873 15.4888 33.1037 15.4888H34.8503V16.7968H33.6008C32.7947 16.7968 32.208 16.6472 31.8408 16.348C31.4825 16.0488 31.3033 15.5487 31.3033 14.8477V10.1674H30.336V8.94923H31.3033V6.94888H32.929V8.94923H34.8503V10.1674Z" fill="currentColor"/> </svg></ty-icon>
+          <span>/ app starters</span>
+        </a>
+        <span class="spacer"></span>
+        <a class="link" href="../index.html">Docs</a>
+        <ty-button action appearance="ghost" size="md" aria-label="Toggle theme" id="theme"><ty-icon name="moon"></ty-icon></ty-button>
+      </header>
+
+      <div class="intro">
+        <h1>App starters</h1>
+        <p>Starting layouts that use Tyrell components. Each one is a single HTML file: the components for every control, and plain CSS for cards, tables, menus and accordions. Read them, point your agent at them, and build your own the same way.</p>
+      </div>
+
+      <section aria-labelledby="official">
+        <div class="section-head">
+          <h2 id="official">Official</h2>
+          <p>Maintained with Tyrell and updated each release.</p>
+        </div>
+        <div class="gallery" id="official-list"></div>
+      </section>
+
+      <section aria-labelledby="community">
+        <div class="section-head">
+          <h2 id="community">Community</h2>
+          <p>Shared by people building with Tyrell.</p>
+        </div>
+        <div class="gallery" id="community-list"></div>
+        <div class="empty" id="community-empty" hidden>
+          <ty-icon name="users" size="lg" class="ty-text-primary"></ty-icon>
+          <div style="flex: 1; min-width: 220px">
+            <strong>No community templates yet</strong>
+            Built something with Tyrell? Add it here with a pull request.
+          </div>
+          <a href="https://github.com/gersak/tyrell/blob/master/packages/cljs/public/templates/CONTRIBUTING.md">
+            <ty-button size="lg" flavor="primary" tabindex="-1"><ty-icon slot="start" name="git-pull-request" size="sm"></ty-icon> Share a template</ty-button>
+          </a>
+        </div>
+      </section>
+
+      <section aria-labelledby="how">
+        <div class="section-head"><h2 id="how">How to use them</h2></div>
+        <div class="how">
+          <div class="card">
+            <h3>As a reference</h3>
+            <p>Open a template, then <strong class="ty-text+">Source</strong> in the top bar. Everything is in that one file: the markup, the CSS, the few lines of script.</p>
+          </div>
+          <div class="card">
+            <h3>With an agent</h3>
+            <p>Give your coding agent a template's source URL with the task, so it follows the same patterns.</p>
+<pre>Build an orders page like
+https://github.com/gersak/tyrell/blob/master/packages/cljs/public/templates/ledger/index.html</pre>
+          </div>
+          <div class="card">
+            <h3>Theme it</h3>
+            <p>The look of each template is a few variables in its <code>:root</code> block, so the same markup can look very different.</p>
+<pre>:root {
+  --ty-primary-seed: oklch(0.52 0.135 38);
+  --ty-surface-chroma: 0.014;
+  --tpl-display: "Fraunces", serif;
+  --tpl-radius: 20px;
+}</pre>
+          </div>
+        </div>
+      </section>
+
+      <footer>Templates load Tyrell from the CDN; nothing to install.</footer>
+    </div>
+
+    <template id="card">
+      <a class="card">
+        <div class="preview"><iframe loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+        <div class="meta">
+          <h3><span data-name></span> <small data-author></small></h3>
+          <p data-description></p>
+          <div class="chips"></div>
+        </div>
+      </a>
+    </template>
+
+    <script type="module">
+      const root = document.documentElement;
+      const themeButton = document.getElementById("theme");
+      const syncIcon = () => themeButton.querySelector("ty-icon").setAttribute("name", root.classList.contains("dark") ? "sun" : "moon");
+      themeButton.addEventListener("click", () => {
+        localStorage.setItem("theme", root.classList.toggle("dark") ? "dark" : "light");
+        syncIcon();
+        document.querySelectorAll(".preview iframe").forEach((f) => f.contentDocument?.documentElement.classList.toggle("dark", root.classList.contains("dark")));
+      });
+      syncIcon();
+
+      // Scale the 1440px-wide previews to their card.
+      const fit = new ResizeObserver((entries) => {
+        for (const { target, contentRect } of entries) target.querySelector("iframe").style.transform = `scale(${contentRect.width / 1440})`;
+      });
+
+      const { templates } = await (await fetch("templates.json")).json();
+      const card = document.getElementById("card");
+      for (const t of templates) {
+        const node = card.content.cloneNode(true);
+        const link = node.querySelector("a");
+        link.href = `view.html?t=${encodeURIComponent(t.id)}`;
+        const frame = node.querySelector("iframe");
+        frame.src = t.path;
+        frame.title = `${t.name} preview`;
+        // Chromium paints backdrop-filter wrong inside a scaled iframe: turn it off in previews only.
+        frame.addEventListener("load", () => {
+          const style = frame.contentDocument.createElement("style");
+          style.textContent = "* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }";
+          frame.contentDocument.head.append(style);
+        });
+        node.querySelector("[data-name]").textContent = t.name;
+        node.querySelector("[data-author]").textContent = t.official ? "" : `by ${t.author}`;
+        node.querySelector("[data-description]").textContent = t.description;
+        for (const tag of t.tags ?? []) {
+          const chip = document.createElement("ty-tag");
+          chip.setAttribute("size", "sm");
+          chip.textContent = tag;
+          node.querySelector(".chips").append(chip);
+        }
+        fit.observe(node.querySelector(".preview"));
+        document.getElementById(t.official ? "official-list" : "community-list").append(node);
+      }
+      document.getElementById("community-empty").hidden = templates.some((t) => !t.official);
+    </script>
+  </body>
+</html>

@@ -71,6 +71,10 @@ export interface TyInputProps extends Omit<React.HTMLAttributes<HTMLElement>, 'o
   /** Wording for minlength / maxlength failures. Placeholders: {minlength} {maxlength} {length} */
   tooShortMessage?: string;
   tooLongMessage?: string;
+  /** Wording for a pattern mismatch (`pattern-message`); without it the browser's message. */
+  patternMessage?: string;
+  /** Your own rule, run on every change after the built-in ones: return a message to fail the field, '' to pass. Set as a property. */
+  validate?: (value: string, validity: Readonly<Record<string, boolean>>) => string | null | undefined | void;
 
   /** Form field name for form submission */
   name?: string;
@@ -110,8 +114,14 @@ export interface TyInputProps extends Omit<React.HTMLAttributes<HTMLElement>, 'o
 let _warnedOnInputProp = false;
 
 export const TyInput = React.forwardRef<HTMLElement, TyInputProps>(
-  ({ onChange, onChangeCommit, onFocus, onBlur, disabled, required, name, checked, debounce, pattern, minLength, maxLength, min, max, tooShortMessage, tooLongMessage, ...props }, ref) => {
+  ({ onChange, onChangeCommit, onFocus, onBlur, disabled, required, name, checked, debounce, pattern, minLength, maxLength, min, max, tooShortMessage, tooLongMessage, patternMessage, validate, ...props }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
+
+    // A function can't be an attribute: set it as the element's property.
+    useEffect(() => {
+      const element = elementRef.current as any;
+      if (element) element.validate = validate ?? null;
+    }, [validate]);
 
     // Catch the most common mistake: passing `onInput` (React's prop) instead
     // of `onChange` (our wrapper's prop). React's synthetic-event system
@@ -245,6 +255,7 @@ export const TyInput = React.forwardRef<HTMLElement, TyInputProps>(
     if (max !== undefined) webComponentProps.max = String(max);
     if (tooShortMessage) webComponentProps['too-short-message'] = tooShortMessage;
     if (tooLongMessage) webComponentProps['too-long-message'] = tooLongMessage;
+    if (patternMessage) webComponentProps['pattern-message'] = patternMessage;
 
     return React.createElement(
       'ty-input',

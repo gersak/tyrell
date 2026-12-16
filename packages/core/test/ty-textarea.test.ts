@@ -345,3 +345,19 @@ describe('ty-textarea — form.reset()', () => {
     expect(el.hasAttribute('error'), 'untouched blur shows nothing').to.equal(false);
   });
 });
+
+describe('ty-textarea — validate', () => {
+  it('a returned message fails the field; the built-in result is passed in', async () => {
+    const el = (await fixture(html`<ty-textarea maxlength="5"></ty-textarea>`)) as any;
+    let seen: any;
+    el.validate = (v: string, validity: any) => { seen = validity; return /todo/i.test(v) ? 'Remove the TODO' : ''; };
+    el.value = 'todo';
+    await nextFrame();
+    expect(el.validity.customError).to.equal(true);
+    expect(el.validationMessage).to.equal('Remove the TODO');
+    el.value = 'fine';
+    await nextFrame();
+    expect(el.validity.valid).to.equal(true);
+    expect(seen.valid).to.equal(true);
+  });
+});

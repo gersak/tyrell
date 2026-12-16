@@ -33,6 +33,7 @@ Treasure map. Find your context, follow the link.
 | Responsive layout in CLJS | [clj/LAYOUT_GUIDE.md](clj/LAYOUT_GUIDE.md) |
 | CLJS web component shim | [clj/COMPONENT_GUIDE.md](clj/COMPONENT_GUIDE.md) |
 | Lazy loading with shadow-cljs | [clj/CODE_SPLITTING.md](clj/CODE_SPLITTING.md) |
+| How a whole screen comes together (shell, tables, menus, forms) | [Templates](../packages/cljs/public/templates/): one HTML file each, listed in `templates.json` |
 
 ## Rules
 

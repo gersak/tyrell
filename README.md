@@ -35,9 +35,9 @@ Web Components that work everywhere: React, Vue, Svelte, HTMX, Datastar, vanilla
 **CDN** (any stack, including server-rendered Go, Python, Clojure):
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.22/css/tyrell.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.22/css/tyrell-theme.css">
-<script src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.22/dist/tyrell.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell-theme.css">
+<script src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/dist/tyrell.js"></script>
 ```
 
 **npm:** `npm install tyrell-components` (React wrappers: `tyrell-react`)
@@ -45,8 +45,8 @@ Web Components that work everywhere: React, Vue, Svelte, HTMX, Datastar, vanilla
 **ClojureScript** (`deps.edn`; shadow-cljs installs the npm package itself):
 
 ```clojure
-{:deps {dev.gersak/tyrell              {:mvn/version "1.0.0-rc.22"}
-        dev.gersak/tyrell-icons-lucide {:mvn/version "1.0.0-rc.22"}}}
+{:deps {dev.gersak/tyrell              {:mvn/version "1.0.0-rc.23"}
+        dev.gersak/tyrell-icons-lucide {:mvn/version "1.0.0-rc.23"}}}
 ```
 
 ## Use
@@ -61,6 +61,10 @@ Web Components that work everywhere: React, Vue, Svelte, HTMX, Datastar, vanilla
 
 Rebrand in light and dark mode with one variable: `:root { --ty-primary-seed: oklch(0.5 0.13 200) }`. Preview at [/docs/theming](https://gersak.github.io/tyrell/docs/theming).
 
+## App starters
+
+[App starters](https://gersak.github.io/tyrell/templates/index.html): starting layouts for an invoicing admin, a settings workspace and an ops monitor. Each is one HTML file (markup, CSS, a few lines of script) to read, or to give your coding agent as a reference. Source: [`packages/cljs/public/templates/`](packages/cljs/public/templates/). To share your own, see [CONTRIBUTING.md](packages/cljs/public/templates/CONTRIBUTING.md).
+
 ## AI coding agents
 
 Every release ships a rules card, `AGENTS.md`, for that exact version. An agent follows it only if the card is in its context before it writes UI; a docs URL is not enough.
@@ -69,7 +73,7 @@ Every release ships a rules card, `AGENTS.md`, for that exact version. An agent 
 
 ```sh
 npx tyrell-components agents                  # Tyrell from npm or deps.edn
-npx tyrell-components@1.0.0-rc.22 agents      # CDN pin (Go, Python, HTML): use the version in your <script> tag
+npx tyrell-components@1.0.0-rc.23 agents      # CDN pin (Go, Python, HTML): use the version in your <script> tag
 ```
 
 This writes the card into `AGENTS.md` (Codex, Cursor, Copilot and others read it) and makes `CLAUDE.md` import it. Re-run after upgrading Tyrell.
@@ -86,6 +90,7 @@ This writes the card into `AGENTS.md` (Codex, Cursor, Copilot and others read it
 - **JS:** [Vanilla](guides/js/JAVASCRIPT_GUIDE.md) · [React](guides/js/REACT_TY_GUIDE.md) · [Vue](guides/js/VUE_TY_GUIDE.md) · [Svelte](guides/js/SVELTE_TY_GUIDE.md)
 - **ClojureScript:** [Quickstart](guides/clj/QUICKSTART.md) · [UIx](guides/clj/UIX_TY_GUIDE.md) · [Reagent](guides/clj/REAGENT_TY_GUIDE.md) · [Helix](guides/clj/HELIX_TY_GUIDE.md) · [Replicant](guides/clj/REPLICANT_TY_GUIDE.md) · [Router](guides/clj/ROUTING_GUIDE.md) · [i18n](guides/clj/I18N_GUIDE.md) · [Layout](guides/clj/LAYOUT_GUIDE.md) · [Own components](guides/clj/COMPONENT_GUIDE.md)
 - **Server-driven:** [HTMX](guides/js/HTMX_TY_GUIDE.md) · [Datastar](guides/DATASTAR_TY_GUIDE.md)
+- **Examples:** [App starters](https://gersak.github.io/tyrell/templates/index.html)
 - **Reference:** [CSS](guides/CSS_GUIDE.md) · [Icons](guides/ICONS_GUIDE.md) · [Full guide](guides/TY_GUIDE.md) · [CHANGELOG](CHANGELOG.md)
 
 MIT License

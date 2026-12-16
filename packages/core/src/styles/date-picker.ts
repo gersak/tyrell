@@ -57,12 +57,12 @@ ${fieldSizeVars}
 
   /* Theming tokens — date-picker stub. Thin shim over --ty-input-*: override
      these to retheme just the date-picker trigger, not other inputs. */
-  --ty-date-picker-bg: var(--ty-input-bg);
-  --ty-date-picker-color: var(--ty-input-color);
+  --ty-date-picker-bg: var(--input-bg, var(--ty-input-bg));
+  --ty-date-picker-color: var(--input-color, var(--ty-input-color));
   --ty-date-picker-placeholder: var(--ty-input-placeholder);
-  --ty-date-picker-border: var(--ty-input-border);
-  --ty-date-picker-border-hover: var(--ty-input-border-hover);
-  --ty-date-picker-border-focus: var(--ty-input-border-focus);
+  --ty-date-picker-border: var(--input-border, var(--ty-input-border));
+  --ty-date-picker-border-hover: var(--input-border-hover, var(--ty-input-border-hover));
+  --ty-date-picker-border-focus: var(--input-border-focus, var(--ty-input-border-focus));
   --ty-date-picker-shadow-focus: var(--ty-input-shadow-focus);
   --ty-date-picker-disabled-bg: var(--ty-input-disabled-bg);
   --ty-date-picker-disabled-color: var(--ty-input-disabled-color);

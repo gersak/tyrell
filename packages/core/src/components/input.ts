@@ -20,7 +20,7 @@ import {
 import { getEffectiveLocale, observeLocaleChanges } from '../utils/locale.js'
 
 import { REQUIRED_ICON_SVG } from '../utils/icons.js'
-import { nativeMessage, nativeValidity, lengthValidity, toLimit } from '../utils/validity.js'
+import { nativeMessage, nativeValidity, lengthValidity, toLimit, withValidator, type Validator } from '../utils/validity.js'
 
 /** Password reveal toggle icons (Lucide eye / eye-off) */
 const EYE_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`
@@ -150,6 +150,12 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
       visual: true,
       default: ''
     },
+    // Wording for patternMismatch; without it the browser's generic message.
+    patternMessage: {
+      type: 'string' as const,
+      visual: true,
+      default: ''
+    },
     error: {
       type: 'string' as const,
       visual: true,
@@ -221,6 +227,7 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
 
   // Shadow value - parsed numeric value for formatting
   private _shadowValue: number | string | null = null
+  private _validate: Validator | null = null
 
   // Focus state - toggles format/raw display
   private _isFocused = false
@@ -421,7 +428,20 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
   get value(): string {
     return this._shadowValue !== null ? String(this._shadowValue) : ''
   }
-  set value(v: string) { this.setProperty('value', v) }
+  set value(v: string) {
+    const next = v == null ? '' : String(v)
+    // Typing changes _shadowValue, not the stored `value`, so writing back the
+    // value code set last (most often '') is no change to the property and
+    // would be dropped. Like a native input, the write still replaces what the
+    // user typed.
+    if (next === (this.getProperty('value') ?? '') && next !== this.value) {
+      this._shadowValue = this.parseShadowValue(next)
+      this.updateFormValue()
+      if (this._connected) this.render()
+      return
+    }
+    this.setProperty('value', v)
+  }
 
   get name(): string { return this.getProperty('name') }
   set name(v: string) { this.setProperty('name', v) }
@@ -463,6 +483,17 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
 
   get tooLongMessage(): string { return this.getProperty('tooLongMessage') }
   set tooLongMessage(v: string) { this.setProperty('tooLongMessage', v ?? '') }
+
+  /** Your own rule, run after the built-in ones on every change: return a
+   *  message to fail the field, '' to pass. See utils/validity.ts withValidator. */
+  get validate(): Validator | null { return this._validate }
+  set validate(fn: Validator | null) {
+    this._validate = typeof fn === 'function' ? fn : null
+    this.updateValidity()
+  }
+
+  get patternMessage(): string { return this.getProperty('patternMessage') }
+  set patternMessage(v: string) { this.setProperty('patternMessage', v ?? '') }
 
   get error(): string { return this.getProperty('error') }
   set error(v: string) { this.setProperty('error', v) }
@@ -961,9 +992,9 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
     const current = inputEl ? inputEl.value : String(this.getProperty('value') ?? '')
     if (current.trim() === '') {
       if (this.required) {
-        this.applyValidity({ valueMissing: true }, nativeMessage('input', { type: 'text', required: true }), inputEl ?? undefined)
+        this.applyRules({ valueMissing: true }, nativeMessage('input', { type: 'text', required: true }), inputEl)
       } else {
-        this.applyValidity({})
+        this.applyRules({}, undefined, inputEl)
       }
       return
     }
@@ -987,7 +1018,7 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
       }
     } else {
       if (inputEl?.validity.typeMismatch) fail('typeMismatch', inputEl.validationMessage)
-      if (inputEl?.validity.patternMismatch) fail('patternMismatch', inputEl.validationMessage)
+      if (inputEl?.validity.patternMismatch) fail('patternMismatch', this.patternMessage || inputEl.validationMessage)
       const { tooShort, tooLong } = lengthValidity(current, {
         minlength: this.getProperty('minlength'),
         maxlength: this.getProperty('maxlength'),
@@ -998,7 +1029,13 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
       if (tooLong) fail('tooLong', tooLong)
     }
 
-    this.applyValidity(flags, messages[0], inputEl ?? undefined)
+    this.applyRules(flags, messages[0], inputEl)
+  }
+
+  /** The built-in result, then the `validate` function over it. */
+  private applyRules(flags: ValidityStateFlags, message: string | undefined, inputEl: HTMLInputElement | null): void {
+    const result = withValidator(this._validate, this.value, flags, message)
+    this.applyValidity(result.flags, result.message, inputEl ?? undefined)
   }
 }
 

@@ -26,6 +26,8 @@ export interface TyTextareaProps extends Omit<React.HTMLAttributes<HTMLElement>,
   /** Wording for minlength / maxlength failures. Placeholders: {minlength} {maxlength} {length} */
   tooShortMessage?: string;
   tooLongMessage?: string;
+  /** Your own rule, run on every change after the built-in ones: return a message to fail the field, '' to pass. Set as a property. */
+  validate?: (value: string, validity: Readonly<Record<string, boolean>>) => string | null | undefined | void;
   
   // Textarea-specific props
   rows?: string | number;
@@ -58,8 +60,14 @@ export interface TyTextareaProps extends Omit<React.HTMLAttributes<HTMLElement>,
 let _warnedOnInputProp = false;
 
 export const TyTextarea = React.forwardRef<HTMLElement, TyTextareaProps>(
-  ({ onChange, onChangeCommit, onFocus, onBlur, disabled, required, minHeight, maxHeight, minLength, maxLength, tooShortMessage, tooLongMessage, ...props }, ref) => {
+  ({ onChange, onChangeCommit, onFocus, onBlur, disabled, required, minHeight, maxHeight, minLength, maxLength, tooShortMessage, tooLongMessage, validate, ...props }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
+
+    // A function can't be an attribute: set it as the element's property.
+    useEffect(() => {
+      const element = elementRef.current as any;
+      if (element) element.validate = validate ?? null;
+    }, [validate]);
 
     // Same `onInput` → `onChange` redirect as TyInput. React's synthetic-event
     // system strips event.detail; users hitting e.detail.value will crash.

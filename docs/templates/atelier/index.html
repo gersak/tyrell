@@ -1,0 +1,1645 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atelier · Tyrell template</title>
+    <script>
+      const theme = localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      if (theme === "dark") document.documentElement.classList.add("dark");
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:opsz,wght@9..144,500..700&display=swap" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/dist/tyrell.js"></script>
+    <script type="module" src="icons.js"></script>
+
+    <style>
+      /* Layout and the pieces Tyrell leaves to you (shell, menus, cards, tables,
+         accordions, popovers). Colors are --ty-* tokens only, so light/dark and
+         theme seeds just work. Controls are Tyrell components, never styled here. */
+      :root {
+        --tpl-font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --tpl-display: var(--tpl-font);
+        --tpl-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --tpl-radius: 10px;
+        --tpl-radius-sm: 6px;
+        --tpl-gap: 20px;
+        --tpl-pad: 20px;
+        --tpl-sidebar: 248px;
+        --tpl-topbar: 60px;
+        --tpl-page-max: 1280px;
+        --tpl-shadow: 0 1px 2px oklch(0 0 0 / 0.05), 0 1px 3px oklch(0 0 0 / 0.04);
+        --tpl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+        interpolate-size: allow-keywords;
+      }
+
+      html.dark {
+        --tpl-shadow: 0 1px 2px oklch(0 0 0 / 0.4);
+      }
+
+      /* ---------- Base ---------- */
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+
+      /* Popups lock scrolling (overflow: hidden on <html>). Reserving the scrollbar's
+         space keeps the page and fixed elements from jumping sideways when they open. */
+
+      html {
+        scrollbar-gutter: stable;
+      }
+
+      body {
+        min-height: 100dvh;
+        font-family: var(--tpl-font);
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--ty-text);
+        background: var(--ty-surface-canvas);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-family: var(--tpl-display);
+        color: var(--ty-text-strong);
+        letter-spacing: -0.011em;
+        line-height: 1.25;
+        text-wrap: balance;
+      }
+
+      p {
+        margin: 0;
+        text-wrap: pretty;
+      }
+
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--ty-color-primary);
+        outline-offset: 2px;
+      }
+
+      ::selection {
+        background: var(--ty-bg-primary-bold);
+      }
+
+      .muted {
+        color: var(--ty-text-soft);
+      }
+
+      .faint {
+        color: var(--ty-text-faint);
+      }
+
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .link {
+        color: var(--ty-color-primary);
+        font-weight: 500;
+      }
+
+      .link:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      /* ---------- Layout helpers ---------- */
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .stack {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--tpl-gap);
+        min-width: 0;
+      }
+
+      .stack-sm {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .spacer {
+        flex: 1;
+      }
+
+      /* ---------- App shell: sidebar + main ---------- */
+
+      .page {
+        width: 100%;
+        max-width: var(--tpl-page-max);
+        margin: 0 auto;
+        padding: 28px;
+        display: grid;
+        /* minmax(0, 1fr): an implicit auto column would grow to the widest table */
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--tpl-gap);
+        align-content: start;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 8px 10px;
+        font-family: var(--tpl-display);
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--ty-text-strong);
+        letter-spacing: -0.01em;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: var(--tpl-radius-sm);
+        color: var(--ty-solid-primary-fg);
+        background: var(--ty-solid-primary);
+        box-shadow: inset 0 -2px 0 oklch(0 0 0 / 0.15);
+      }
+
+      /* Below 900px the sidebar turns into a horizontal strip on top. */
+
+      @media (max-width: 900px) {
+        .topbar,
+          .page {
+            padding-inline: 16px;
+        }
+      }
+
+      /* Vertical nav: <nav class="menu"><a aria-current="page">…</a></nav> */
+
+      .menu {
+        display: grid;
+        gap: 2px;
+      }
+
+      .menu a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 34px;
+        padding: 6px 10px;
+        border-radius: var(--tpl-radius-sm);
+        font-weight: 500;
+        color: var(--ty-text-soft);
+        transition:
+          background-color 0.15s,
+          color 0.15s;
+      }
+
+      .menu a:hover {
+        color: var(--ty-text-strong);
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .menu a[aria-current="page"],
+      .menu a[aria-current="true"] {
+        color: var(--ty-color-primary-strong);
+        background: var(--ty-bg-primary);
+      }
+
+      .menu a ty-icon {
+        flex: none;
+      }
+
+      .menu a > ty-tag {
+        margin-left: auto;
+      }
+
+      /* Horizontal nav: <nav class="tabsnav"><a aria-current="page">…</a></nav> */
+
+      .tabsnav {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .tabsnav a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: var(--tpl-radius-sm);
+        white-space: nowrap;
+        font-weight: 500;
+        color: var(--ty-text-soft);
+        transition:
+          color 0.15s,
+          background-color 0.15s;
+      }
+
+      .tabsnav a:hover {
+        color: var(--ty-text-strong);
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .tabsnav a[aria-current="page"] {
+        color: var(--ty-text-strong);
+      }
+
+      .tabsnav a[aria-current="page"]::after {
+        content: "";
+        position: absolute;
+        inset: auto 12px -11px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--ty-color-primary);
+      }
+
+      /* Popup menu: put it inside <ty-popup>, items are ghost ty-buttons. */
+
+      .popover {
+        color: var(--ty-text);
+        text-align: left;
+        min-width: 220px;
+        padding: 6px;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-lg);
+      }
+
+      .popover-menu {
+        display: grid;
+        gap: 1px;
+      }
+
+      .popover-menu ty-button {
+        width: 100%;
+        --ty-button-pad-x: 10px;
+      }
+
+      /* Plain items read as text, not muted buttons; slotted icons follow the host color. */
+
+      .popover-menu ty-button:not([flavor]) {
+        color: var(--ty-text);
+        --ty-button-color: var(--ty-text);
+      }
+
+      .popover-menu ty-button[flavor="danger"] {
+        color: var(--ty-color-danger);
+      }
+
+      .popover-menu ty-button::part(button) {
+        justify-content: flex-start;
+      }
+
+      /* Chevron or shortcut in a menu row sits at the right edge
+         (slotted children are flex items of the inner button). */
+
+      .popover-menu ty-button > [slot="end"] {
+        margin-left: auto;
+      }
+
+      .popover-label {
+        padding: 8px 10px 4px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ty-text-faint);
+      }
+
+      .popover-footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 6px -6px -6px;
+        padding: 10px 12px;
+        border-top: 1px solid var(--ty-floating-border);
+        border-radius: 0 0 var(--tpl-radius) var(--tpl-radius);
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      /* Mega menu: a grid of rich links inside a popover */
+
+      .mega {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2px;
+        width: min(540px, calc(100vw - 48px));
+      }
+
+      .mega a {
+        display: flex;
+        gap: 12px;
+        padding: 10px;
+        border-radius: max(0px, min(12px, calc(var(--tpl-radius) - 6px)));
+        transition: background-color 0.15s;
+      }
+
+      .mega a:hover,
+      .mega a:focus-visible {
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .mega strong {
+        display: block;
+        font-weight: 550;
+        color: var(--ty-text-strong);
+      }
+
+      .mega small {
+        display: block;
+        font-size: 12.5px;
+        color: var(--ty-text-soft);
+      }
+
+      .mega-icon {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: max(0px, min(10px, calc(var(--tpl-radius) - 8px)));
+      }
+
+      @media (max-width: 560px) {
+        .mega {
+            grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* ty-button's :host display beats the [hidden] attribute */
+
+      .popover-menu [hidden] {
+        display: none;
+      }
+
+      .popover-menu hr,
+      .divider {
+        height: 1px;
+        margin: 6px 0;
+        border: 0;
+        background: var(--ty-floating-border);
+      }
+
+      /* ---------- Cards ---------- */
+
+      .card {
+        min-width: 0;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+        box-shadow: var(--tpl-shadow);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 16px var(--tpl-pad);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .card-header:last-child {
+        border-bottom: 0;
+      }
+
+      .card-header h2,
+      .card-header h3 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .card-header p {
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      .card-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .card-body {
+        padding: var(--tpl-pad);
+      }
+
+      /* A card whose first thing is a table or list, edge to edge */
+
+      .card > .table-wrap:last-child .table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      /* Clickable card */
+
+      a.card {
+        display: block;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s,
+          transform 0.2s var(--tpl-ease);
+      }
+
+      a.card:hover {
+        border-color: var(--ty-border-primary);
+        box-shadow: var(--ty-shadow-md);
+        transform: translateY(-2px);
+      }
+
+      /* ---------- Tables ---------- */
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13.5px;
+      }
+
+      .table th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 9px 16px;
+        text-align: left;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 550;
+        color: var(--ty-text-soft);
+        background: color-mix(in oklab, var(--ty-surface-elevated), var(--ty-text) 3%);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .table td {
+        padding: 11px 16px;
+        white-space: nowrap;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .table tbody tr {
+        transition: background-color 0.12s;
+      }
+
+      .table tbody tr:hover {
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .table tbody tr[aria-selected="true"] {
+        background: var(--ty-bg-primary-soft);
+      }
+
+      .table tbody tr[hidden] {
+        display: none;
+      }
+
+      .table .num {
+        text-align: right;
+      }
+
+      .table .shrink {
+        width: 1%;
+        white-space: nowrap;
+      }
+
+      .table .strong {
+        font-weight: 550;
+        color: var(--ty-text-strong);
+      }
+
+      /* ---------- Accordion: <div class="accordion"><details><summary>… ---------- */
+
+      .accordion {
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+        overflow: hidden;
+      }
+
+      .accordion details + details {
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .accordion summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px var(--tpl-pad);
+        list-style: none;
+        cursor: pointer;
+        font-weight: 550;
+        color: var(--ty-text-strong);
+        transition: background-color 0.15s;
+      }
+
+      .accordion summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .accordion summary::after {
+        content: "";
+        flex: none;
+        width: 7px;
+        height: 7px;
+        margin-left: auto;
+        margin-right: 4px;
+        border-right: 1.5px solid var(--ty-text-soft);
+        border-bottom: 1.5px solid var(--ty-text-soft);
+        transform: translateY(-2px) rotate(45deg);
+        transition: transform 0.25s var(--tpl-ease);
+      }
+
+      .accordion details[open] > summary::after {
+        transform: translateY(2px) rotate(225deg);
+      }
+
+      .accordion summary:hover {
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .accordion details::details-content {
+        block-size: 0;
+        overflow: hidden;
+        transition:
+          block-size 0.3s var(--tpl-ease),
+          content-visibility 0.3s allow-discrete;
+      }
+
+      .accordion details[open]::details-content {
+        block-size: auto;
+      }
+
+      .accordion-body {
+        padding: 0 var(--tpl-pad) 18px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Lists ---------- */
+
+      .list > li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px var(--tpl-pad);
+      }
+
+      .list > li + li {
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .list-text {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .list-text strong {
+        display: block;
+        font-weight: 550;
+        color: var(--ty-text-strong);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .list-text small {
+        display: block;
+        font-size: 12.5px;
+        color: var(--ty-text-soft);
+      }
+
+      /* Settings row: text on the left, control on the right */
+
+      .setting {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 16px var(--tpl-pad);
+      }
+
+      @media (max-width: 640px) {
+        .setting {
+            flex-wrap: wrap;
+        }
+      }
+
+      .setting + .setting {
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .setting strong {
+        display: block;
+        font-weight: 550;
+        color: var(--ty-text-strong);
+      }
+
+      .setting small {
+        display: block;
+        margin-top: 2px;
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Forms layout ---------- */
+
+      .form-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .form-grid .span-2 {
+        grid-column: 1 / -1;
+      }
+
+      @media (max-width: 640px) {
+        .form-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* ---------- Avatars ---------- */
+
+      .avatar {
+        --size: 32px;
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        width: var(--size);
+        height: var(--size);
+        border-radius: 50%;
+        font-size: calc(var(--size) * 0.38);
+        font-weight: 650;
+        letter-spacing: 0;
+        overflow: hidden;
+        user-select: none;
+      }
+
+      .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .avatar-xl {
+        --size: 72px;
+      }
+
+      /* ---------- Progress / meter ---------- */
+
+      .progress {
+        --value: 0%;
+        height: 6px;
+        border-radius: 99px;
+        overflow: hidden;
+        background: var(--ty-bg-neutral);
+      }
+
+      .progress > span {
+        display: block;
+        width: var(--value);
+        height: 100%;
+        border-radius: inherit;
+        background: currentColor;
+        transition: width 0.6s var(--tpl-ease);
+      }
+
+      /* ---------- Bits ---------- */
+
+      .dot {
+        flex: none;
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      kbd,
+      .kbd {
+        display: inline-grid;
+        place-items: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 5px;
+        border-radius: 5px;
+        font-family: var(--tpl-mono);
+        font-size: 11px;
+        color: var(--ty-text-soft);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-border-soft);
+        border-bottom-width: 2px;
+      }
+
+      /* ty-modal is transparent: the panel inside carries surface + radius. */
+
+      .modal-panel {
+        width: min(560px, calc(100vw - 32px));
+        border-radius: calc(var(--tpl-radius) + 4px);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+      }
+
+      .modal-panel > header {
+        padding: 20px 24px 0;
+      }
+
+      .modal-panel > header h2 {
+        font-size: 18px;
+        font-weight: 650;
+      }
+
+      .modal-panel > header p {
+        margin-top: 4px;
+        color: var(--ty-text-soft);
+      }
+
+      .modal-panel > .modal-body {
+        padding: 20px 24px;
+      }
+
+      .modal-panel > footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 14px 24px;
+        border-top: 1px solid var(--ty-floating-border);
+      }
+
+      /* Template switcher pill shown on every template (links back to the gallery) */
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+          *::before,
+          *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+      }
+
+      /* Atelier flavor: terracotta brand, warm paper surfaces, serif headings,
+         round everything. Only these variables change the look. */
+      :root {
+        --ty-primary-seed: oklch(0.52 0.135 38);
+        --ty-neutral-hue: 60;
+        --ty-neutral-chroma: 0.012;
+        --ty-surface-chroma: 0.014;
+        --ty-radius-md: 12px;
+        --ty-radius-lg: 18px;
+        --ty-button-radius-sm: 999px;
+        --ty-button-radius-md: 999px;
+        --ty-button-radius-lg: 999px;
+        --tpl-font: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+        --tpl-display: "Fraunces", ui-serif, Georgia, serif;
+        --tpl-radius: 20px;
+        --tpl-radius-sm: 999px;
+        --tpl-pad: 24px;
+        --tpl-page-max: 1120px;
+        --tpl-shadow: 0 1px 0 oklch(0 0 0 / 0.03), 0 8px 24px -12px oklch(0.4 0.05 50 / 0.18);
+      }
+
+      body {
+        font-size: 14.5px;
+      }
+
+      h1,
+      h2 {
+        font-weight: 600;
+        font-variation-settings: "opsz" 96;
+      }
+
+      /* Header with a horizontal menu */
+      .header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in oklab, var(--ty-surface-canvas) 85%, transparent);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--ty-content-border);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        max-width: var(--tpl-page-max);
+        margin: 0 auto;
+        padding: 10px 28px;
+      }
+
+      .header .brand {
+        padding: 0;
+        font-size: 20px;
+        font-style: italic;
+      }
+
+      /* A menu trigger in the nav looks and sits exactly like the links around it */
+      .tabsnav {
+        align-items: center;
+      }
+
+      .tabsnav ty-button {
+        --ty-button-gap: 4px;
+      }
+
+      .tabsnav ty-button::part(button) {
+        height: auto;
+        padding: 8px 12px;
+        border-radius: var(--tpl-radius-sm);
+        font: inherit;
+        font-weight: 500;
+        color: var(--ty-text-soft);
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .tabsnav ty-button:hover::part(button),
+      .tabsnav ty-button[aria-expanded="true"]::part(button) {
+        color: var(--ty-text-strong);
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .header .brand-mark {
+        border-radius: 50%;
+      }
+
+      /* Settings: sticky sub-menu + sections */
+      .settings {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 48px;
+        align-items: start;
+      }
+
+      .settings > nav {
+        position: sticky;
+        top: 92px;
+      }
+
+      .settings section {
+        scroll-margin-top: 92px;
+      }
+
+      .hero h1 {
+        font-size: clamp(30px, 4vw, 44px);
+        letter-spacing: -0.02em;
+      }
+
+      .hero p {
+        margin-top: 8px;
+        max-width: 56ch;
+        font-size: 16px;
+        color: var(--ty-text-soft);
+      }
+
+      .section-title {
+        display: grid;
+        gap: 4px;
+        margin-bottom: 16px;
+      }
+
+      .section-title h2 {
+        font-size: 22px;
+      }
+
+      .section-title p {
+        color: var(--ty-text-soft);
+      }
+
+      .profile-head {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: var(--tpl-pad);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .cover {
+        height: 96px;
+        border-radius: var(--tpl-radius) var(--tpl-radius) 0 0;
+        background:
+          radial-gradient(110% 160% at 0% 0%, var(--ty-color-primary-soft), transparent 62%),
+          radial-gradient(80% 140% at 100% 100%, var(--ty-color-warning-soft), transparent 60%),
+          radial-gradient(60% 120% at 60% 0%, var(--ty-color-danger-faint), transparent 70%),
+          var(--ty-bg-primary);
+      }
+
+      .profile-head .avatar {
+        margin-top: -52px;
+        box-shadow: 0 0 0 4px var(--ty-surface-elevated);
+        font-family: var(--tpl-display);
+        font-style: italic;
+      }
+
+      /* Choice cards around ty-radio */
+      .choices {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .choice {
+        display: grid;
+        gap: 10px;
+        padding: 16px;
+        border-radius: 16px;
+        border: 1px solid var(--ty-border-soft);
+        cursor: pointer;
+        transition:
+          border-color 0.15s,
+          background-color 0.15s;
+      }
+
+      .choice:hover {
+        border-color: var(--ty-border);
+      }
+
+      .choice:has(ty-radio[checked]) {
+        border-color: var(--ty-border-primary);
+        background: var(--ty-bg-primary-soft);
+      }
+
+      .choice .row {
+        justify-content: space-between;
+      }
+
+      .choice small {
+        color: var(--ty-text-soft);
+      }
+
+      @media (max-width: 640px) {
+        .choices {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .invite {
+        display: flex;
+        gap: 8px;
+        padding: 16px var(--tpl-pad);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .invite ty-select {
+        width: 150px;
+        flex: none;
+      }
+
+      .plan {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      }
+
+      .plan > div + div {
+        border-left: 1px solid var(--ty-elevated-border);
+      }
+
+      @media (max-width: 760px) {
+        .plan {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .plan > div + div {
+          border-left: 0;
+          border-top: 1px solid var(--ty-elevated-border);
+        }
+      }
+
+      .price {
+        font-family: var(--tpl-display);
+        font-size: 40px;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--ty-text-strong);
+      }
+
+      .usage {
+        display: grid;
+        gap: 6px;
+      }
+
+      .usage .row {
+        justify-content: space-between;
+        font-size: 13px;
+      }
+
+      .danger-card {
+        border-color: var(--ty-border-danger);
+      }
+
+      /* Floating save bar */
+      .savebar {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 8px 8px 20px;
+        border-radius: 999px;
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-xl);
+        transform: translate(-50%, 140%);
+        opacity: 0;
+        transition:
+          transform 0.4s var(--tpl-ease),
+          opacity 0.3s;
+      }
+
+      .savebar.is-visible {
+        transform: translate(-50%, 0);
+        opacity: 1;
+      }
+
+      @media (max-width: 900px) {
+        .settings {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 24px;
+        }
+
+        .settings > nav {
+          position: static;
+        }
+
+        .settings > nav .menu {
+          display: flex;
+          overflow-x: auto;
+        }
+
+        .settings > nav .menu a {
+          white-space: nowrap;
+        }
+
+        .header .tabsnav,
+        .header-inner > ty-input {
+          display: none;
+        }
+
+        .header-inner {
+          gap: 8px;
+          padding-inline: 16px;
+        }
+
+        .header-inner .help {
+          display: none;
+        }
+
+        .invite {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <a class="brand" href="#">
+          <span class="brand-mark"><ty-icon name="feather" size="sm"></ty-icon></span>
+          Atelier
+        </a>
+        <nav class="tabsnav" aria-label="Main">
+          <a href="#">Home</a>
+          <!-- Mega menu: rich links in a popover -->
+          <ty-button appearance="ghost" size="md" class="navmenu">
+            Projects <ty-icon slot="end" name="chevron-down" size="xs"></ty-icon>
+            <ty-popup placement="bottom-start">
+              <div class="popover">
+                <div class="popover-label">Recent projects</div>
+                <div class="mega">
+                  <a href="#"><span class="mega-icon ty-bg-primary ty-text-primary"><ty-icon name="wine"></ty-icon></span><span><strong>Vina Korta rebrand</strong><small>Identity · due Jan 12</small></span></a>
+                  <a href="#"><span class="mega-icon ty-bg-success ty-text-success"><ty-icon name="utensils"></ty-icon></span><span><strong>Osteria Mare menus</strong><small>Print · in review</small></span></a>
+                  <a href="#"><span class="mega-icon ty-bg-warning ty-text-warning"><ty-icon name="hotel"></ty-icon></span><span><strong>Hotel Lav wayfinding</strong><small>Signage · 3 new comments</small></span></a>
+                  <a href="#"><span class="mega-icon ty-bg-neutral ty-text-neutral"><ty-icon name="coffee"></ty-icon></span><span><strong>Kava &amp; Co. packaging</strong><small>Packaging · approved</small></span></a>
+                </div>
+                <div class="popover-footer">
+                  <a class="link" href="#" data-close-popup>All 42 projects</a>
+                  <span class="spacer"></span>
+                  <ty-button size="md" flavor="primary" data-close-popup><ty-icon slot="start" name="plus" size="sm"></ty-icon> New project</ty-button>
+                </div>
+              </div>
+            </ty-popup>
+          </ty-button>
+          <a href="#">Library</a>
+          <a href="#">Clients</a>
+          <a href="#" aria-current="page">Settings</a>
+        </nav>
+        <span class="spacer"></span>
+        <!-- Quick-create menu -->
+        <ty-button size="md" flavor="primary">
+          <ty-icon slot="start" name="plus" size="sm"></ty-icon> New
+          <ty-popup placement="bottom-end">
+            <div class="popover popover-menu" style="min-width: 240px">
+              <ty-button appearance="ghost"><ty-icon slot="start" name="folder-plus" size="sm"></ty-icon> Project <kbd slot="end">P</kbd></ty-button>
+              <ty-button appearance="ghost"><ty-icon slot="start" name="user-plus" size="sm"></ty-icon> Client <kbd slot="end">C</kbd></ty-button>
+              <ty-button appearance="ghost"><ty-icon slot="start" name="file-pen-line" size="sm"></ty-icon> Brief <kbd slot="end">B</kbd></ty-button>
+              <hr />
+              <ty-button appearance="ghost"><ty-icon slot="start" name="upload" size="sm"></ty-icon> Upload files <kbd slot="end">U</kbd></ty-button>
+            </div>
+          </ty-popup>
+        </ty-button>
+        <ty-button action appearance="ghost" size="md" aria-label="Toggle theme" data-theme-toggle><ty-icon name="moon"></ty-icon></ty-button>
+        <ty-button action pill appearance="ghost" size="md" aria-label="Help" class="help">
+          <ty-icon name="circle-help"></ty-icon>
+          <ty-tooltip placement="bottom">Help center <kbd>?</kbd></ty-tooltip>
+        </ty-button>
+        <span class="avatar ty-bg-primary ty-text-primary">IR</span>
+      </div>
+    </header>
+
+    <main class="page stack" style="gap: 36px; padding-top: 40px; padding-bottom: 120px">
+      <div class="hero">
+        <h1>Studio settings</h1>
+        <p>Your profile, the people you work with, and how Atelier keeps in touch.</p>
+      </div>
+
+      <div class="settings">
+        <nav aria-label="Settings">
+          <div class="menu" id="settings-menu">
+            <a href="#profile" aria-current="true"><ty-icon name="user-round" size="sm"></ty-icon> Profile</a>
+            <a href="#workspace"><ty-icon name="palette" size="sm"></ty-icon> Workspace</a>
+            <a href="#notifications"><ty-icon name="bell" size="sm"></ty-icon> Notifications</a>
+            <a href="#members"><ty-icon name="users" size="sm"></ty-icon> Members</a>
+            <a href="#billing"><ty-icon name="credit-card" size="sm"></ty-icon> Plan &amp; billing</a>
+            <a href="#help"><ty-icon name="circle-help" size="sm"></ty-icon> Help</a>
+          </div>
+        </nav>
+
+        <form class="stack" id="settings-form" style="gap: 56px">
+          <!-- Profile -->
+          <section id="profile">
+            <div class="section-title">
+              <h2>Profile</h2>
+              <p>How clients and collaborators see you.</p>
+            </div>
+            <div class="card">
+              <div class="cover"></div>
+              <div class="profile-head">
+                <span class="avatar avatar-xl ty-bg-primary+ ty-text-primary++">Ir</span>
+                <div style="flex: 1; min-width: 180px">
+                  <strong class="ty-text++" style="font-size: 17px">Ines Radić</strong>
+                  <div class="muted">Creative director · joined March 2024</div>
+                </div>
+                <ty-button type="button" size="lg" appearance="outlined"><ty-icon slot="start" name="image-up" size="sm"></ty-icon> Change photo</ty-button>
+              </div>
+              <div class="card-body form-grid">
+                <ty-input name="name" label="Full name" value="Ines Radić" size="md" required maxlength="60"></ty-input>
+                <ty-input name="handle" label="Username" value="ines" size="md" required minlength="3" maxlength="20" pattern="[a-z0-9_]+" pattern-message="Lowercase letters, digits and _ only"
+                  too-short-message="Use at least {minlength} characters">
+                  <ty-icon slot="start" name="at-sign" size="sm"></ty-icon>
+                </ty-input>
+                <ty-input name="email" type="email" label="Email" value="ines@atelier.studio" size="md" required></ty-input>
+                <ty-select name="timezone" label="Time zone" value="Europe/Zagreb" size="md" no-clear>
+                  <ty-option value="Pacific/Honolulu">Honolulu (GMT−10)</ty-option>
+                  <ty-option value="America/Los_Angeles">Los Angeles (GMT−8)</ty-option>
+                  <ty-option value="America/New_York">New York (GMT−5)</ty-option>
+                  <ty-option value="America/Sao_Paulo">São Paulo (GMT−3)</ty-option>
+                  <ty-option value="Europe/London">London (GMT+0)</ty-option>
+                  <ty-option value="Europe/Zagreb">Zagreb (GMT+1)</ty-option>
+                  <ty-option value="Europe/Athens">Athens (GMT+2)</ty-option>
+                  <ty-option value="Asia/Dubai">Dubai (GMT+4)</ty-option>
+                  <ty-option value="Asia/Kolkata">Mumbai (GMT+5:30)</ty-option>
+                  <ty-option value="Asia/Tokyo">Tokyo (GMT+9)</ty-option>
+                  <ty-option value="Australia/Sydney">Sydney (GMT+11)</ty-option>
+                </ty-select>
+                <ty-textarea name="bio" label="Bio" class="span-2" rows="3" maxlength="280" value="Brand systems and editorial design for food, wine and hospitality. Slow mornings, fast feedback."></ty-textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- Workspace -->
+          <section id="workspace">
+            <div class="section-title">
+              <h2>Workspace</h2>
+              <p>Shared by everyone in the studio.</p>
+            </div>
+            <div class="card">
+              <div class="card-body form-grid">
+                <ty-input name="workspace" label="Studio name" value="Atelier Radić" size="md" required maxlength="40"></ty-input>
+                <ty-input name="slug" label="Address" value="radic" size="md" required minlength="3" maxlength="32" pattern="[a-z0-9\-]+" pattern-message="Lowercase letters, digits and - only">
+                  <span slot="start" class="faint">atelier.app/</span>
+                </ty-input>
+                <ty-copy class="span-2" label="Workspace ID, for the API" value="ws_7f3a9c21e04b4d8d" format="code"></ty-copy>
+                <ty-radio-group name="view" label="Projects open as" value="board" class="span-2" orientation="horizontal">
+                  <div class="choices">
+                    <label class="choice">
+                      <span class="row"><ty-icon name="columns-3" class="ty-text-primary"></ty-icon><ty-radio value="board"></ty-radio></span>
+                      <span><strong class="ty-text+">Board</strong><br /><small>Cards by stage</small></span>
+                    </label>
+                    <label class="choice">
+                      <span class="row"><ty-icon name="list" class="ty-text-primary"></ty-icon><ty-radio value="list"></ty-radio></span>
+                      <span><strong class="ty-text+">List</strong><br /><small>Dense rows, sortable</small></span>
+                    </label>
+                    <label class="choice">
+                      <span class="row"><ty-icon name="calendar-days" class="ty-text-primary"></ty-icon><ty-radio value="calendar"></ty-radio></span>
+                      <span><strong class="ty-text+">Calendar</strong><br /><small>Deadlines by week</small></span>
+                    </label>
+                  </div>
+                </ty-radio-group>
+              </div>
+            </div>
+          </section>
+
+          <!-- Notifications -->
+          <section id="notifications">
+            <div class="section-title">
+              <h2>Notifications</h2>
+              <p>Email only what you'd actually read.</p>
+            </div>
+            <div class="card">
+              <label class="setting">
+                <span><strong>Comments on my work</strong><small>When someone leaves feedback on a file you own.</small></span>
+                <ty-switch name="n-comments" checked flavor="primary"></ty-switch>
+              </label>
+              <label class="setting">
+                <span><strong>Mentions</strong><small>When someone @mentions you in a project.</small></span>
+                <ty-switch name="n-mentions" checked flavor="primary"></ty-switch>
+              </label>
+              <label class="setting">
+                <span><strong>Client approvals</strong><small>When a client approves or requests changes.</small></span>
+                <ty-switch name="n-approvals" checked flavor="primary"></ty-switch>
+              </label>
+              <div class="setting">
+                <span><strong>Weekly digest</strong><small>One email summing up the studio's week.</small></span>
+                <ty-select name="digest" value="mon">
+                  <ty-button slot="trigger" size="md" appearance="outlined"><span data-label>Mondays</span> <ty-icon slot="end" name="chevron-down" size="sm"></ty-icon></ty-button>
+                  <ty-option value="off">Off</ty-option>
+                  <ty-option value="mon">Mondays</ty-option>
+                  <ty-option value="fri">Fridays</ty-option>
+                </ty-select>
+              </div>
+            </div>
+          </section>
+
+          <!-- Members -->
+          <section id="members">
+            <div class="section-title">
+              <h2>Members</h2>
+              <p>5 of 10 seats used.</p>
+            </div>
+            <div class="card">
+              <div class="invite">
+                <ty-input type="email" placeholder="name@studio.com" size="md" aria-label="Email to invite" id="invite-email">
+                  <ty-icon slot="start" name="mail" size="sm"></ty-icon>
+                </ty-input>
+                <ty-select value="editor" size="md" aria-label="Role" id="invite-role" no-clear>
+                  <ty-option value="admin">Admin</ty-option>
+                  <ty-option value="editor">Editor</ty-option>
+                  <ty-option value="viewer">Viewer</ty-option>
+                </ty-select>
+                <ty-button type="button" size="lg" flavor="primary" id="invite-send">Invite</ty-button>
+              </div>
+              <ul class="list" id="member-list">
+                <li>
+                  <span class="avatar ty-bg-primary ty-text-primary">IR</span>
+                  <div class="list-text"><strong>Ines Radić <span class="faint" style="font-weight: 400">(you)</span></strong><small>ines@atelier.studio</small></div>
+                  <ty-tag size="md">Owner</ty-tag>
+                </li>
+                <li>
+                  <span class="avatar ty-bg-success ty-text-success">TB</span>
+                  <div class="list-text"><strong>Tomás Barros</strong><small>tomas@atelier.studio</small></div>
+                  <ty-select value="admin" aria-label="Role for Tomás">
+                    <ty-tag slot="trigger" size="md" clickable>Admin <ty-icon slot="end" name="chevron-down" size="xs"></ty-icon></ty-tag>
+                    <ty-option value="admin">Admin</ty-option>
+                    <ty-option value="editor">Editor</ty-option>
+                    <ty-option value="viewer">Viewer</ty-option>
+                  </ty-select>
+                  <ty-button type="button" action appearance="ghost" size="md" aria-label="Options for Tomás" data-member-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                </li>
+                <li>
+                  <span class="avatar ty-bg-warning ty-text-warning">AN</span>
+                  <div class="list-text"><strong>Aiko Nakamura</strong><small>aiko@atelier.studio</small></div>
+                  <ty-select value="editor" aria-label="Role for Aiko">
+                    <ty-tag slot="trigger" size="md" clickable>Editor <ty-icon slot="end" name="chevron-down" size="xs"></ty-icon></ty-tag>
+                    <ty-option value="admin">Admin</ty-option>
+                    <ty-option value="editor">Editor</ty-option>
+                    <ty-option value="viewer">Viewer</ty-option>
+                  </ty-select>
+                  <ty-button type="button" action appearance="ghost" size="md" aria-label="Options for Aiko" data-member-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                </li>
+                <li>
+                  <span class="avatar ty-bg-neutral ty-text-neutral">LF</span>
+                  <div class="list-text"><strong>Lena Fischer</strong><small>lena@kunde.de · client</small></div>
+                  <ty-select value="viewer" aria-label="Role for Lena">
+                    <ty-tag slot="trigger" size="md" clickable>Viewer <ty-icon slot="end" name="chevron-down" size="xs"></ty-icon></ty-tag>
+                    <ty-option value="admin">Admin</ty-option>
+                    <ty-option value="editor">Editor</ty-option>
+                    <ty-option value="viewer">Viewer</ty-option>
+                  </ty-select>
+                  <ty-button type="button" action appearance="ghost" size="md" aria-label="Options for Lena" data-member-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                </li>
+                <li>
+                  <span class="avatar ty-bg-neutral ty-text-">?</span>
+                  <div class="list-text"><strong>marko@atelier.studio</strong><small>Invited Dec 12 · expires in 4 days</small></div>
+                  <ty-tag size="md" flavor="warning">Pending</ty-tag>
+                  <ty-button type="button" size="md" appearance="ghost">Resend</ty-button>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Billing -->
+          <section id="billing">
+            <div class="section-title">
+              <h2>Plan &amp; billing</h2>
+              <p>Renews January 1, 2027. Cancel any time.</p>
+            </div>
+            <div class="stack">
+              <div class="card plan">
+                <div class="card-body stack-sm" style="align-content: start; gap: 14px">
+                  <div class="row"><ty-tag flavor="primary" size="md">Studio plan</ty-tag></div>
+                  <div class="row" style="align-items: baseline; gap: 6px">
+                    <span class="price">€24</span>
+                    <span class="muted">per seat / month</span>
+                  </div>
+                  <p class="muted">Unlimited projects, client portals, 200 GB storage and version history for a year.</p>
+                  <div class="row" style="margin-top: 6px">
+                    <ty-button type="button" size="lg" flavor="primary">Change plan</ty-button>
+                    <ty-button type="button" size="lg" appearance="ghost">Compare plans</ty-button>
+                  </div>
+                </div>
+                <div class="card-body stack" style="gap: 18px">
+                  <div class="usage">
+                    <div class="row"><span>Seats</span><span class="num muted">5 / 10</span></div>
+                    <div class="progress ty-text-primary" style="--value: 50%" role="progressbar" aria-valuenow="50" aria-label="Seats used"><span></span></div>
+                  </div>
+                  <div class="usage">
+                    <div class="row"><span>Storage</span><span class="num muted">136 / 200 GB</span></div>
+                    <div class="progress ty-text-warning" style="--value: 68%" role="progressbar" aria-valuenow="68" aria-label="Storage used"><span></span></div>
+                  </div>
+                  <div class="usage">
+                    <div class="row"><span>Client portals</span><span class="num muted">7 / 25</span></div>
+                    <div class="progress ty-text-success" style="--value: 28%" role="progressbar" aria-valuenow="28" aria-label="Client portals used"><span></span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Invoices</h3>
+                  <div class="card-actions"><span class="muted" style="font-size: 13px">Sent to billing@atelier.studio</span></div>
+                </div>
+                <div class="table-wrap">
+                  <table class="table">
+                    <thead>
+                      <tr><th>Date</th><th>Description</th><th>Status</th><th class="num">Amount</th><th class="shrink"><span class="sr-only">Download</span></th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td class="strong">Dec 1, 2026</td><td class="muted">Studio · 5 seats</td><td><ty-tag size="sm" flavor="success">Paid</ty-tag></td><td class="num strong">€120.00</td><td><ty-button type="button" action appearance="ghost" size="sm" aria-label="Download December invoice"><ty-icon name="download" size="sm"></ty-icon></ty-button></td></tr>
+                      <tr><td class="strong">Nov 1, 2026</td><td class="muted">Studio · 5 seats</td><td><ty-tag size="sm" flavor="success">Paid</ty-tag></td><td class="num strong">€120.00</td><td><ty-button type="button" action appearance="ghost" size="sm" aria-label="Download November invoice"><ty-icon name="download" size="sm"></ty-icon></ty-button></td></tr>
+                      <tr><td class="strong">Oct 1, 2026</td><td class="muted">Studio · 4 seats</td><td><ty-tag size="sm" flavor="success">Paid</ty-tag></td><td class="num strong">€96.00</td><td><ty-button type="button" action appearance="ghost" size="sm" aria-label="Download October invoice"><ty-icon name="download" size="sm"></ty-icon></ty-button></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Help -->
+          <section id="help">
+            <div class="section-title">
+              <h2>Questions</h2>
+              <p>The ones we hear every week.</p>
+            </div>
+            <div class="stack">
+              <div class="accordion">
+                <details name="faq" open>
+                  <summary><ty-icon name="users" size="sm" class="ty-text-primary"></ty-icon> Do clients need a paid seat?</summary>
+                  <div class="accordion-body">No. Clients join as viewers for free. They can comment and approve, but can't edit files or see other clients' projects.</div>
+                </details>
+                <details name="faq">
+                  <summary><ty-icon name="hard-drive" size="sm" class="ty-text-primary"></ty-icon> What happens when storage runs out?</summary>
+                  <div class="accordion-body">Nothing is deleted. Uploads pause until you free up space or add a 100 GB block for €8 a month.</div>
+                </details>
+                <details name="faq">
+                  <summary><ty-icon name="arrow-left-right" size="sm" class="ty-text-primary"></ty-icon> Can I move a project to another workspace?</summary>
+                  <div class="accordion-body">Yes, owners can transfer a project from its settings. Comments, versions and client access move with it.</div>
+                </details>
+                <details name="faq">
+                  <summary><ty-icon name="receipt" size="sm" class="ty-text-primary"></ty-icon> Can invoices show our VAT number?</summary>
+                  <div class="accordion-body">Add it under billing details and every invoice from then on includes it, with reverse charge applied inside the EU.</div>
+                </details>
+              </div>
+
+              <div class="card danger-card">
+                <div class="setting">
+                  <span><strong>Delete this workspace</strong><small>Removes every project, file and client portal. This can't be undone.</small></span>
+                  <ty-button type="button" size="lg" flavor="danger" appearance="outlined" id="open-delete">Delete workspace</ty-button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </form>
+      </div>
+    </main>
+
+    <!-- Member options: cloned into each member's ⋯ button. "Add to project" opens a submenu. -->
+    <template id="member-menu">
+      <ty-popup placement="bottom-end">
+        <div class="popover popover-menu">
+          <ty-button type="button" appearance="ghost"><ty-icon slot="start" name="user-round" size="sm"></ty-icon> View profile</ty-button>
+          <ty-button type="button" appearance="ghost">
+            <ty-icon slot="start" name="folder-plus" size="sm"></ty-icon> Add to project
+            <ty-icon slot="end" name="chevron-right" size="sm"></ty-icon>
+            <ty-popup placement="right-start">
+              <div class="popover popover-menu">
+                <div class="popover-label">Active projects</div>
+                <ty-button type="button" appearance="ghost">Vina Korta rebrand</ty-button>
+                <ty-button type="button" appearance="ghost">Osteria Mare menus</ty-button>
+                <ty-button type="button" appearance="ghost">Hotel Lav wayfinding</ty-button>
+              </div>
+            </ty-popup>
+          </ty-button>
+          <ty-button type="button" appearance="ghost"><ty-icon slot="start" name="crown" size="sm"></ty-icon> Make owner</ty-button>
+          <hr />
+          <ty-button type="button" appearance="ghost" flavor="danger" data-remove-member><ty-icon slot="start" name="user-minus" size="sm"></ty-icon> Remove from studio</ty-button>
+        </div>
+      </ty-popup>
+    </template>
+
+    <!-- Floating save bar, shows once something changes -->
+    <div class="savebar" id="savebar" role="status">
+      <span class="dot ty-text-warning"></span>
+      <span class="ty-text+" style="font-weight: 550; white-space: nowrap">Unsaved changes</span>
+      <ty-button type="button" size="lg" appearance="ghost" id="discard">Discard</ty-button>
+      <ty-button type="button" size="lg" flavor="primary" id="save">Save changes</ty-button>
+    </div>
+
+    <!-- Delete confirmation -->
+    <ty-modal id="confirm-delete" label="Delete workspace" sheet>
+      <div class="modal-panel" style="width: min(460px, calc(100vw - 32px))">
+        <header>
+          <h2>Delete Atelier Radić?</h2>
+          <p>All 42 projects and 7 client portals go with it. Type the studio name to confirm.</p>
+        </header>
+        <div class="modal-body">
+          <ty-input id="confirm-name" placeholder="Atelier Radić" size="md" aria-label="Studio name"></ty-input>
+        </div>
+        <footer>
+          <ty-button type="button" size="lg" appearance="outlined" data-close>Keep it</ty-button>
+          <ty-button type="button" size="lg" flavor="danger" id="confirm-delete-btn" disabled>Delete forever</ty-button>
+        </footer>
+      </div>
+    </ty-modal>
+
+    <script type="module">
+      // Theme: html.dark, remembered across visits (the <head> applies it before first paint).
+      const themeToggle = document.querySelector("[data-theme-toggle]");
+      const syncThemeIcon = () =>
+        themeToggle.querySelector("ty-icon").setAttribute("name", document.documentElement.classList.contains("dark") ? "sun" : "moon");
+      themeToggle.addEventListener("click", () => {
+        localStorage.setItem("theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
+        syncThemeIcon();
+      });
+      syncThemeIcon();
+
+      // Menus: picking an item closes every popup it sits in, like a native menu.
+      // An item that opens a submenu (has its own ty-popup) keeps the chain open.
+      document.addEventListener("click", (e) => {
+        const item = e.target.closest(".popover-menu ty-button, .mega a, [data-close-popup]");
+        if (!item || item.querySelector(":scope > ty-popup")) return;
+        for (let popup = item.closest("ty-popup"); popup; popup = popup.parentElement?.closest("ty-popup")) popup.closePopup();
+      });
+
+      const form = document.getElementById("settings-form");
+      const savebar = document.getElementById("savebar");
+
+      // Scroll-spy: highlight the sub-menu entry of the section in view.
+      const links = [...document.querySelectorAll("#settings-menu a")];
+      const spy = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            links.forEach((a) => a.toggleAttribute("aria-current", a.hash === `#${entry.target.id}`));
+          }
+        },
+        { rootMargin: "-30% 0px -60% 0px" },
+      );
+      form.querySelectorAll("section[id]").forEach((s) => spy.observe(s));
+
+      // Trigger selects show their value: copy the picked option's text into the trigger.
+      document.addEventListener("change", (e) => {
+        const select = e.target.closest?.("ty-select");
+        const trigger = select?.querySelector('[slot="trigger"]');
+        if (!trigger) return;
+        const label = select.querySelector(`ty-option[value="${e.detail.value}"]`)?.textContent;
+        const target = trigger.querySelector("[data-label]") ?? trigger.firstChild;
+        target.textContent = trigger.matches("ty-tag") ? `${label} ` : label;
+      });
+
+      // Unsaved-changes bar
+      const dirty = () => savebar.classList.add("is-visible");
+      form.addEventListener("input", dirty);
+      form.addEventListener("change", dirty);
+      document.getElementById("discard").addEventListener("click", () => location.reload());
+      document.getElementById("save").addEventListener("click", (e) => {
+        // The limits live on the fields (required, pattern, minlength/maxlength):
+        // the browser checks them, each field shows its own message.
+        if (!form.reportValidity()) return;
+        const button = e.currentTarget;
+        button.loading = true;
+        setTimeout(() => {
+          button.loading = false;
+          savebar.classList.remove("is-visible");
+        }, 900);
+      });
+
+      // Member menus
+      const memberMenu = document.getElementById("member-menu");
+      document.querySelectorAll("[data-member-menu]").forEach((b) => b.append(memberMenu.content.cloneNode(true)));
+      document.getElementById("member-list").addEventListener("click", (e) => {
+        if (e.target.closest("[data-remove-member]")) e.target.closest("li").remove();
+      });
+
+      // Invite: add a pending member row.
+      document.getElementById("invite-send").addEventListener("click", () => {
+        const email = document.getElementById("invite-email");
+        if (!email.checkValidity() || !email.value) {
+          email.error = "Enter an email address";
+          return;
+        }
+        email.error = "";
+        const li = document.createElement("li");
+        li.innerHTML = `<span class="avatar ty-bg-neutral ty-text-">?</span>
+          <div class="list-text"><strong></strong><small>Invited just now · ${document.getElementById("invite-role").value}</small></div>
+          <ty-tag size="md" flavor="warning">Pending</ty-tag>`;
+        li.querySelector("strong").textContent = email.value;
+        document.getElementById("member-list").append(li);
+        email.value = "";
+      });
+
+      // Delete confirmation: enable only when the name matches.
+      const modal = document.getElementById("confirm-delete");
+      const confirmBtn = document.getElementById("confirm-delete-btn");
+      document.getElementById("open-delete").addEventListener("click", () => modal.show());
+      modal.querySelector("[data-close]").addEventListener("click", () => modal.hide());
+      document.getElementById("confirm-name").addEventListener("input", (e) => {
+        confirmBtn.disabled = e.detail.value !== "Atelier Radić";
+      });
+      confirmBtn.addEventListener("click", () => modal.hide());
+    </script>
+    <!-- Gallery link, only when the page is opened on its own (not inside the gallery viewer). Delete it in your app. -->
+    <a href="../index.html" id="gallery-link" hidden
+       style="position: fixed; left: 50%; bottom: 16px; z-index: 50; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font: 550 12px/16px system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0; text-decoration: none; color: var(--ty-text); background: var(--ty-surface-floating); border: 1px solid var(--ty-floating-border); box-shadow: var(--ty-shadow-lg)">
+      <ty-icon name="arrow-left" size="sm"></ty-icon> All starters
+    </a>
+    <script>
+      if (window === window.top) document.getElementById("gallery-link").hidden = false;
+    </script>
+  </body>
+</html>

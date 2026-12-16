@@ -1,0 +1,1780 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ledger · Tyrell template</title>
+    <script>
+      // Theme before first paint: saved choice, else the OS setting.
+      const theme = localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      if (theme === "dark") document.documentElement.classList.add("dark");
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/dist/tyrell.js"></script>
+    <script type="module" src="icons.js"></script>
+
+    <style>
+      /* Layout and the pieces Tyrell leaves to you (shell, menus, cards, tables,
+         accordions, popovers). Colors are --ty-* tokens only, so light/dark and
+         theme seeds just work. Controls are Tyrell components, never styled here. */
+      :root {
+        --tpl-font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --tpl-display: var(--tpl-font);
+        --tpl-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --tpl-radius: 10px;
+        --tpl-radius-sm: 6px;
+        --tpl-gap: 20px;
+        --tpl-pad: 20px;
+        --tpl-sidebar: 248px;
+        --tpl-topbar: 60px;
+        --tpl-page-max: 1280px;
+        --tpl-shadow: 0 1px 2px oklch(0 0 0 / 0.05), 0 1px 3px oklch(0 0 0 / 0.04);
+        --tpl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+        interpolate-size: allow-keywords;
+      }
+
+      html.dark {
+        --tpl-shadow: 0 1px 2px oklch(0 0 0 / 0.4);
+      }
+
+      /* ---------- Base ---------- */
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+
+      /* Popups lock scrolling (overflow: hidden on <html>). Reserving the scrollbar's
+         space keeps the page and fixed elements from jumping sideways when they open. */
+
+      html {
+        scrollbar-gutter: stable;
+      }
+
+      body {
+        min-height: 100dvh;
+        font-family: var(--tpl-font);
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--ty-text);
+        background: var(--ty-surface-canvas);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-family: var(--tpl-display);
+        color: var(--ty-text-strong);
+        letter-spacing: -0.011em;
+        line-height: 1.25;
+        text-wrap: balance;
+      }
+
+      p {
+        margin: 0;
+        text-wrap: pretty;
+      }
+
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--ty-color-primary);
+        outline-offset: 2px;
+      }
+
+      ::selection {
+        background: var(--ty-bg-primary-bold);
+      }
+
+      .muted {
+        color: var(--ty-text-soft);
+      }
+
+      .faint {
+        color: var(--ty-text-faint);
+      }
+
+      .mono {
+        font-family: var(--tpl-mono);
+        font-size: 0.92em;
+      }
+
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .link {
+        color: var(--ty-color-primary);
+        font-weight: 500;
+      }
+
+      .link:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      /* ---------- Layout helpers ---------- */
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .stack {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--tpl-gap);
+        min-width: 0;
+      }
+
+      .stack-sm {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .spacer {
+        flex: 1;
+      }
+
+      /* Main + aside: 2/3 + 1/3, stacks below 1100px */
+
+      .split {
+        display: grid;
+        gap: var(--tpl-gap);
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        align-items: start;
+      }
+
+      @media (max-width: 1100px) {
+        .split {
+            grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* ---------- App shell: sidebar + main ---------- */
+
+      .app {
+        display: grid;
+        grid-template-columns: var(--tpl-sidebar) minmax(0, 1fr);
+        min-height: 100dvh;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px 12px;
+        overflow-y: auto;
+        background: var(--ty-surface-elevated);
+        border-right: 1px solid var(--ty-elevated-border);
+      }
+
+      .sidebar-footer {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .main {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: var(--tpl-topbar);
+        padding: 10px 28px;
+        background: color-mix(in oklab, var(--ty-surface-canvas) 82%, transparent);
+        backdrop-filter: saturate(1.4) blur(12px);
+        -webkit-backdrop-filter: saturate(1.4) blur(12px);
+        border-bottom: 1px solid var(--ty-content-border);
+      }
+
+      .page {
+        width: 100%;
+        max-width: var(--tpl-page-max);
+        margin: 0 auto;
+        padding: 28px;
+        display: grid;
+        /* minmax(0, 1fr): an implicit auto column would grow to the widest table */
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--tpl-gap);
+        align-content: start;
+      }
+
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .page-header h1 {
+        font-size: 26px;
+        font-weight: 650;
+      }
+
+      .page-header p {
+        margin-top: 4px;
+        color: var(--ty-text-soft);
+      }
+
+      .page-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 8px 10px;
+        font-family: var(--tpl-display);
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--ty-text-strong);
+        letter-spacing: -0.01em;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: var(--tpl-radius-sm);
+        color: var(--ty-solid-primary-fg);
+        background: var(--ty-solid-primary);
+        box-shadow: inset 0 -2px 0 oklch(0 0 0 / 0.15);
+      }
+
+      /* Below 900px the sidebar turns into a horizontal strip on top. */
+
+      @media (max-width: 900px) {
+        .app {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .sidebar {
+            position: static;
+            height: auto;
+            flex-direction: row;
+            align-items: center;
+            padding: 8px 12px;
+            overflow-x: auto;
+            border-right: 0;
+            border-bottom: 1px solid var(--ty-elevated-border);
+            scrollbar-width: none;
+        }
+
+        .sidebar .brand {
+            padding: 0 8px 0 0;
+        }
+
+        .sidebar .brand-name,
+          .sidebar .menu-label,
+          .sidebar .sidebar-footer,
+          .sidebar .menu.sidebar-footer,
+          .sidebar .hide-mobile {
+            display: none;
+        }
+
+        .sidebar .menu {
+            display: flex;
+        }
+
+        .sidebar .menu a {
+            white-space: nowrap;
+        }
+
+        .topbar,
+          .page {
+            padding-inline: 16px;
+        }
+
+        .pagination > span:first-child {
+            flex-basis: 100%;
+        }
+      }
+
+      /* Vertical nav: <nav class="menu"><a aria-current="page">…</a></nav> */
+
+      .menu {
+        display: grid;
+        gap: 2px;
+      }
+
+      .menu-label {
+        padding: 14px 10px 6px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ty-text-faint);
+      }
+
+      .menu a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 34px;
+        padding: 6px 10px;
+        border-radius: var(--tpl-radius-sm);
+        font-weight: 500;
+        color: var(--ty-text-soft);
+        transition:
+          background-color 0.15s,
+          color 0.15s;
+      }
+
+      .menu a:hover {
+        color: var(--ty-text-strong);
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .menu a[aria-current="page"],
+      .menu a[aria-current="true"] {
+        color: var(--ty-color-primary-strong);
+        background: var(--ty-bg-primary);
+      }
+
+      .menu a ty-icon {
+        flex: none;
+      }
+
+      .menu a > ty-tag {
+        margin-left: auto;
+      }
+
+      /* Popup menu: put it inside <ty-popup>, items are ghost ty-buttons. */
+
+      .popover {
+        color: var(--ty-text);
+        text-align: left;
+        min-width: 220px;
+        padding: 6px;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-lg);
+      }
+
+      .popover-menu {
+        display: grid;
+        gap: 1px;
+      }
+
+      .popover-menu ty-button {
+        width: 100%;
+        --ty-button-pad-x: 10px;
+      }
+
+      /* Plain items read as text, not muted buttons; slotted icons follow the host color. */
+
+      .popover-menu ty-button:not([flavor]) {
+        color: var(--ty-text);
+        --ty-button-color: var(--ty-text);
+      }
+
+      .popover-menu ty-button[flavor="danger"] {
+        color: var(--ty-color-danger);
+      }
+
+      .popover-menu ty-button::part(button) {
+        justify-content: flex-start;
+      }
+
+      /* Chevron or shortcut in a menu row sits at the right edge
+         (slotted children are flex items of the inner button). */
+
+      .popover-menu ty-button > [slot="end"] {
+        margin-left: auto;
+      }
+
+      .popover-label {
+        padding: 8px 10px 4px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ty-text-faint);
+      }
+
+      .popover-body {
+        display: grid;
+        gap: 12px;
+        padding: 8px 10px 10px;
+      }
+
+      .popover-footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 6px -6px -6px;
+        padding: 10px 12px;
+        border-top: 1px solid var(--ty-floating-border);
+        border-radius: 0 0 var(--tpl-radius) var(--tpl-radius);
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      /* Check rows inside a popover: <label class="check-row"><ty-checkbox> Text</label> */
+
+      .check-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .check-row:hover {
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      /* ty-button's :host display beats the [hidden] attribute */
+
+      .popover-menu [hidden] {
+        display: none;
+      }
+
+      .popover-menu hr,
+      .divider {
+        height: 1px;
+        margin: 6px 0;
+        border: 0;
+        background: var(--ty-floating-border);
+      }
+
+      .popover-header {
+        padding: 8px 10px 10px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--ty-floating-border);
+      }
+
+      /* ---------- Cards ---------- */
+
+      .card {
+        min-width: 0;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+        box-shadow: var(--tpl-shadow);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 16px var(--tpl-pad);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .card-header:last-child {
+        border-bottom: 0;
+      }
+
+      .card-header h2,
+      .card-header h3 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .card-header p {
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      .card-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .card-body {
+        padding: var(--tpl-pad);
+      }
+
+      /* A card whose first thing is a table or list, edge to edge */
+
+      .card > .table-wrap:last-child .table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      /* Clickable card */
+
+      a.card {
+        display: block;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s,
+          transform 0.2s var(--tpl-ease);
+      }
+
+      a.card:hover {
+        border-color: var(--ty-border-primary);
+        box-shadow: var(--ty-shadow-md);
+        transform: translateY(-2px);
+      }
+
+      /* ---------- Stats / KPIs ---------- */
+
+      .stats {
+        display: grid;
+        gap: var(--tpl-gap);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      }
+
+      /* Phones: KPIs two per row */
+
+      @media (max-width: 640px) {
+        .stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .stat {
+            padding: 14px;
+        }
+
+        .stat-value {
+            font-size: 21px !important;
+        }
+
+        .stat-meta {
+            font-size: 11.5px;
+        }
+      }
+
+      .stat {
+        display: grid;
+        gap: 6px;
+        padding: 18px var(--tpl-pad);
+      }
+
+      .stat-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      .stat-value {
+        font-family: var(--tpl-display);
+        font-size: 28px;
+        font-weight: 650;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        color: var(--ty-text-strong);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stat-meta {
+        font-size: 12.5px;
+        color: var(--ty-text-faint);
+      }
+
+      .spark {
+        display: block;
+        width: 100%;
+        height: 40px;
+        margin-top: 6px;
+        overflow: visible;
+      }
+
+      /* ---------- Tables ---------- */
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13.5px;
+      }
+
+      .table th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 9px 16px;
+        text-align: left;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 550;
+        color: var(--ty-text-soft);
+        background: color-mix(in oklab, var(--ty-surface-elevated), var(--ty-text) 3%);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .table td {
+        padding: 11px 16px;
+        white-space: nowrap;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .table tbody tr {
+        transition: background-color 0.12s;
+      }
+
+      .table tbody tr:hover {
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .table tbody tr[aria-selected="true"] {
+        background: var(--ty-bg-primary-soft);
+      }
+
+      .table tbody tr[hidden] {
+        display: none;
+      }
+
+      .table .num {
+        text-align: right;
+      }
+
+      .table .shrink {
+        width: 1%;
+        white-space: nowrap;
+      }
+
+      .table .strong {
+        font-weight: 550;
+        color: var(--ty-text-strong);
+      }
+
+      .table-empty {
+        display: none;
+        padding: 48px 20px;
+        text-align: center;
+        color: var(--ty-text-soft);
+      }
+
+      .table-empty.is-visible {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+      }
+
+      .pagination {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px var(--tpl-pad);
+        border-top: 1px solid var(--ty-elevated-border);
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Lists ---------- */
+
+      .list > li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px var(--tpl-pad);
+      }
+
+      .list > li + li {
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .list-text {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .list-text strong {
+        display: block;
+        font-weight: 550;
+        color: var(--ty-text-strong);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .list-text small {
+        display: block;
+        font-size: 12.5px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Forms layout ---------- */
+
+      .form-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .form-grid .span-2 {
+        grid-column: 1 / -1;
+      }
+
+      @media (max-width: 640px) {
+        .form-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* ---------- Avatars ---------- */
+
+      .avatar {
+        --size: 32px;
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        width: var(--size);
+        height: var(--size);
+        border-radius: 50%;
+        font-size: calc(var(--size) * 0.38);
+        font-weight: 650;
+        letter-spacing: 0;
+        overflow: hidden;
+        user-select: none;
+      }
+
+      .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .avatar-sm {
+        --size: 24px;
+      }
+
+      /* ---------- Progress / meter ---------- */
+
+      .progress {
+        --value: 0%;
+        height: 6px;
+        border-radius: 99px;
+        overflow: hidden;
+        background: var(--ty-bg-neutral);
+      }
+
+      .progress > span {
+        display: block;
+        width: var(--value);
+        height: 100%;
+        border-radius: inherit;
+        background: currentColor;
+        transition: width 0.6s var(--tpl-ease);
+      }
+
+      /* ---------- Timeline ---------- */
+
+      .timeline {
+        position: relative;
+        display: grid;
+        gap: 18px;
+      }
+
+      .timeline::before {
+        content: "";
+        position: absolute;
+        top: 6px;
+        bottom: 6px;
+        left: 5px;
+        width: 1px;
+        background: var(--ty-border-soft);
+      }
+
+      .timeline > li {
+        position: relative;
+        padding-left: 26px;
+      }
+
+      .timeline > li::before {
+        content: "";
+        position: absolute;
+        top: 5px;
+        left: 1px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--dot, var(--ty-border-bold));
+        box-shadow: 0 0 0 3px var(--ty-surface-elevated);
+      }
+
+      .timeline time {
+        display: block;
+        font-size: 12px;
+        color: var(--ty-text-faint);
+      }
+
+      /* ---------- Bits ---------- */
+
+      kbd,
+      .kbd {
+        display: inline-grid;
+        place-items: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 5px;
+        border-radius: 5px;
+        font-family: var(--tpl-mono);
+        font-size: 11px;
+        color: var(--ty-text-soft);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-border-soft);
+        border-bottom-width: 2px;
+      }
+
+      .breadcrumbs {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--ty-text-faint);
+      }
+
+      .breadcrumbs a:hover {
+        color: var(--ty-text-strong);
+      }
+
+      .breadcrumbs [aria-current] {
+        color: var(--ty-text-strong);
+        font-weight: 500;
+      }
+
+      /* ty-modal is transparent: the panel inside carries surface + radius. */
+
+      .modal-panel {
+        width: min(560px, calc(100vw - 32px));
+        border-radius: calc(var(--tpl-radius) + 4px);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+      }
+
+      .modal-panel > header {
+        padding: 20px 24px 0;
+      }
+
+      .modal-panel > header h2 {
+        font-size: 18px;
+        font-weight: 650;
+      }
+
+      .modal-panel > header p {
+        margin-top: 4px;
+        color: var(--ty-text-soft);
+      }
+
+      .modal-panel > .modal-body {
+        padding: 20px 24px;
+      }
+
+      .modal-panel > footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 14px 24px;
+        border-top: 1px solid var(--ty-floating-border);
+      }
+
+      /* Template switcher pill shown on every template (links back to the gallery) */
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+          *::before,
+          *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+      }
+
+      /* Ledger flavor: cool indigo brand, faintly tinted surfaces, crisp radii. */
+      :root {
+        --ty-primary-seed: oklch(0.5 0.17 268);
+        --ty-surface-chroma: 0.006;
+        --tpl-radius: 10px;
+        --tpl-radius-sm: 7px;
+      }
+
+      .topbar ty-input {
+        width: min(340px, 40vw);
+      }
+
+      .account::part(button) {
+        justify-content: flex-start;
+      }
+
+      .customer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 180px;
+      }
+
+      .table.hide-col-4 :is(th, td):nth-child(4),
+      .table.hide-col-5 :is(th, td):nth-child(5),
+      .table.hide-col-6 :is(th, td):nth-child(6) {
+        display: none;
+      }
+
+      .bulkbar {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .card.has-selection .bulkbar {
+        display: flex;
+      }
+
+      .card.has-selection .filters {
+        display: none;
+      }
+
+      .filters {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+      }
+
+      /* Trigger keeps one width whichever status is picked */
+      #filter-status > ty-button {
+        min-width: 158px;
+      }
+
+      .filters ty-input {
+        flex: 1;
+        max-width: 320px;
+      }
+
+      /* Revenue bars */
+      .bars {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        align-items: end;
+        gap: 8px;
+        height: 180px;
+      }
+
+      .bars > div {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        gap: 8px;
+        height: 100%;
+        text-align: center;
+        font-size: 11px;
+        color: var(--ty-text-faint);
+      }
+
+      .bars span {
+        align-self: end;
+        height: var(--h);
+        border-radius: 5px 5px 2px 2px;
+        background: var(--ty-bg-primary-bold);
+        transition: background-color 0.15s;
+      }
+
+      .bars > div:hover span,
+      .bars > div:last-child span {
+        background: var(--ty-solid-primary);
+      }
+
+      .legend {
+        display: flex;
+        gap: 16px;
+        font-size: 12.5px;
+        color: var(--ty-text-soft);
+      }
+
+      @media (max-width: 640px) {
+        .topbar ty-input,
+        .hide-sm {
+          display: none;
+        }
+
+        .filters {
+          flex-wrap: wrap;
+        }
+
+        /* Trigger keeps one width whichever status is picked */
+      #filter-status > ty-button {
+        min-width: 158px;
+      }
+
+      .filters ty-input {
+          flex-basis: 100%;
+          max-width: none;
+        }
+
+        .bulkbar {
+          flex-wrap: wrap;
+        }
+
+        /* Table rows become two-line cards:
+           [check] customer   amount [⋯]
+           [check] invoice    status [⋯] */
+        #invoices thead {
+          display: none;
+        }
+
+        #invoices tbody tr {
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr) auto auto;
+          grid-template-areas:
+            "check cust amount menu"
+            "check inv status menu";
+          align-items: center;
+          column-gap: 12px;
+          row-gap: 4px;
+          padding: 12px 8px 12px 16px;
+          border-bottom: 1px solid var(--ty-elevated-border);
+        }
+
+        #invoices tbody td {
+          padding: 0;
+          border: 0;
+        }
+
+        #invoices td:nth-child(1) { grid-area: check; }
+        #invoices td:nth-child(2) { grid-area: inv; font-size: 12px; color: var(--ty-text-soft); }
+        #invoices td:nth-child(3) { grid-area: cust; min-width: 0; }
+        #invoices td:nth-child(4) { grid-area: status; justify-self: end; }
+        #invoices td:nth-child(7) { grid-area: amount; justify-self: end; }
+        #invoices td:nth-child(8) { grid-area: menu; }
+        #invoices td:nth-child(5),
+        #invoices td:nth-child(6),
+        #invoices .customer .avatar,
+        #invoices .customer small {
+          display: none;
+        }
+
+        #invoices .customer {
+          min-width: 0;
+        }
+
+        .pagination {
+          flex-wrap: wrap;
+        }
+
+        .bars {
+          gap: 4px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <!-- Sidebar ------------------------------------------------------------>
+      <aside class="sidebar">
+        <a class="brand" href="#">
+          <span class="brand-mark"><ty-icon name="receipt" size="sm"></ty-icon></span>
+          <span class="brand-name">Ledger</span>
+        </a>
+
+        <nav class="menu" aria-label="Main">
+          <a href="#"><ty-icon name="layout-dashboard" size="sm"></ty-icon> Overview</a>
+          <a href="#" aria-current="page"><ty-icon name="file-text" size="sm"></ty-icon> Invoices <ty-tag size="xs" flavor="primary">128</ty-tag></a>
+          <a href="#"><ty-icon name="users" size="sm"></ty-icon> Customers</a>
+          <a href="#"><ty-icon name="package" size="sm"></ty-icon> Products</a>
+          <a href="#"><ty-icon name="credit-card" size="sm"></ty-icon> Payments</a>
+          <a href="#"><ty-icon name="chart-column" size="sm"></ty-icon> Reports</a>
+
+          <div class="menu-label">Workspace</div>
+          <a href="#"><ty-icon name="plug" size="sm"></ty-icon> Integrations</a>
+          <a href="#"><ty-icon name="settings" size="sm"></ty-icon> Settings</a>
+        </nav>
+
+        <div class="sidebar-footer stack-sm">
+          <div class="card stat" style="box-shadow: none">
+            <div class="row" style="justify-content: space-between">
+              <span class="stat-label">Growth plan</span>
+              <span class="faint num" style="font-size: 12px">64%</span>
+            </div>
+            <div class="progress ty-text-primary" style="--value: 64%" role="progressbar" aria-valuenow="64" aria-label="Invoices used this month"><span></span></div>
+            <small class="faint">1,284 of 2,000 invoices this month</small>
+          </div>
+
+          <ty-button appearance="ghost" wide size="lg" aria-label="Account menu" class="account">
+            <span class="avatar avatar-sm ty-bg-primary ty-text-primary">MK</span>
+            <span style="flex: 1; text-align: left">Maya Kovač</span>
+            <ty-icon slot="end" name="chevrons-up-down" size="sm"></ty-icon>
+            <ty-popup placement="top-start">
+              <div class="popover">
+                <div class="popover-header">
+                  <strong class="ty-text+">Maya Kovač</strong>
+                  <div class="faint" style="font-size: 12.5px">maya@northwind.io</div>
+                </div>
+                <div class="popover-menu">
+                  <ty-button appearance="ghost"><ty-icon slot="start" name="user" size="sm"></ty-icon> Profile</ty-button>
+                  <ty-button appearance="ghost"><ty-icon slot="start" name="building-2" size="sm"></ty-icon> Switch workspace</ty-button>
+                  <ty-button appearance="ghost"><ty-icon slot="start" name="life-buoy" size="sm"></ty-icon> Support</ty-button>
+                  <hr />
+                  <ty-button appearance="ghost" flavor="danger"><ty-icon slot="start" name="log-out" size="sm"></ty-icon> Sign out</ty-button>
+                </div>
+              </div>
+            </ty-popup>
+          </ty-button>
+        </div>
+      </aside>
+
+      <!-- Main --------------------------------------------------------------->
+      <div class="main">
+        <header class="topbar">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="#">Finance</a>
+            <ty-icon name="chevron-right" size="xs"></ty-icon>
+            <span aria-current="page">Invoices</span>
+          </nav>
+          <span class="spacer"></span>
+
+          <ty-input type="search" placeholder="Search invoices, customers…" size="sm">
+            <ty-icon slot="start" name="search" size="sm"></ty-icon>
+            <kbd slot="end">⌘K</kbd>
+          </ty-input>
+
+          <ty-button action appearance="ghost" size="md" aria-label="Notifications">
+            <ty-icon name="bell"></ty-icon>
+            <ty-popup placement="bottom-end">
+              <div class="popover" style="width: 340px; padding: 0">
+                <div class="card-header">
+                  <h3>Notifications</h3>
+                  <div class="card-actions"><ty-tag size="xs" flavor="primary">3 new</ty-tag></div>
+                </div>
+                <ul class="list">
+                  <li>
+                    <span class="avatar avatar-sm ty-bg-success ty-text-success"><ty-icon name="check" size="xs"></ty-icon></span>
+                    <div class="list-text"><strong>INV-2047 was paid</strong><small>Fjord Analytics · €4,200.00 · 12 min ago</small></div>
+                  </li>
+                  <li>
+                    <span class="avatar avatar-sm ty-bg-danger ty-text-danger"><ty-icon name="clock" size="xs"></ty-icon></span>
+                    <div class="list-text"><strong>INV-2031 is 14 days overdue</strong><small>Halcyon Labs · €2,940.00 · 1 h ago</small></div>
+                  </li>
+                  <li>
+                    <span class="avatar avatar-sm ty-bg-primary ty-text-primary"><ty-icon name="mail-open" size="xs"></ty-icon></span>
+                    <div class="list-text"><strong>Copperleaf opened INV-2049</strong><small>3 h ago</small></div>
+                  </li>
+                </ul>
+              </div>
+            </ty-popup>
+          </ty-button>
+
+          <ty-button action appearance="ghost" size="md" aria-label="Toggle theme" data-theme-toggle>
+            <ty-icon name="moon"></ty-icon>
+          </ty-button>
+        </header>
+
+        <main class="page">
+          <div class="page-header">
+            <div>
+              <h1>Invoices</h1>
+              <p>Everything billed, paid and overdue this quarter.</p>
+            </div>
+            <div class="page-actions">
+              <ty-button size="lg" appearance="outlined"><ty-icon slot="start" name="download" size="sm"></ty-icon> Export</ty-button>
+              <ty-button size="lg" flavor="primary" id="open-new-invoice"><ty-icon slot="start" name="plus" size="sm"></ty-icon> New invoice</ty-button>
+            </div>
+          </div>
+
+          <!-- KPI cards -->
+          <section class="stats" aria-label="Summary">
+            <div class="card stat">
+              <div class="stat-label"><ty-icon name="wallet" size="sm"></ty-icon> Outstanding</div>
+              <div class="stat-value">€48,290</div>
+              <div class="stat-meta"><span class="ty-text-success">↑ 12.4%</span> vs. last month</div>
+              <svg class="spark ty-text-primary" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 30 L10 28 L20 31 L30 24 L40 26 L50 19 L60 21 L70 15 L80 17 L90 11 L100 13 L110 7 L120 9 L120 40 L0 40Z" fill="currentColor" opacity="0.12" />
+                <path d="M0 30 L10 28 L20 31 L30 24 L40 26 L50 19 L60 21 L70 15 L80 17 L90 11 L100 13 L110 7 L120 9" fill="none" stroke="currentColor" stroke-width="1.75" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="card stat">
+              <div class="stat-label"><ty-icon name="triangle-alert" size="sm"></ty-icon> Overdue</div>
+              <div class="stat-value">€9,814</div>
+              <div class="stat-meta"><span class="ty-text-danger">7 invoices</span> past due date</div>
+              <svg class="spark ty-text-danger" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 22 L10 24 L20 20 L30 26 L40 23 L50 27 L60 22 L70 25 L80 18 L90 20 L100 15 L110 17 L120 12 L120 40 L0 40Z" fill="currentColor" opacity="0.12" />
+                <path d="M0 22 L10 24 L20 20 L30 26 L40 23 L50 27 L60 22 L70 25 L80 18 L90 20 L100 15 L110 17 L120 12" fill="none" stroke="currentColor" stroke-width="1.75" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="card stat">
+              <div class="stat-label"><ty-icon name="circle-check" size="sm"></ty-icon> Paid this month</div>
+              <div class="stat-value">€126,402</div>
+              <div class="stat-meta"><span class="ty-text-success">↑ 8.1%</span> vs. last month</div>
+              <svg class="spark ty-text-success" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 34 L10 30 L20 32 L30 27 L40 22 L50 24 L60 18 L70 19 L80 14 L90 15 L100 10 L110 11 L120 5 L120 40 L0 40Z" fill="currentColor" opacity="0.12" />
+                <path d="M0 34 L10 30 L20 32 L30 27 L40 22 L50 24 L60 18 L70 19 L80 14 L90 15 L100 10 L110 11 L120 5" fill="none" stroke="currentColor" stroke-width="1.75" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="card stat">
+              <div class="stat-label"><ty-icon name="timer" size="sm"></ty-icon> Avg. days to pay</div>
+              <div class="stat-value">18.6</div>
+              <div class="stat-meta"><span class="ty-text-success">↓ 2.1 days</span> faster</div>
+              <svg class="spark ty-text-primary" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 8 L10 12 L20 10 L30 15 L40 13 L50 18 L60 16 L70 21 L80 19 L90 24 L100 22 L110 27 L120 26 L120 40 L0 40Z" fill="currentColor" opacity="0.12" />
+                <path d="M0 8 L10 12 L20 10 L30 15 L40 13 L50 18 L60 16 L70 21 L80 19 L90 24 L100 22 L110 27 L120 26" fill="none" stroke="currentColor" stroke-width="1.75" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </section>
+
+          <!-- Invoices table -->
+          <section class="card" id="invoices" aria-label="Invoices">
+            <div class="card-header">
+              <div class="filters">
+                <ty-input type="search" placeholder="Filter by customer or number" size="md" id="filter-text">
+                  <ty-icon slot="start" name="search" size="sm"></ty-icon>
+                </ty-input>
+                <ty-select id="filter-status" value="all">
+                  <ty-button slot="trigger" size="lg" appearance="outlined"><ty-icon slot="start" name="list-filter" size="sm"></ty-icon> <span data-label>All statuses</span> <ty-icon slot="end" name="chevron-down" size="sm"></ty-icon></ty-button>
+                  <ty-option value="all">All statuses</ty-option>
+                  <ty-option value="paid">Paid</ty-option>
+                  <ty-option value="sent">Sent</ty-option>
+                  <ty-option value="due">Due soon</ty-option>
+                  <ty-option value="overdue">Overdue</ty-option>
+                  <ty-option value="draft">Draft</ty-option>
+                </ty-select>
+
+                <!-- Popover with a form: amount range + due date (a popup inside a popup) -->
+                <ty-button size="lg" appearance="outlined">
+                  <ty-icon slot="start" name="sliders-horizontal" size="sm"></ty-icon> <span id="filters-label">More filters</span>
+                  <ty-popup placement="bottom-start">
+                    <form class="popover" id="filters-form" style="width: 320px">
+                      <div class="popover-label">Amount</div>
+                      <div class="popover-body">
+                        <div class="row">
+                          <ty-input name="min" type="currency" currency="EUR" placeholder="Min" size="md" aria-label="Minimum amount" min="0"></ty-input>
+                          <span class="faint">–</span>
+                          <ty-input name="max" type="currency" currency="EUR" placeholder="Max" size="md" aria-label="Maximum amount" min="0"></ty-input>
+                        </div>
+                      </div>
+                      <div class="popover-label">Due</div>
+                      <div class="popover-body">
+                        <ty-date-picker name="due" native placeholder="Due before…" size="md" aria-label="Due before"></ty-date-picker>
+                      </div>
+                      <div class="popover-footer">
+                        <ty-button type="reset" size="md" appearance="ghost">Reset</ty-button>
+                        <span class="spacer"></span>
+                        <ty-button type="submit" size="md" flavor="primary">Apply</ty-button>
+                      </div>
+                    </form>
+                  </ty-popup>
+                </ty-button>
+
+                <!-- Popover with checkboxes: show / hide columns -->
+                <ty-button size="lg" appearance="outlined" action aria-label="Columns" class="hide-sm">
+                  <ty-icon name="columns-3" size="sm"></ty-icon>
+                  <ty-popup placement="bottom-end">
+                    <div class="popover" id="columns" style="min-width: 200px">
+                      <div class="popover-label">Columns</div>
+                      <label class="check-row"><ty-checkbox flavor="primary" checked data-col="4"></ty-checkbox> Status</label>
+                      <label class="check-row"><ty-checkbox flavor="primary" checked data-col="5"></ty-checkbox> Issued</label>
+                      <label class="check-row"><ty-checkbox flavor="primary" checked data-col="6"></ty-checkbox> Due</label>
+                    </div>
+                  </ty-popup>
+                </ty-button>
+                <span class="spacer"></span>
+                <span class="faint hide-sm" id="row-count">10 invoices</span>
+              </div>
+
+              <div class="bulkbar" role="toolbar" aria-label="Selected invoices">
+                <strong class="ty-text+" id="selected-count">0 selected</strong>
+                <span class="spacer"></span>
+                <ty-button size="md" appearance="outlined" data-bulk="remind"><ty-icon slot="start" name="send" size="sm"></ty-icon> Send reminder</ty-button>
+                <ty-button size="md" appearance="outlined" data-bulk="paid"><ty-icon slot="start" name="check" size="sm"></ty-icon> Mark paid</ty-button>
+                <ty-button size="md" flavor="danger" appearance="outlined" data-bulk="delete"><ty-icon slot="start" name="trash-2" size="sm"></ty-icon> Delete</ty-button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th class="shrink"><ty-checkbox flavor="primary" id="select-all" aria-label="Select all invoices"></ty-checkbox></th>
+                    <th>Invoice</th>
+                    <th>Customer</th>
+                    <th>Status</th>
+                    <th class="hide-sm">Issued</th>
+                    <th>Due</th>
+                    <th class="num">Amount</th>
+                    <th class="shrink"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-status="paid">
+                    <td><ty-checkbox flavor="primary" aria-label="Select INV-2049"></ty-checkbox></td>
+                    <td class="mono strong">INV-2049</td>
+                    <td><div class="customer"><span class="avatar avatar-sm ty-bg-warning ty-text-warning">CL</span><div class="list-text"><strong>Copperleaf Studio</strong><small>billing@copperleaf.co</small></div></div></td>
+                    <td><ty-tag size="sm" flavor="success">Paid</ty-tag></td>
+                    <td class="hide-sm muted">Dec 02</td>
+                    <td class="muted">Dec 16</td>
+                    <td class="num strong">€6,480.00</td>
+                    <td><ty-button action appearance="ghost" size="sm" aria-label="Actions for INV-2049" data-row-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></td>
+                  </tr>
+                  <tr data-status="overdue">
+                    <td><ty-checkbox flavor="primary" aria-label="Select INV-2031"></ty-checkbox></td>
+                    <td class="mono strong">INV-2031</td>
+                    <td><div class="customer"><span class="avatar avatar-sm ty-bg-danger ty-text-danger">HL</span><div class="list-text"><strong>Halcyon Labs</strong><small>ap@halcyonlabs.com</small></div></div></td>
+                    <td><ty-tag size="sm" flavor="danger">Overdue</ty-tag></td>
+                    <td class="hide-sm muted">Nov 04</td>
+                    <td class="ty-text-danger">Dec 02</td>
+                    <td class="num strong">€2,940.00</td>
+                    <td><ty-button action appearance="ghost" size="sm" aria-label="Actions for INV-2031" data-row-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></td>
+                  </tr>
+                  <tr data-status="due">
+                    <td><ty-checkbox flavor="primary" aria-label="Select INV-2048"></ty-checkbox></td>
+                    <td class="mono strong">INV-2048</td>
+                    <td><div class="customer"><span class="avatar avatar-sm ty-bg-primary ty-text-primary">FA</span><div class="list-text"><strong>Fjord Analytics</strong><small>finance@fjord.ai</small></div></div></td>
+                    <td><ty-tag size="sm" flavor="warning">Due soon</ty-tag></td>
+                    <td class="hide-sm muted">Dec 01</td>
+                    <td class="muted">Dec 18</td>
+                    <td class="num strong">€12,900.00</td>
+                    <td><ty-button action appearance="ghost" size="sm" aria-label="Actions for INV-2048" data-row-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></td>
+                  </tr>
+                  <tr data-status="sent">
+                    <td><ty-checkbox flavor="primary" aria-label="Select INV-2046"></ty-checkbox></td>
+                    <td class="mono strong">INV-2046</td>
+                    <td><div class="customer"><span class="avatar avatar-sm ty-bg-success ty-text-success">OR</span><div class="list-text"><strong>Orbit Robotics</strong><small>accounts@orbit.dev</small></div></div></td>
+                    <td><ty-tag size="sm">Sent</ty-tag></td>
+                    <td class="hide-sm muted">Nov 29</td>
+                    <td class="muted">Dec 29</td>
+                    <td class="num strong">€3,215.50</td>
+                    <td><ty-button action appearance="ghost" size="sm" aria-label="Actions for INV-2046" data-row-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></td>
+                  </tr>
+                  <tr data-status="paid">
+                    <td><ty-checkbox flavor="primary" aria-label="Select INV-2045"></ty-checkbox></td>
+                    <td class="mono strong">INV-2045</td>
+                    <td><div class="customer"><span class="avatar avatar-sm ty-bg-neutral ty-text-neutral">MW</span><div class="list-text"><strong>Meridian Wholesale</strong><small>pay@meridian.eu</small></div></div></td>
+                    <td><ty-tag size="sm" flavor="success">Paid</ty-tag></td>
+                    <td class="hide-sm muted">Nov 27</td>
+                    <td class="muted">Dec 11</td>
+                    <td class="num strong">€840.00</td>
+                    <td><ty-button action appearance="ghost" size="sm" aria-label="Actions for INV-2045" data-row-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></td>
+                  </tr>
+                  <tr data-status="overdue">
+                    <td><ty-checkbox flavor="primary" aria-label="Select INV-2027"></ty-checkbox></td>
+                    <td class="mono strong">INV-2027</td>
+                    <td><div class="customer"><span class="avatar avatar-sm ty-bg-warning ty-text-warning">BN</span><div class="list-text"><strong>Bluenote Coffee</strong><small>hello@bluenote.cafe</small></div></div></td>
+                    <td><ty-tag size="sm" flavor="danger">Overdue</ty-tag></td>
+                    <td class="hide-sm muted">Oct 30</td>
+                    <td class="ty-text-danger">Nov 29</td>
+                    <td class="num strong">€1,120.00</td>
+                    <td><ty-button action appearance="ghost" size="sm" aria-label="Actions for INV-2027" data-row-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></td>
+                  </tr>
+                  <tr data-status="draft">
+                    <td><ty-checkbox flavor="primary" aria-label="Select INV-2051"></ty-checkbox></td>
+                    <td class="mono strong">INV-2051</td>
+                    <td><div class="customer"><span class="avatar avatar-sm ty-bg-primary ty-text-primary">SV</span><div class="list-text"><strong>Solvent Ventures</strong><small>ops@solvent.vc</small></div></div></td>
+                    <td><ty-tag size="sm">Draft</ty-tag></td>
+                    <td class="hide-sm faint">—</td>
+                    <td class="faint">—</td>
+                    <td class="num strong">€18,000.00</td>
+                    <td><ty-button action appearance="ghost" size="sm" aria-label="Actions for INV-2051" data-row-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></td>
+                  </tr>
+                  <tr data-status="sent">
+                    <td><ty-checkbox flavor="primary" aria-label="Select INV-2044"></ty-checkbox></td>
+                    <td class="mono strong">INV-2044</td>
+                    <td><div class="customer"><span class="avatar avatar-sm ty-bg-success ty-text-success">PG</span><div class="list-text"><strong>Pinegrove Health</strong><small>ap@pinegrove.org</small></div></div></td>
+                    <td><ty-tag size="sm">Sent</ty-tag></td>
+                    <td class="hide-sm muted">Nov 25</td>
+                    <td class="muted">Dec 25</td>
+                    <td class="num strong">€5,600.00</td>
+                    <td><ty-button action appearance="ghost" size="sm" aria-label="Actions for INV-2044" data-row-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></td>
+                  </tr>
+                  <tr data-status="due">
+                    <td><ty-checkbox flavor="primary" aria-label="Select INV-2043"></ty-checkbox></td>
+                    <td class="mono strong">INV-2043</td>
+                    <td><div class="customer"><span class="avatar avatar-sm ty-bg-neutral ty-text-neutral">KT</span><div class="list-text"><strong>Kite &amp; Thread</strong><small>studio@kitethread.com</small></div></div></td>
+                    <td><ty-tag size="sm" flavor="warning">Due soon</ty-tag></td>
+                    <td class="hide-sm muted">Nov 21</td>
+                    <td class="muted">Dec 19</td>
+                    <td class="num strong">€2,375.00</td>
+                    <td><ty-button action appearance="ghost" size="sm" aria-label="Actions for INV-2043" data-row-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></td>
+                  </tr>
+                  <tr data-status="paid">
+                    <td><ty-checkbox flavor="primary" aria-label="Select INV-2042"></ty-checkbox></td>
+                    <td class="mono strong">INV-2042</td>
+                    <td><div class="customer"><span class="avatar avatar-sm ty-bg-primary ty-text-primary">FA</span><div class="list-text"><strong>Fjord Analytics</strong><small>finance@fjord.ai</small></div></div></td>
+                    <td><ty-tag size="sm" flavor="success">Paid</ty-tag></td>
+                    <td class="hide-sm muted">Nov 18</td>
+                    <td class="muted">Dec 02</td>
+                    <td class="num strong">€4,200.00</td>
+                    <td><ty-button action appearance="ghost" size="sm" aria-label="Actions for INV-2042" data-row-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="table-empty" id="table-empty">
+                <ty-icon name="search-x" size="lg" class="ty-text--"></ty-icon>
+                <strong class="ty-text+">No invoices match</strong>
+                <span>Try another status or clear the filter.</span>
+              </div>
+            </div>
+
+            <div class="pagination">
+              <span>Showing <strong class="ty-text+">1–10</strong> of <strong class="ty-text+">128</strong></span>
+              <span class="spacer"></span>
+              <ty-button size="md" appearance="outlined" disabled><ty-icon slot="start" name="chevron-left" size="sm"></ty-icon> Previous</ty-button>
+              <ty-button size="md" appearance="outlined">Next <ty-icon slot="end" name="chevron-right" size="sm"></ty-icon></ty-button>
+            </div>
+          </section>
+
+          <!-- Revenue + activity -->
+          <div class="split">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Revenue</h2>
+                  <p>Paid invoices per month, 2026</p>
+                </div>
+                <div class="card-actions">
+                  <ty-select value="eur" aria-label="Currency">
+                    <ty-button slot="trigger" size="md" appearance="ghost"><span data-label>EUR</span> <ty-icon slot="end" name="chevron-down" size="sm"></ty-icon></ty-button>
+                    <ty-option value="eur">EUR</ty-option>
+                    <ty-option value="usd">USD</ty-option>
+                    <ty-option value="gbp">GBP</ty-option>
+                  </ty-select>
+                </div>
+              </div>
+              <div class="card-body stack">
+                <div class="row" style="align-items: baseline; gap: 10px">
+                  <span class="stat-value">€1.24M</span>
+                  <span class="ty-text-success" style="font-size: 13px">↑ 21% year over year</span>
+                </div>
+                <div class="bars" role="img" aria-label="Monthly revenue bar chart, rising from €62k in January to €126k in December">
+                  <div><span style="--h: 42%"></span>J</div>
+                  <div><span style="--h: 48%"></span>F</div>
+                  <div><span style="--h: 45%"></span>M</div>
+                  <div><span style="--h: 56%"></span>A</div>
+                  <div><span style="--h: 52%"></span>M</div>
+                  <div><span style="--h: 61%"></span>J</div>
+                  <div><span style="--h: 58%"></span>J</div>
+                  <div><span style="--h: 66%"></span>A</div>
+                  <div><span style="--h: 72%"></span>S</div>
+                  <div><span style="--h: 69%"></span>O</div>
+                  <div><span style="--h: 81%"></span>N</div>
+                  <div><span style="--h: 94%"></span>D</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <h2>Activity</h2>
+                <div class="card-actions"><a class="link" href="#" style="font-size: 13px">View all</a></div>
+              </div>
+              <div class="card-body">
+                <ol class="timeline">
+                  <li style="--dot: var(--ty-color-success)">
+                    <strong class="ty-text+">Fjord Analytics paid INV-2047</strong>
+                    <time>12 minutes ago · €4,200.00 via SEPA</time>
+                  </li>
+                  <li style="--dot: var(--ty-color-primary)">
+                    <strong class="ty-text+">Copperleaf opened INV-2049</strong>
+                    <time>3 hours ago</time>
+                  </li>
+                  <li style="--dot: var(--ty-color-danger)">
+                    <strong class="ty-text+">Reminder sent for INV-2031</strong>
+                    <time>Yesterday · 14 days overdue</time>
+                  </li>
+                  <li>
+                    <strong class="ty-text+">Maya created INV-2051 as draft</strong>
+                    <time>Dec 14</time>
+                  </li>
+                </ol>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Row actions menu: cloned into each row's ⋯ button -->
+    <template id="row-menu">
+      <ty-popup placement="bottom-end">
+        <div class="popover popover-menu">
+          <ty-button appearance="ghost" data-action="view"><ty-icon slot="start" name="eye" size="sm"></ty-icon> View invoice</ty-button>
+          <ty-button appearance="ghost" data-action="duplicate"><ty-icon slot="start" name="copy" size="sm"></ty-icon> Duplicate</ty-button>
+          <ty-button appearance="ghost" data-action="paid"><ty-icon slot="start" name="check" size="sm"></ty-icon> Mark as paid</ty-button>
+          <hr />
+          <ty-button appearance="ghost" flavor="danger" data-action="delete"><ty-icon slot="start" name="trash-2" size="sm"></ty-icon> Delete</ty-button>
+        </div>
+      </ty-popup>
+    </template>
+
+    <!-- New invoice -->
+    <ty-modal id="new-invoice" label="New invoice" sheet>
+      <form class="modal-panel" id="new-invoice-form">
+        <header>
+          <h2>New invoice</h2>
+          <p>Saved as a draft until you send it.</p>
+        </header>
+        <div class="modal-body form-grid">
+          <ty-select name="customer" label="Customer" placeholder="Choose a customer" class="span-2" required>
+            <ty-option value="Copperleaf Studio">Copperleaf Studio</ty-option>
+            <ty-option value="Fjord Analytics">Fjord Analytics</ty-option>
+            <ty-option value="Halcyon Labs">Halcyon Labs</ty-option>
+            <ty-option value="Orbit Robotics">Orbit Robotics</ty-option>
+            <ty-option value="Pinegrove Health">Pinegrove Health</ty-option>
+          </ty-select>
+          <ty-date-picker name="issued" label="Issue date" native value="2026-12-16"></ty-date-picker>
+          <ty-date-picker name="due" label="Due date" native value="2026-12-30"></ty-date-picker>
+          <ty-input name="amount" type="currency" currency="EUR" label="Amount" placeholder="0.00" required min="1" max="1000000"></ty-input>
+          <ty-select name="terms" label="Payment terms" value="14" no-clear>
+            <ty-option value="7">Net 7</ty-option>
+            <ty-option value="14">Net 14</ty-option>
+            <ty-option value="30">Net 30</ty-option>
+          </ty-select>
+          <ty-textarea name="note" label="Note to customer" placeholder="Thanks for your business!" class="span-2" rows="3"></ty-textarea>
+          <label class="row span-2" style="justify-content: space-between">
+            <span><strong class="ty-text+">Send right away</strong><br /><small class="muted">Email the invoice as soon as it's created.</small></span>
+            <ty-switch name="send" flavor="primary"></ty-switch>
+          </label>
+        </div>
+        <footer>
+          <ty-button type="button" size="lg" appearance="outlined" data-close>Cancel</ty-button>
+          <ty-button type="submit" size="lg" flavor="primary">Create invoice</ty-button>
+        </footer>
+      </form>
+    </ty-modal>
+
+    <script type="module">
+      // Theme: html.dark, remembered across visits (the <head> applies it before first paint).
+      const themeToggle = document.querySelector("[data-theme-toggle]");
+      const syncThemeIcon = () =>
+        themeToggle.querySelector("ty-icon").setAttribute("name", document.documentElement.classList.contains("dark") ? "sun" : "moon");
+      themeToggle.addEventListener("click", () => {
+        localStorage.setItem("theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
+        syncThemeIcon();
+      });
+      syncThemeIcon();
+
+      // Menus: picking an item closes every popup it sits in, like a native menu.
+      // An item that opens a submenu (has its own ty-popup) keeps the chain open.
+      document.addEventListener("click", (e) => {
+        const item = e.target.closest(".popover-menu ty-button, .mega a, [data-close-popup]");
+        if (!item || item.querySelector(":scope > ty-popup")) return;
+        for (let popup = item.closest("ty-popup"); popup; popup = popup.parentElement?.closest("ty-popup")) popup.closePopup();
+      });
+
+      const card = document.getElementById("invoices");
+      const tbody = card.querySelector("tbody");
+      const selectAll = document.getElementById("select-all");
+      const rows = () => [...tbody.rows];
+      const money = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
+      const tags = {
+        paid: ["success", "Paid"],
+        sent: ["neutral", "Sent"],
+        due: ["warning", "Due soon"],
+        overdue: ["danger", "Overdue"],
+        draft: ["neutral", "Draft"],
+      };
+
+      // Row menus: clone the shared menu into every ⋯ button.
+      const menu = document.getElementById("row-menu");
+      const addMenu = (button) => button.append(menu.content.cloneNode(true));
+      card.querySelectorAll("[data-row-menu]").forEach(addMenu);
+
+      // Filtering: status select + text filter.
+      const status = document.getElementById("filter-status");
+      const text = document.getElementById("filter-text");
+      let range = {};
+      function inRange(row) {
+        const amount = Number(row.querySelector(".num").textContent.replace(/[^\d.]/g, ""));
+        const due = new Date(`${row.cells[5].textContent} 2026`);
+        return (
+          (range.min == null || amount >= range.min) &&
+          (range.max == null || amount <= range.max) &&
+          (range.due == null || due <= new Date(range.due))
+        );
+      }
+      function applyFilter() {
+        const want = status.value;
+        const q = (text.value ?? "").trim().toLowerCase();
+        let shown = 0;
+        for (const row of rows()) {
+          const hit = (want === "all" || row.dataset.status === want) && row.textContent.toLowerCase().includes(q) && inRange(row);
+          row.hidden = !hit;
+          shown += hit;
+        }
+        document.getElementById("row-count").textContent = `${shown} invoice${shown === 1 ? "" : "s"}`;
+        document.getElementById("table-empty").classList.toggle("is-visible", shown === 0);
+      }
+      status.addEventListener("change", applyFilter);
+
+      // A select with a custom trigger renders its own label: copy the picked option's text in.
+      document.addEventListener("change", (e) => {
+        const label = e.target.matches?.("ty-select") && e.target.querySelector("[data-label]");
+        if (label) label.textContent = e.target.querySelector(`ty-option[value="${e.detail.value}"]`).textContent;
+      });
+      text.addEventListener("input", applyFilter);
+
+      // More filters popover: Apply reads the form, Reset clears it.
+      const filtersForm = document.getElementById("filters-form");
+      function setRange(data) {
+        const num = (k) => (data?.get(k) ? Number(data.get(k)) : null);
+        range = { min: num("min"), max: num("max"), due: data?.get("due") || null };
+        const count = Object.values(range).filter((v) => v != null).length;
+        document.getElementById("filters-label").textContent = count ? `Filters · ${count}` : "More filters";
+        applyFilter();
+      }
+      filtersForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        setRange(new FormData(filtersForm));
+        filtersForm.closest("ty-popup").closePopup();
+      });
+      filtersForm.addEventListener("reset", () => setRange(null));
+
+      // Columns popover
+      document.getElementById("columns").addEventListener("change", (e) => {
+        const col = e.target.dataset?.col;
+        if (col) card.querySelector(".table").classList.toggle(`hide-col-${col}`, !e.detail.checked);
+      });
+
+      // Selection: row checkboxes drive the header checkbox and the bulk bar.
+      function syncSelection() {
+        const boxes = rows().map((r) => r.querySelector("ty-checkbox"));
+        const picked = boxes.filter((b) => b.checked).length;
+        rows().forEach((r) => r.setAttribute("aria-selected", r.querySelector("ty-checkbox").checked));
+        selectAll.checked = picked > 0 && picked === boxes.length;
+        selectAll.indeterminate = picked > 0 && picked < boxes.length;
+        card.classList.toggle("has-selection", picked > 0);
+        document.getElementById("selected-count").textContent = `${picked} selected`;
+      }
+      tbody.addEventListener("change", (e) => e.target.matches("ty-checkbox") && syncSelection());
+      selectAll.addEventListener("change", (e) => {
+        rows().forEach((r) => !r.hidden && (r.querySelector("ty-checkbox").checked = e.detail.checked));
+        syncSelection();
+      });
+
+      function setStatus(row, key) {
+        const [flavor, label] = tags[key];
+        const tag = row.querySelector("ty-tag");
+        tag.setAttribute("flavor", flavor);
+        tag.textContent = label;
+        row.dataset.status = key;
+      }
+
+      // Row actions
+      card.addEventListener("click", (e) => {
+        const item = e.target.closest("[data-action]");
+        if (!item) return;
+        const row = item.closest("tr");
+        if (item.dataset.action === "paid") setStatus(row, "paid");
+        if (item.dataset.action === "delete") row.remove();
+        if (item.dataset.action === "duplicate") {
+          const copy = row.cloneNode(true);
+          copy.querySelector("ty-popup")?.remove();
+          addMenu(copy.querySelector("[data-row-menu]"));
+          setStatus(copy, "draft");
+          row.after(copy);
+        }
+        syncSelection();
+        applyFilter();
+      });
+
+      // Bulk actions
+      card.querySelector(".bulkbar").addEventListener("click", (e) => {
+        const action = e.target.closest("[data-bulk]")?.dataset.bulk;
+        if (!action) return;
+        const picked = rows().filter((r) => r.querySelector("ty-checkbox").checked);
+        if (action === "paid") picked.forEach((r) => setStatus(r, "paid"));
+        if (action === "delete") picked.forEach((r) => r.remove());
+        picked.forEach((r) => r.isConnected && (r.querySelector("ty-checkbox").checked = false));
+        syncSelection();
+        applyFilter();
+      });
+
+      // New invoice modal
+      const modal = document.getElementById("new-invoice");
+      const form = document.getElementById("new-invoice-form");
+      document.getElementById("open-new-invoice").addEventListener("click", () => modal.show());
+      form.querySelector("[data-close]").addEventListener("click", () => modal.hide());
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const customer = data.get("customer");
+        const row = tbody.rows[0].cloneNode(true);
+        const number = `INV-${2052 + tbody.querySelectorAll("[data-new]").length}`;
+        row.dataset.new = "";
+        row.querySelector("ty-popup")?.remove();
+        row.querySelector(".mono").textContent = number;
+        row.querySelector(".list-text strong").textContent = customer;
+        row.querySelector(".list-text small").textContent = "New customer contact";
+        row.querySelector(".avatar").textContent = customer.split(" ").map((w) => w[0]).join("").slice(0, 2);
+        row.querySelector(".num").textContent = money.format(Number(data.get("amount")));
+        row.cells[4].textContent = "Dec 16";
+        row.cells[5].textContent = new Date(data.get("due")).toLocaleDateString("en", { month: "short", day: "2-digit" });
+        row.querySelector("ty-checkbox").checked = false;
+        setStatus(row, data.get("send") ? "sent" : "draft");
+        addMenu(row.querySelector("[data-row-menu]"));
+        tbody.prepend(row);
+        form.reset();
+        modal.hide();
+        applyFilter();
+      });
+    </script>
+    <!-- Gallery link, only when the page is opened on its own (not inside the gallery viewer). Delete it in your app. -->
+    <a href="../index.html" id="gallery-link" hidden
+       style="position: fixed; left: 50%; bottom: 16px; z-index: 50; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font: 550 12px/16px system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0; text-decoration: none; color: var(--ty-text); background: var(--ty-surface-floating); border: 1px solid var(--ty-floating-border); box-shadow: var(--ty-shadow-lg)">
+      <ty-icon name="arrow-left" size="sm"></ty-icon> All starters
+    </a>
+    <script>
+      if (window === window.top) document.getElementById("gallery-link").hidden = false;
+    </script>
+  </body>
+</html>

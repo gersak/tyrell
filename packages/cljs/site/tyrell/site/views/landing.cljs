@@ -126,16 +126,72 @@
 
 (declare primitive-count)
 
+(defonce ^:private templates-chip-css
+  ;; Light-DOM CSS for the hero's Templates chip (keyframes can't be inline styles). Installed once.
+  (let [el (.createElement js/document "style")]
+    (set! (.-textContent el) "
+.tpl-chip {
+  --glow: color-mix(in oklch, var(--ty-color-primary) 35%, transparent);
+  position: relative;
+  background:
+    linear-gradient(var(--ty-surface-elevated), var(--ty-surface-elevated)) padding-box,
+    linear-gradient(120deg, var(--ty-color-primary), color-mix(in oklch, var(--ty-color-primary) 25%, var(--ty-border)) 60%, var(--ty-color-primary)) border-box;
+  border: 1.5px solid transparent;
+  animation: tpl-glow 2.8s ease-in-out infinite;
+  transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s;
+}
+.tpl-chip:hover { transform: translateY(-1px); animation-play-state: paused; box-shadow: 0 6px 24px -6px var(--glow), 0 0 0 4px color-mix(in oklch, var(--ty-color-primary) 12%, transparent); }
+.tpl-chip .tpl-arrow { transition: transform .2s cubic-bezier(.2,.7,.2,1); }
+.tpl-chip:hover .tpl-arrow { transform: translateX(3px); }
+.tpl-dot { position: relative; width: 8px; height: 8px; border-radius: 999px; background: var(--ty-solid-primary-fg); }
+.tpl-dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: tpl-ping 1.8s cubic-bezier(0,0,.2,1) infinite; }
+.tpl-swatch { width: 16px; height: 20px; border-radius: 4px; border: 2px solid var(--ty-surface-elevated); transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+.tpl-swatch + .tpl-swatch { margin-left: -6px; }
+.tpl-swatch:nth-child(1) { transform: rotate(-8deg); }
+.tpl-swatch:nth-child(3) { transform: rotate(8deg); }
+.tpl-chip:hover .tpl-swatch:nth-child(1) { transform: rotate(-14deg) translateX(-2px); }
+.tpl-chip:hover .tpl-swatch:nth-child(3) { transform: rotate(14deg) translateX(2px); }
+@keyframes tpl-glow {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 0 5px color-mix(in oklch, var(--ty-color-primary) 10%, transparent), 0 4px 18px -6px var(--glow); }
+}
+@keyframes tpl-ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tpl-chip, .tpl-dot::after { animation: none; } }
+")
+    (.append (.-head js/document) el)
+    el))
+
+(defn- npm-chip []
+  [:button.self-start.inline-flex.items-center.gap-2.rounded-full.ty-elevated.border.ty-border.pl-1.pr-3.py-1.cursor-pointer
+   {:on {:click #(go! :tyrell.site.docs/getting-started)}}
+   [:span.ty-bg-success.ty-text-success++.rounded-full.px-2.text-xs.font-semibold.font-mono {:class ["py-0.5"]}
+    versions/TYRELL_COMPONENTS_VERSION]
+   [:span.text-xs.font-medium.ty-text "tyrell-components on npm"]
+   [:ty-icon.ty-text- {:name "arrow-right" :size "xs"}]])
+
+(defn- templates-chip []
+  templates-chip-css
+  ;; Static pages outside the router, so a plain link with the router base.
+  [:a.tpl-chip.inline-flex.items-center.gap-3.rounded-full.pl-1.pr-4
+   {:class ["py-1.5"]
+    :href (router/maybe-add-base (:base @router/*router*) "/templates/index.html")}
+   [:span.inline-flex.items-center.gap-2.rounded-full.px-3.text-xs.font-semibold
+    {:class ["py-1"] :style {:background "var(--ty-solid-primary)" :color "var(--ty-solid-primary-fg)"}}
+    [:span.tpl-dot] "New"]
+   ;; One swatch per official template, fanned like a stack of cards.
+   [:span.inline-flex
+    (for [flavor ["primary" "warning" "success"]]
+      [:span.tpl-swatch {:replicant/key flavor :style {:background (str "var(--ty-solid-" flavor ")")}}])]
+   [:span.text-sm.font-semibold.ty-text++.whitespace-nowrap "App starters"]
+   [:ty-icon.tpl-arrow.ty-text-primary {:name "arrow-right" :size "sm"}]])
+
 (defn- hero []
   [:section {:id "top" :class ["@container" "pt-12" "pb-24"]}
+   [:div.flex.flex-wrap.items-center.justify-between.gap-3.mb-10 {:class ["@5xl:flex-nowrap"]}
+    (npm-chip)
+    (templates-chip)]
    [:div.flex.flex-col.gap-12 {:class ["@5xl:flex-row" "@5xl:items-center"]}
     [:div.flex.flex-col.gap-7.flex-1.min-w-0
-     [:button.self-start.inline-flex.items-center.gap-2.rounded-full.ty-elevated.border.ty-border.pl-1.pr-3.py-1.cursor-pointer
-      {:on {:click #(go! :tyrell.site.docs/getting-started)}}
-      [:span.ty-bg-success.ty-text-success++.rounded-full.px-2.text-xs.font-semibold.font-mono {:class ["py-0.5"]}
-       versions/TYRELL_COMPONENTS_VERSION]
-      [:span.text-xs.font-medium.ty-text "tyrell-components on npm"]
-      [:ty-icon.ty-text- {:name "arrow-right" :size "xs"}]]
      [:div.flex.flex-col.gap-5
       [:h1.ty-text++.font-bold
        {:style {:font-size "clamp(2.5rem, 5vw, 3.75rem)"
@@ -153,8 +209,8 @@
       [:div {:style {:min-width "16rem"}} (install-command)]]
      [:div.flex.flex-wrap.gap-x-8.gap-y-4.pt-6.border-t.ty-border
       (for [[value label] [["0" "dependencies"]
-                           ["70 kB" (str "compressed, all " (primitive-count))]
-                           ["3000+" "icons, tree-shaken"]]]
+                           ["74 kB" (str "brotli, all " (primitive-count))]
+                           ["16,000+" "icons in 4 sets, tree-shaken"]]]
         [:div {:replicant/key label}
          [:p.text-2xl.font-bold.ty-text++ {:style {:letter-spacing "-0.02em"}} value]
          [:p.text-sm.ty-text- label]])]]
@@ -255,6 +311,7 @@
    ["Structure" "layout"
     [["Tabs" "ty-tabs" :tyrell.site.docs/tabs]
      ["Wizard" "ty-wizard" :tyrell.site.docs/wizard]
+     ["Sortable" "ty-sortable" :tyrell.site.docs/sortable]
      ["Scroll Container" "ty-scroll-container" :tyrell.site.docs/scroll-container]
      ["Resize Observer" "ty-resize-observer" :tyrell.site.docs/resize-observer]
      ["Copy" "ty-copy" :tyrell.site.docs/copy-field]
@@ -368,7 +425,7 @@
                                "ARIA roles, focus management and full keyboard support in every primitive."]
                               ["smartphone" "Mobile-ready"
                                "Popups, calendars and selects adapt to touch and small screens."]
-                              ["palette" "3000+ icons, tree-shaken"
+                              ["palette" "16,000+ icons, tree-shaken"
                                "Lucide, Heroicons, Material Design and FontAwesome. Only the icons you use are bundled."]]]
        [:div.flex.gap-4 {:replicant/key title}
         [:div.ty-bg-primary-.rounded-lg.w-10.h-10.flex-shrink-0.flex.items-center.justify-center

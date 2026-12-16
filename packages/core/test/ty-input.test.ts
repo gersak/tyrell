@@ -137,6 +137,20 @@ describe('ty-input — native constraint rules', () => {
     expect(el.getAttribute('error')).to.equal(native.validationMessage);
   });
 
+  it('pattern-message sets the mismatch wording; without it the browser\'s', async () => {
+    const el = (await fixture(html`
+      <ty-input pattern="[a-z]+" pattern-message="Lowercase letters only"></ty-input>`)) as any;
+    await check(el, 'Abc');
+    expect(el.validity.patternMismatch).to.equal(true);
+    expect(el.validationMessage).to.equal('Lowercase letters only');
+    el.patternMessage = '';
+    await check(el, 'Abcd');
+    expect(el.validationMessage, 'browser wording').to.not.equal('');
+    expect(el.validationMessage).to.not.equal('Lowercase letters only');
+    await check(el, 'abc');
+    expect(el.validity.valid).to.equal(true);
+  });
+
   it('minlength: too-short-message still wins over the browser\'s message', async () => {
     const el = (await fixture(html`
       <ty-input minlength="3" too-short-message="Min {minlength}"></ty-input>`)) as any;
@@ -1057,5 +1071,148 @@ describe('ty-input — form.reset() after the server changed the markup', () => 
     form.reset();
     await nextFrame();
     expect(el.value).to.equal('saved');
+  });
+});
+
+// Typing lives in the shadow value, not the `value` property: writing back the
+// value code set last (most often '') must still replace what the user typed.
+describe('ty-input — value write after typing', () => {
+  it("value = '' clears what the user typed", async () => {
+    const form = await fixture<HTMLFormElement>(html`<form><ty-input name="q"></ty-input></form>`);
+    const el = form.querySelector('ty-input') as any;
+    const inner = el.shadowRoot.querySelector('input');
+    el.focus();
+    await sendKeys({ type: 'hello' });
+    expect(el.value).to.equal('hello');
+    el.value = '';
+    await nextFrame();
+    expect(el.value).to.equal('');
+    expect(inner.value).to.equal('');
+    expect(new FormData(form).get('q')).to.equal('');
+  });
+
+  it('writing back the declared value restores it after typing', async () => {
+    const el = (await fixture(html`<ty-input value="draft"></ty-input>`)) as any;
+    const inner = el.shadowRoot.querySelector('input');
+    el.focus();
+    inner.select();
+    await sendKeys({ type: 'edited' });
+    expect(el.value).to.equal('edited');
+    el.value = 'draft';
+    await nextFrame();
+    expect(el.value).to.equal('draft');
+    expect(inner.value).to.equal('draft');
+  });
+
+  it('a numeric field clears too, and re-validates', async () => {
+    const el = (await fixture(html`<ty-input type="number" required></ty-input>`)) as any;
+    el.focus();
+    await sendKeys({ type: '42' });
+    expect(el.value).to.equal('42');
+    expect(el.validity.valid).to.equal(true);
+    el.value = '';
+    await nextFrame();
+    expect(el.value).to.equal('');
+    expect(el.validity.valueMissing).to.equal(true);
+  });
+
+  it('a write that matches the typed value fires no extra prop:change', async () => {
+    const el = (await fixture(html`<ty-input></ty-input>`)) as any;
+    el.value = 'same';
+    await nextFrame();
+    let events = 0;
+    el.addEventListener('prop:change', () => events++);
+    el.value = 'same';
+    await nextFrame();
+    expect(events).to.equal(0);
+    expect(el.value).to.equal('same');
+  });
+});
+
+// validate: the app's own rule on top of the built-in ones.
+describe('ty-input — validate', () => {
+  it('a returned message fails the field and blocks the form; "" passes', async () => {
+    const form = await fixture<HTMLFormElement>(html`<form><ty-input name="u"></ty-input></form>`);
+    const el = form.querySelector('ty-input') as any;
+    el.validate = (v: string) => (v === 'admin' ? 'That name is reserved' : '');
+    el.value = 'admin';
+    await nextFrame();
+    expect(el.validity.customError).to.equal(true);
+    expect(el.validationMessage).to.equal('That name is reserved');
+    expect(form.checkValidity()).to.equal(false);
+    el.value = 'ines';
+    await nextFrame();
+    expect(el.validity.valid).to.equal(true);
+    expect(form.checkValidity()).to.equal(true);
+  });
+
+  it('sees the built-in result and can reword it, but never makes it pass', async () => {
+    const el = (await fixture(html`<ty-input pattern="[a-z]+" required></ty-input>`)) as any;
+    const seen: any[] = [];
+    el.validate = (_v: string, validity: any) => {
+      seen.push(validity);
+      return validity.patternMismatch ? 'Lowercase only' : '';
+    };
+    el.value = 'ABC';
+    await nextFrame();
+    expect(el.validity.patternMismatch).to.equal(true);
+    expect(el.validationMessage).to.equal('Lowercase only');
+    const last = seen[seen.length - 1];
+    expect(last.patternMismatch).to.equal(true);
+    expect(last.valid).to.equal(false);
+    expect(Object.isFrozen(last)).to.equal(true);
+
+    el.validate = () => '';
+    expect(el.validity.patternMismatch, 'built-in rule still fails').to.equal(true);
+    expect(el.validationMessage).to.not.equal('Lowercase only');
+  });
+
+  it('runs on typing, gets the parsed value of numeric fields, and is re-run when replaced', async () => {
+    const el = (await fixture(html`<ty-input type="currency" currency="EUR"></ty-input>`)) as any;
+    const values: string[] = [];
+    el.validate = (v: string) => { values.push(v); return Number(v) % 5 ? 'Multiples of 5' : ''; };
+    el.focus();
+    await sendKeys({ type: '12' });
+    expect(values).to.include('12');
+    expect(el.validationMessage).to.equal('Multiples of 5');
+    el.validate = null;
+    expect(el.validity.valid, 'removed').to.equal(true);
+  });
+
+  it('a validate that throws counts as passing and is reported', async () => {
+    const el = (await fixture(html`<ty-input value="x"></ty-input>`)) as any;
+    const errors: unknown[] = [];
+    const original = console.error;
+    console.error = (...a: unknown[]) => errors.push(a);
+    try {
+      el.validate = () => { throw new Error('boom'); };
+    } finally {
+      console.error = original;
+    }
+    expect(el.validity.valid).to.equal(true);
+    expect(errors.length).to.equal(1);
+  });
+
+  it('submit shows the message under the field; it clears once valid', async () => {
+    const form = await fixture<HTMLFormElement>(html`<form><ty-input name="u" value="admin"></ty-input></form>`);
+    const el = form.querySelector('ty-input') as any;
+    el.validate = (v: string) => (v === 'admin' ? 'Reserved' : '');
+    expect(form.reportValidity()).to.equal(false);
+    expect(el.getAttribute('error')).to.equal('Reserved');
+    el.value = 'ines';
+    await nextFrame();
+    expect(el.hasAttribute('error')).to.equal(false);
+  });
+
+  it('set before the element upgrades, it still applies', async () => {
+    const box = document.createElement('div');
+    box.innerHTML = '<ty-input-late></ty-input-late>';
+    const late = box.firstElementChild as any;
+    late.validate = () => 'Early rule';
+    customElements.define('ty-input-late', class extends (customElements.get('ty-input') as any) {});
+    document.body.append(box);
+    await nextFrame();
+    expect(late.validationMessage).to.equal('Early rule');
+    box.remove();
   });
 });

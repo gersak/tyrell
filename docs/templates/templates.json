@@ -1,0 +1,34 @@
+{
+  "templates": [
+    {
+      "id": "ledger",
+      "name": "Ledger",
+      "path": "ledger/index.html",
+      "description": "Invoicing admin: sidebar menu, KPI cards, a filterable table with row menus, filter and column popovers, a form in a modal.",
+      "tags": ["Admin", "Table", "Light first"],
+      "author": "Tyrell",
+      "authorUrl": "https://github.com/gersak/tyrell",
+      "official": true
+    },
+    {
+      "id": "atelier",
+      "name": "Atelier",
+      "path": "atelier/index.html",
+      "description": "Workspace settings: mega menu, quick-create menu, nested submenus, forms, billing usage, FAQ accordion, unsaved-changes bar.",
+      "tags": ["Settings", "Forms", "Warm, serif"],
+      "author": "Tyrell",
+      "authorUrl": "https://github.com/gersak/tyrell",
+      "official": true
+    },
+    {
+      "id": "nightshift",
+      "name": "Night shift",
+      "path": "nightshift/index.html",
+      "description": "Ops monitor: icon rail with tooltips, uptime cards with submenus, incidents in tabs and accordions, live log, command palette.",
+      "tags": ["Monitoring", "Dense", "Dark first"],
+      "author": "Tyrell",
+      "authorUrl": "https://github.com/gersak/tyrell",
+      "official": true
+    }
+  ]
+}

@@ -7,8 +7,8 @@
    [deps-deploy.deps-deploy :as deploy]
    [tyrell.template :as template]))
 
-(def ty-version "1.0.0-rc.22")
-(def ty-icons-version "1.0.0-rc.22")
+(def ty-version "1.0.0-rc.23")
+(def ty-icons-version "1.0.0-rc.23")
 (def class-dir "target/classes")
 
 ;; Library configurations
@@ -208,6 +208,15 @@
       (b/copy-dir {:src-dirs ["public/images"]
                    :target-dir "../../docs/images"})
       (println "  ✓ Copied images directory"))
+
+    ;; Copy templates, CDN links stamped with the version being published
+    (when (.exists (io/file "public/templates"))
+      (b/copy-dir {:src-dirs ["public/templates"]
+                   :target-dir "../../docs/templates"})
+      (doseq [f (file-seq (io/file "../../docs/templates"))
+              :when (str/ends-with? (.getName f) ".html")]
+        (spit f (str/replace (slurp f) #"tyrell-components@[^/]+" (str "tyrell-components@" ty-version))))
+      (println "  ✓ Copied templates"))
 
     ;; Copy llms.txt for AI agent discoverability
     (when (.exists (io/file "../../llms.txt"))
