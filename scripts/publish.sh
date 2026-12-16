@@ -172,14 +172,14 @@ if [[ "$TYPE" == "rc" ]]; then
 
   echo ""
   info "Docs are ready. Commit and push when satisfied:"
-  info "  git add docs/ packages/core/package.json packages/react/package.json packages/cljs/build.clj"
+  info "  git add docs/ packages/core/package*.json packages/react/package*.json packages/react/src/version.ts packages/cljs/build.clj packages/cljs/resources/tyrell/deps.cljs packages/cljs/site/tyrell/site/versions.cljs"
   info "  git commit -m 'Release $NEW_VERSION'"
   info "  git push origin master"
 else
   echo ""
   info "TC complete — no docs build (RC only)."
   info "Version files updated but not committed. Commit when ready:"
-  info "  git add packages/core/package.json packages/react/package.json packages/cljs/build.clj"
+  info "  git add packages/core/package*.json packages/react/package*.json packages/react/src/version.ts packages/cljs/build.clj packages/cljs/resources/tyrell/deps.cljs"
   info "  git commit -m 'Bump to $NEW_VERSION'"
 fi
 
