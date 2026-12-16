@@ -86,6 +86,7 @@ export class TyStep extends HTMLElement {
     }
   }
 
+  /** @internal Called by ty-wizard on switch. */
   resetScroll(): void {
     this._scrollbar?.scrollToTop(false);
   }

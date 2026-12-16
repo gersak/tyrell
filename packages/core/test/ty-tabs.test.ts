@@ -130,8 +130,8 @@ describe('ty-tabs', () => {
       expect(items.length).to.equal(5);
       expect(sr.querySelector('.tab-overflow-item[data-active="true"]')?.textContent).to.equal('First');
       // At scroll start with overflow: fade only on the right edge.
-      expect(strip.style.getPropertyValue('--fade-left')).to.equal('0px');
-      expect(strip.style.getPropertyValue('--fade-right')).to.equal('28px');
+      expect(strip.style.getPropertyValue('--ty-tabs-fade-left')).to.equal('0px');
+      expect(strip.style.getPropertyValue('--ty-tabs-fade-right')).to.equal('28px');
     });
 
     // The item's click (detail 0) bubbles on to the "…" trigger, the popup's

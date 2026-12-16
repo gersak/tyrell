@@ -677,22 +677,22 @@ Notes:
 - **Missing tokens degrade to neutral.** Any token you don't define falls back to the `neutral` equivalent, so you can start with `--ty-solid-X` + `--ty-solid-X-fg` and fill in the rest later.
 - **Field emphasis ladders need the shade tokens.** Flavored fields (`ty-input`, `ty-select`, `ty-date-picker`) rest on `--ty-color-X-soft` and escalate to `--ty-color-X` on hover/focus. Define only the base token and rest and focus look the same.
 - **Scoping works like any CSS variable:** define on `:root` for the whole app, or on a container for one section.
-- **Per-instance overrides still win.** Each component's local flavor vars (table below) take precedence over the token wiring, e.g. `ty-tag[flavor="X"] { --tag-bg: … }`. On `ty-input`, `ty-select` and `ty-date-picker` such a rule also beats the danger look an `error` gives. To let the error show, skip the error state: `ty-input[flavor="X"]:not([error]:not([error=""])) { --input-accent: … }`.
+- **Per-instance overrides still win.** Each component's local flavor vars (table below) take precedence over the token wiring, e.g. `ty-tag[flavor="X"] { --ty-tag-bg: … }`. On `ty-input`, `ty-select` and `ty-date-picker` such a rule also beats the danger look an `error` gives. To let the error show, skip the error state: `ty-input[flavor="X"]:not([error]:not([error=""])) { --ty-input-accent: … }`.
 
 Each flavored component funnels its colors through a few local vars, which double as the per-instance override API (set them on the host from any page-level rule):
 
 | Component | Local vars |
 |---|---|
-| `ty-tag` | `--tag-bg`, `--tag-color`, `--tag-border-color` |
-| `ty-switch` | `--switch-track` (checked track) |
-| `ty-radio` | `--radio-color` (checked border + dot) |
-| `ty-checkbox` | `--checkbox-color` (checked), `--checkbox-color-off`, `--checkbox-ring` (focus ring) |
-| `ty-input` | `--input-accent` (border), `--input-accent-bold` (hover/focus), `--input-ring` |
-| `ty-select` | `--select-accent` (border), `--select-accent-bold` (hover/open border), `--select-ring` (open focus ring) |
-| `ty-date-picker` | `--date-picker-accent`, `--date-picker-accent-bold`, `--date-picker-ring` |
-| `ty-copy` | `--copy-color`, `--copy-color-hover`, `--copy-bg-hover` |
+| `ty-tag` | `--ty-tag-bg`, `--ty-tag-color`, `--ty-tag-border-color` |
+| `ty-switch` | `--ty-switch-track` (checked track) |
+| `ty-radio` | `--ty-radio-color` (checked border + dot) |
+| `ty-checkbox` | `--ty-checkbox-color` (checked), `--ty-checkbox-color-off`, `--ty-checkbox-ring` (focus ring) |
+| `ty-input` | `--ty-input-accent` (border), `--ty-input-accent-bold` (hover/focus), `--ty-input-ring` |
+| `ty-select` | `--ty-select-accent` (border), `--ty-select-accent-bold` (hover/open border), `--ty-select-ring` (open focus ring) |
+| `ty-date-picker` | `--ty-date-picker-accent`, `--ty-date-picker-accent-bold`, `--ty-date-picker-ring` |
+| `ty-copy` | `--ty-copy-color`, `--ty-copy-color-hover`, `--ty-copy-bg-hover` |
 | `ty-tooltip` (default `dark` flavor only) | `--ty-tooltip-bg`, `--ty-tooltip-color`, `--ty-tooltip-border` — defined once on `:root`, deliberately NOT redeclared per theme (a tooltip should always pop, light page or dark) |
-| `ty-calendar-month` | `--calendar-month-accent` (today + selected border), `--calendar-month-selected-bg`, `--calendar-month-selected-color`, `--calendar-month-selected-hover-bg` — also reachable via the pre-existing `--ty-calendar-*` overrides, which still win. `--ty-calendar-other-month-color` (prev/next-month day text — its `:root` / `html.dark` defaults are pre-calibrated to pass WCAG AA contrast; if you override it, check contrast against your own surface color) |
+| `ty-calendar-month` | `--ty-calendar-month-accent` (today + selected border), `--ty-calendar-month-selected-bg`, `--ty-calendar-month-selected-color`, `--ty-calendar-month-selected-hover-bg` — also reachable via the pre-existing `--ty-calendar-*` overrides, which still win. `--ty-calendar-other-month-color` (prev/next-month day text — its `:root` / `html.dark` defaults are pre-calibrated to pass WCAG AA contrast; if you override it, check contrast against your own surface color) |
 
 ---
 

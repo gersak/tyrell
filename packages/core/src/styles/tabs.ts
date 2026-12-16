@@ -74,16 +74,16 @@ export const tabsStyles = `
   overflow-x: auto;
   scrollbar-width: none;
   /* Edge fades — a mask, not overlays, so it works over any background.
-     --fade-left/right are set from the scroll listener: 0px at a hard edge,
+     --ty-tabs-fade-left/right are set from the scroll listener: 0px at a hard edge,
      28px when more tabs continue past that side. */
-  --fade-left: 0px;
-  --fade-right: 0px;
+  --ty-tabs-fade-left: 0px;
+  --ty-tabs-fade-right: 0px;
   -webkit-mask-image: linear-gradient(to right,
-    transparent, black var(--fade-left),
-    black calc(100% - var(--fade-right)), transparent);
+    transparent, black var(--ty-tabs-fade-left),
+    black calc(100% - var(--ty-tabs-fade-right)), transparent);
   mask-image: linear-gradient(to right,
-    transparent, black var(--fade-left),
-    black calc(100% - var(--fade-right)), transparent);
+    transparent, black var(--ty-tabs-fade-left),
+    black calc(100% - var(--ty-tabs-fade-right)), transparent);
 }
 
 .tab-strip::-webkit-scrollbar {

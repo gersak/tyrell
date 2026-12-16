@@ -391,19 +391,19 @@ sel.addEventListener('open', () => track('select-open'));"]
       {:title "Search row"
        :span 3
        :description [:span "Lists of 8+ options get a search row on their own. "
-                     [:code "not-searchable"] " turns it off: a bare attribute, like " [:code "disabled"]
+                     [:code "no-search"] " turns it off: a bare attribute, like " [:code "disabled"]
                      ". It can't override " [:code "external-search"] " or " [:code "allow-create"] "."]
        :code "<!-- 12 options: search row appears -->
 <ty-select label=\"Month\">…</ty-select>
 
 <!-- opt out -->
-<ty-select label=\"Month\" not-searchable>…</ty-select>"}
+<ty-select label=\"Month\" no-search>…</ty-select>"}
       (let [months ["January" "February" "March" "April" "May" "June" "July"
                     "August" "September" "October" "November" "December"]
             opts (for [m months] [:ty-option {:replicant/key m :value m} m])]
         [:div.flex.flex-wrap.gap-3.w-full
          [:ty-select {:label "Month" :style {:flex "1" :min-width "150px"}} opts]
-         [:ty-select {:label "Month, no search" :not-searchable "" :style {:flex "1" :min-width "150px"}} opts]]))
+         [:ty-select {:label "Month, no search" :no-search "" :style {:flex "1" :min-width "150px"}} opts]]))
 
      (example
       {:title "On a phone"
@@ -534,7 +534,8 @@ sel.addEventListener('open', () => track('select-open'));"]
       [:ty-input {:label "Search" :placeholder "Service name"}]]))
 
    (api-section
-    {:properties (into [["clear()" "() => void" "Clears the selection and fires change (action clear). Shows no validation message, so it's safe for resetting a form in code; the built-in × does show it."]]
+    {:properties (into [["validate" "(value, validity) => string" "Your own rule, run on every change after required. A message fails the field and shows under it; '' passes. value is .value (comma-joined for multiple)."]
+                        ["clear()" "() => void" "Clears the selection and fires change (action clear). Shows no validation message, so it's safe for resetting a form in code; the built-in × does show it."]]
                        validation-properties)
      :attributes ["Value"
                   ["value" "string" "\"\"" "The selection, and the only way to set it. With multiple: comma-separated in pick order, or an array from frameworks. The select keeps the attribute on the current selection."]
@@ -553,7 +554,7 @@ sel.addEventListener('open', () => track('select-open'));"]
                   ["flavor" "string" "Colors the field border and focus ring: a built-in, its +/- tone, or a custom flavor."]
                   ["compact" "boolean" "false" "Content-width trigger for toolbars; multiple shows a count badge."]
                   "Search"
-                  ["not-searchable" "boolean" "false" "Drop the search row. It shows by default once there are 8+ options; external-search and allow-create keep it on."]
+                  ["no-search" "boolean" "false" "Drop the search row. It shows by default once there are 8+ options; external-search and allow-create keep it on."]
                   ["external-search" "boolean" "false" "Don't filter locally; fire search and let you replace the options."]
                   ["debounce" "number" "Delay for the search event, in ms."]
                   ["loading" "boolean" "false" "Spinner in the option list while you fetch."]

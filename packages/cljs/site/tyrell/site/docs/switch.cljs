@@ -267,13 +267,13 @@ sw.addEventListener('change', (e) => {
      {:title "Track color"
       :side? true
       :lang "css"
-      :description [:span "Flavors set " [:code "--switch-track"] " and nothing else. Set it yourself for a one-off color."]
+      :description [:span "Flavors set " [:code "--ty-switch-track"] " and nothing else. Set it yourself for a one-off color."]
       :code "ty-switch.ai {
-  --switch-track: #f97316;
+  --ty-switch-track: #f97316;
 }"}
      [:div.flex.flex-col.gap-4 {:style {:width "100%" :max-width "300px"}}
-      (setting {:checked "" :style {"--switch-track" "#f97316"}} "AI suggestions" "Beta.")
-      (setting {:style {"--switch-track" "#f97316"}} "Smart replies")]))
+      (setting {:checked "" :style {"--ty-switch-track" "#f97316"}} "AI suggestions" "Beta.")
+      (setting {:style {"--ty-switch-track" "#f97316"}} "Smart replies")]))
 
    (api-section
     {:properties validation-properties
@@ -290,5 +290,5 @@ sw.addEventListener('change', (e) => {
      :events [["change" "{checked, value, formValue, originalEvent}" "Toggled by click, Space or Enter. input fires alongside with the same detail."]]
      :keyboard [["Space / Enter" "Toggle."]
                 ["Tab" "Focus the switch."]]
-     :css-vars [["--switch-track" "Track color when on."]
+     :css-vars [["--ty-switch-track" "Track color when on."]
                 ["--ty-input-shadow-focus" "Focus ring, shared with the fields."]]})))

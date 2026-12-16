@@ -3,10 +3,10 @@
 import { FLAVORS } from "../types/common.js";
 import { fieldSizeVars } from "./field-size.js";
 
-/* Flavor rules only set --input-accent (border), --input-accent-bold
-   (hover/focus border), and --input-ring (focus shadow); the wrapper base
+/* Flavor rules only set --ty-input-accent (border), --ty-input-accent-bold
+   (hover/focus border), and --ty-input-ring (focus shadow); the wrapper base
    rules consume them. They double as the per-instance override API:
-   `ty-input { --input-accent: … }`. Neutral is skipped — it IS the default
+   `ty-input { --ty-input-accent: … }`. Neutral is skipped — it IS the default
    chrome (--ty-input-* tokens).
 
    Fallback flavor `fb` is used for custom flavors: suffixed tokens fall
@@ -28,25 +28,25 @@ const inputFlavor = (f: string, fb?: string, also = "") => {
         : `var(--ty-color-${f})`;
   return `
 :host([flavor="${f}"])${also} {
-  --input-accent: var(--ty-input-${f}-border, ${c("-soft")});
-  --input-accent-bold: ${c("")};
-  --input-ring: color-mix(in oklab, ${c("")} 15%, transparent);
+  --ty-input-accent: var(--ty-input-${f}-border, ${c("-soft")});
+  --ty-input-accent-bold: ${c("")};
+  --ty-input-ring: color-mix(in oklab, ${c("")} 15%, transparent);
 }
 :host([flavor="${f}+"]) {
-  --input-accent: ${c("")};
-  --input-accent-bold: ${c("-strong")};
-  --input-ring: color-mix(in oklab, ${c("-strong")} 15%, transparent);
+  --ty-input-accent: ${c("")};
+  --ty-input-accent-bold: ${c("-strong")};
+  --ty-input-ring: color-mix(in oklab, ${c("-strong")} 15%, transparent);
 }
 :host([flavor="${f}-"]) {
-  --input-accent: ${c("-faint")};
-  --input-accent-bold: ${c("-soft")};
-  --input-ring: color-mix(in oklab, ${c("-soft")} 15%, transparent);
+  --ty-input-accent: ${c("-faint")};
+  --ty-input-accent-bold: ${c("-soft")};
+  --ty-input-ring: color-mix(in oklab, ${c("-soft")} 15%, transparent);
 }
 `;
 };
 
 /* An error looks like flavor="danger" whatever the flavor: the same rule,
-   so page-level --input-accent* still win. Its (0,3,0) beats every flavor
+   so page-level --ty-input-accent* still win. Its (0,3,0) beats every flavor
    rule's (0,2,0), custom ones adopted later included. Nothing is written on
    the host to get there; `error` is matched as the attribute TyComponent
    always reflects it to. */
@@ -103,37 +103,37 @@ ${fieldSizeVars}
   gap: 0.5rem;
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid var(--input-accent, var(--input-border, var(--ty-input-border)));
+  border: 1px solid var(--ty-input-accent, var(--ty-input-border));
   border-radius: var(--ty-radius-base);
-  background: var(--input-bg, var(--input-bg, var(--ty-input-bg)));
+  background: var(--ty-input-bg);
   transition: var(--ty-local-transition, all 0.15s ease-in-out);
 
   min-height: var(--ty-field-height);
   padding: 0 var(--ty-field-pad-x);
 }
 
-/* Wrapper states — --input-accent* are set by the flavor rules below;
-   without a flavor attribute they're unset and the default chrome chain
-   (per-instance --input-* var, then --ty-input-* token) applies. */
+/* Wrapper states — --ty-input-accent* are set by the flavor rules below;
+   without a flavor attribute they're unset and the default look reads the
+   --ty-input-* tokens directly (set one on the element to restyle it). */
 /* :not(.focused) — hover must never override focus. Without the guard this
    rule out-ranks .focused by specificity, so hovering a FOCUSED unflavored
    input swapped its primary focus border for the dimmer neutral hover
    border (focus ring stayed, border dimmed — read as a glitch). Same
    pattern as date-picker's :hover:not(.open). */
 .input-wrapper:hover:not(.disabled):not(.focused) {
-  border-color: var(--input-accent-bold, var(--input-border-hover, var(--ty-input-border-hover)));
+  border-color: var(--ty-input-accent-bold, var(--ty-input-border-hover));
 }
 
 .input-wrapper.focused {
-  border-color: var(--input-accent-bold, var(--input-border-focus, var(--ty-input-border-focus)));
-  box-shadow: 0 0 0 3px var(--input-ring, var(--input-shadow-focus, var(--ty-input-shadow-focus)));
+  border-color: var(--ty-input-accent-bold, var(--ty-input-border-focus));
+  box-shadow: 0 0 0 3px var(--ty-input-ring, var(--ty-input-shadow-focus));
 }
 
 .input-wrapper.disabled {
   cursor: not-allowed;
   opacity: 0.5;
-  background: var(--input-disabled-bg, var(--ty-input-disabled-bg));
-  border-color: var(--input-disabled-border, var(--ty-input-disabled-border));
+  background: var(--ty-input-disabled-bg);
+  border-color: var(--ty-input-disabled-border);
 }
 
 ::slotted([slot="start"]),
@@ -157,14 +157,14 @@ ${fieldSizeVars}
   border: none;
   background: none;
   cursor: pointer;
-  color: var(--input-placeholder, var(--ty-input-placeholder));
+  color: var(--ty-input-placeholder);
   transition: var(--ty-local-transition, color 0.15s ease-in-out);
 }
 .password-toggle:hover {
-  color: var(--input-color, var(--ty-input-color));
+  color: var(--ty-input-color);
 }
 .password-toggle:focus-visible {
-  outline: 2px solid var(--input-accent, var(--ty-color-primary));
+  outline: 2px solid var(--ty-input-accent, var(--ty-color-primary));
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -201,7 +201,7 @@ input {
   border: none;
   outline: none;
   background: transparent;
-  color: var(--input-color, var(--ty-input-color));
+  color: var(--ty-input-color);
   font-family: inherit;
   font-size: var(--ty-field-font);
   line-height: var(--ty-field-leading);
@@ -224,15 +224,15 @@ input[type="number"] {
 
 input:disabled {
   cursor: not-allowed;
-  color: var(--input-disabled-color, var(--ty-input-disabled-color));
+  color: var(--ty-input-disabled-color);
 }
 
 input::placeholder {
-  color: var(--input-placeholder, var(--ty-input-placeholder));
+  color: var(--ty-input-placeholder);
   font-weight: 400;
 }
 
-/* Semantic flavor modifiers set --input-accent*, consumed above */
+/* Semantic flavor modifiers set --ty-input-accent*, consumed above */
 ${FLAVORS.filter((f) => f !== "neutral").map((f) => inputFlavor(f, undefined, f === "danger" ? errorLook : "")).join("")}
 
 input:focus-visible {

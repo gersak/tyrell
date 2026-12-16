@@ -362,9 +362,9 @@ export class TyCalendarNavigation extends TyComponent<NavigationState> {
     
     const width = this.width;
     if (width) {
-      this.style.setProperty('--nav-width', width);
+      this.style.setProperty('--ty-calendar-nav-width', width);
     } else {
-      this.style.removeProperty('--nav-width');
+      this.style.removeProperty('--ty-calendar-nav-width');
     }
     
     const months = this.view === 'months';

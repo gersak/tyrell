@@ -175,11 +175,11 @@ describe('ty-switch flavors', () => {
     expect(trackColor(el)).to.equal(BRAND);
   });
 
-  it('page-level --switch-track rules override a custom flavor (escape hatch)', async () => {
+  it('page-level --ty-switch-track rules override a custom flavor (escape hatch)', async () => {
     document.documentElement.style.setProperty('--ty-color-brand', BRAND);
     const wrap = await fixture(html`
       <div>
-        <style>ty-switch[flavor="brand"] { --switch-track: rgb(9, 9, 9); }</style>
+        <style>ty-switch[flavor="brand"] { --ty-switch-track: rgb(9, 9, 9); }</style>
         <ty-switch flavor="brand" checked></ty-switch>
       </div>
     `);

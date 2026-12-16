@@ -217,9 +217,11 @@ describe(`React ${React.version} wrappers`, () => {
     ['TyCalendarNavigation onViewToggle', (fn) => <TyCalendarNavigation onViewToggle={fn} />, 'ty-calendar-navigation', 'view-toggle'],
     ['TyFileUpload onChange', (fn) => <TyFileUpload onChange={fn} />, 'ty-file-upload', 'change'],
     ['TyCopy onCopySuccess', (fn) => <TyCopy value="x" onCopySuccess={fn} />, 'ty-copy', 'copy-success'],
-    ['TyTag onTagDismiss', (fn) => <TyTag onTagDismiss={fn}>x</TyTag>, 'ty-tag', 'dismiss'],
+    ['TyTag onDismiss', (fn) => <TyTag onDismiss={fn}>x</TyTag>, 'ty-tag', 'dismiss'],
+    ['TyTag onTagDismiss', (fn) => <TyTag onTagDismiss={fn}>x</TyTag>, 'ty-tag', 'dismiss'],  // deprecated alias
     ['TyTabs onChange', (fn) => <TyTabs onChange={fn} />, 'ty-tabs', 'ty-tab-change'],
-    ['TyWizard onStepChange', (fn) => <TyWizard onStepChange={fn} />, 'ty-wizard', 'ty-wizard-step-change'],
+    ['TyWizard onChange', (fn) => <TyWizard onChange={fn} />, 'ty-wizard', 'ty-wizard-step-change'],
+    ['TyWizard onStepChange', (fn) => <TyWizard onStepChange={fn} />, 'ty-wizard', 'ty-wizard-step-change'],  // deprecated alias
     ['TyScrollContainer onNearEnd', (fn) => <TyScrollContainer onNearEnd={fn} />, 'ty-scroll-container', 'nearend'],
     ['TyPopup onOpen', (fn) => <TyPopup onOpen={fn} />, 'ty-popup', 'open'],
     ['TyModal onBeforeClose', (fn) => <TyModal onBeforeClose={fn} />, 'ty-modal', 'beforeclose'],

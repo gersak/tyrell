@@ -59,9 +59,9 @@ const look = (host: HTMLElement) => {
   const stub = getComputedStyle(root.querySelector('.select-stub')!);
   const badge = getComputedStyle(root.querySelector('.select-count')!);
   return [
-    stub.getPropertyValue('--select-accent'),
-    stub.getPropertyValue('--select-accent-bold'),
-    stub.getPropertyValue('--select-ring'),
+    stub.getPropertyValue('--ty-select-accent'),
+    stub.getPropertyValue('--ty-select-accent-bold'),
+    stub.getPropertyValue('--ty-select-ring'),
     badge.color,
     stub.borderTopColor,
     stub.backgroundColor,

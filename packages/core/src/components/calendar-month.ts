@@ -364,21 +364,21 @@ export class TyCalendarMonth extends HTMLElement {
     const normalizedMaxWidth = normalizeSizeValue(this._maxWidth);
 
     if (normalizedWidth) {
-      this.style.setProperty('--calendar-width', normalizedWidth);
+      this.style.setProperty('--ty-calendar-grid-width', normalizedWidth);
     } else {
-      this.style.removeProperty('--calendar-width');
+      this.style.removeProperty('--ty-calendar-grid-width');
     }
 
     if (normalizedMinWidth) {
-      this.style.setProperty('--calendar-min-width', normalizedMinWidth);
+      this.style.setProperty('--ty-calendar-grid-min-width', normalizedMinWidth);
     } else {
-      this.style.removeProperty('--calendar-min-width');
+      this.style.removeProperty('--ty-calendar-grid-min-width');
     }
 
     if (normalizedMaxWidth) {
-      this.style.setProperty('--calendar-max-width', normalizedMaxWidth);
+      this.style.setProperty('--ty-calendar-grid-max-width', normalizedMaxWidth);
     } else {
-      this.style.removeProperty('--calendar-max-width');
+      this.style.removeProperty('--ty-calendar-grid-max-width');
     }
   }
 

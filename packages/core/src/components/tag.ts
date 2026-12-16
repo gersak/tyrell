@@ -47,7 +47,7 @@ export class TyTag extends TyComponent<TagState> implements TyTagElement {
       // Append `+` for stronger or `-` for softer shade (e.g. "primary+",
       // "danger-"). Any other string is a custom flavor: if you define the
       // design tokens (--ty-bg-X, --ty-color-X, --ty-border-X) it just works
-      // (see _syncCustomFlavor), and ty-tag[flavor="X"] { --tag-bg: ...; }
+      // (see _syncCustomFlavor), and ty-tag[flavor="X"] { --ty-tag-bg: ...; }
       // rules in the page still override.
     },
     size: {
@@ -135,15 +135,15 @@ export class TyTag extends TyComponent<TagState> implements TyTagElement {
         const color = shade === "+" ? `--ty-color-${base}-strong` : `--ty-color-${base}`;
         return `
 :host([flavor="${flavor}"]) {
-  --tag-bg: var(${bg});
-  --tag-color: var(${color});
-  --tag-border-color: var(--ty-border-${base}, var(--ty-color-${base}));
+  --ty-tag-bg: var(${bg});
+  --ty-tag-color: var(${color});
+  --ty-tag-border-color: var(--ty-border-${base}, var(--ty-color-${base}));
 }
 :host([flavor="${flavor}"]) .tag-container[tabindex]:hover {
-  background: var(--ty-bg-${base}-bold, var(--tag-bg));
+  background: var(--ty-bg-${base}-bold, var(--ty-tag-bg));
 }
 :host([flavor="${flavor}"]) .tag-container[tabindex]:focus {
-  box-shadow: 0 0 0 3px var(--ty-color-${base}-faint, var(--tag-color));
+  box-shadow: 0 0 0 3px var(--ty-color-${base}-faint, var(--ty-tag-color));
 }`;
       },
     );

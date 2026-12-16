@@ -6,6 +6,8 @@
     "declaration": true,
     "emitDeclarationOnly": true,
     "removeComments": false,
+    // Members marked @internal are used across Tyrell's own elements, not API.
+    "stripInternal": true,
 
     // declarationMap would point at unpublished src/, same dead weight as sourceMap.
     "declarationMap": false

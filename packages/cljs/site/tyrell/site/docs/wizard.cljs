@@ -109,7 +109,7 @@
     "import { TyWizard, TyButton } from 'tyrell-react'
 
 <TyWizard active={active} completed={done.join(',')}
-  onStepChange={(e) => done.includes(e.detail.activeId) && setActive(e.detail.activeId)}>
+  onChange={(e) => done.includes(e.detail.activeId) && setActive(e.detail.activeId)}>
   …
 </TyWizard>
 <TyButton onClick={() => {
@@ -121,7 +121,7 @@
     "(:require [tyrell.react :as ty])
 
 [:> ty/Wizard {:active (:active @s) :completed (str/join \",\" (:done @s))
-               :on-step-change #(let [id (.. % -detail -activeId)]
+               :on-change #(let [id (.. % -detail -activeId)]
                                   (when ((:done @s) id) (swap! s assoc :active id)))}
  …]
 [:> ty/Button {:on-click #(when (valid? (:active @s)) (complete-and-next! s))} \"Next\"]"]
@@ -159,7 +159,7 @@
     "import { TyWizard } from 'tyrell-react'
 
 <TyWizard active=\"payment\" completed=\"account,plan\"
-  onStepChange={(e) => {
+  onChange={(e) => {
     const { activeId, activeIndex, previousId, direction } = e.detail
   }}>
   …
@@ -168,7 +168,7 @@
     "(:require [tyrell.react :as ty])
 
 [:> ty/Wizard {:active \"payment\" :completed \"account,plan\"
-               :on-step-change #(let [d (.-detail %)]
+               :on-change #(let [d (.-detail %)]
                                   (go-to! (.-activeId d) (.-direction d)))}
  …]"]
    ["replicant" "Replicant" "clojure"

@@ -3,7 +3,7 @@
 import { FLAVORS } from "../types/common.js";
 import { fieldSizeVars } from "./field-size.js";
 
-/* Flavor rules only set --date-picker-accent (border), -accent-bold
+/* Flavor rules only set --ty-date-picker-accent (border), -accent-bold
    (hover/focus border), and -ring (focus shadow); the stub base rules
    consume them. Doubles as the per-instance override API. Neutral is
    skipped — the 'default' flavor is the unstyled --ty-date-picker-* chrome.
@@ -20,25 +20,25 @@ const datePickerFlavor = (f: string, fb?: string, also = "") => {
         : `var(--ty-color-${f})`;
   return `
 :host([flavor="${f}"])${also} {
-  --date-picker-accent: var(--ty-input-${f}-border, ${c("-soft")});
-  --date-picker-accent-bold: ${c("")};
-  --date-picker-ring: color-mix(in oklab, ${c("")} 15%, transparent);
+  --ty-date-picker-accent: var(--ty-input-${f}-border, ${c("-soft")});
+  --ty-date-picker-accent-bold: ${c("")};
+  --ty-date-picker-ring: color-mix(in oklab, ${c("")} 15%, transparent);
 }
 :host([flavor="${f}+"]) {
-  --date-picker-accent: ${c("")};
-  --date-picker-accent-bold: ${c("-strong")};
-  --date-picker-ring: color-mix(in oklab, ${c("-strong")} 15%, transparent);
+  --ty-date-picker-accent: ${c("")};
+  --ty-date-picker-accent-bold: ${c("-strong")};
+  --ty-date-picker-ring: color-mix(in oklab, ${c("-strong")} 15%, transparent);
 }
 :host([flavor="${f}-"]) {
-  --date-picker-accent: ${c("-faint")};
-  --date-picker-accent-bold: ${c("-soft")};
-  --date-picker-ring: color-mix(in oklab, ${c("-soft")} 15%, transparent);
+  --ty-date-picker-accent: ${c("-faint")};
+  --ty-date-picker-accent-bold: ${c("-soft")};
+  --ty-date-picker-ring: color-mix(in oklab, ${c("-soft")} 15%, transparent);
 }
 `;
 };
 
 /* An error looks like flavor="danger" whatever the flavor: the same rule,
-   so page-level --date-picker-accent* still win. Its (0,3,0) beats every
+   so page-level --ty-date-picker-accent* still win. Its (0,3,0) beats every
    flavor rule's (0,2,0), custom ones adopted later included. Nothing is
    written on the host to get there; `error` is matched as the attribute
    TyComponent always reflects it to. Same as ty-input. */
@@ -57,12 +57,12 @@ ${fieldSizeVars}
 
   /* Theming tokens — date-picker stub. Thin shim over --ty-input-*: override
      these to retheme just the date-picker trigger, not other inputs. */
-  --ty-date-picker-bg: var(--input-bg, var(--ty-input-bg));
-  --ty-date-picker-color: var(--input-color, var(--ty-input-color));
+  --ty-date-picker-bg: var(--ty-input-bg);
+  --ty-date-picker-color: var(--ty-input-color);
   --ty-date-picker-placeholder: var(--ty-input-placeholder);
-  --ty-date-picker-border: var(--input-border, var(--ty-input-border));
-  --ty-date-picker-border-hover: var(--input-border-hover, var(--ty-input-border-hover));
-  --ty-date-picker-border-focus: var(--input-border-focus, var(--ty-input-border-focus));
+  --ty-date-picker-border: var(--ty-input-border);
+  --ty-date-picker-border-hover: var(--ty-input-border-hover);
+  --ty-date-picker-border-focus: var(--ty-input-border-focus);
   --ty-date-picker-shadow-focus: var(--ty-input-shadow-focus);
   --ty-date-picker-disabled-bg: var(--ty-input-disabled-bg);
   --ty-date-picker-disabled-color: var(--ty-input-disabled-color);
@@ -143,7 +143,7 @@ ${fieldSizeVars}
   align-items: center;
   background: var(--ty-date-picker-bg);
   color: var(--ty-date-picker-color);
-  border: 1px solid var(--date-picker-accent, var(--ty-date-picker-border));
+  border: 1px solid var(--ty-date-picker-accent, var(--ty-date-picker-border));
   border-radius: var(--ty-date-picker-radius);
   font-family: inherit;
   font-size: var(--ty-field-font);
@@ -157,7 +157,7 @@ ${fieldSizeVars}
 }
 
 .date-picker-stub:hover:not([disabled]):not(.open) {
-  border-color: var(--date-picker-accent-bold, var(--ty-date-picker-border-hover));
+  border-color: var(--ty-date-picker-accent-bold, var(--ty-date-picker-border-hover));
 }
 
 .date-picker-stub[disabled] {
@@ -169,11 +169,11 @@ ${fieldSizeVars}
 
 .date-picker-stub:focus,
 .date-picker-stub.open {
-  border-color: var(--date-picker-accent-bold, var(--ty-date-picker-border-focus));
-  box-shadow: 0 0 0 3px var(--date-picker-ring, var(--ty-date-picker-shadow-focus));
+  border-color: var(--ty-date-picker-accent-bold, var(--ty-date-picker-border-focus));
+  box-shadow: 0 0 0 3px var(--ty-date-picker-ring, var(--ty-date-picker-shadow-focus));
 }
 
-/* Flavor variants — set --date-picker-accent*, consumed by the stub rules above */
+/* Flavor variants — set --ty-date-picker-accent*, consumed by the stub rules above */
 ${FLAVORS.filter((f) => f !== "neutral").map((f) => datePickerFlavor(f, undefined, f === "danger" ? errorLook : "")).join("")}
 
 /* Error line + state — same as ty-input's */
@@ -251,16 +251,16 @@ ${FLAVORS.filter((f) => f !== "neutral").map((f) => datePickerFlavor(f, undefine
   justify-content: center;
   width: 1rem;
   height: 1rem;
-  color: var(--date-picker-accent, var(--ty-color-neutral-soft));
+  color: var(--ty-date-picker-accent, var(--ty-color-neutral-soft));
 }
 
 .date-picker-stub:hover .stub-arrow {
-  color: var(--date-picker-accent-bold, var(--ty-color-neutral));
+  color: var(--ty-date-picker-accent-bold, var(--ty-color-neutral));
 }
 
 .date-picker-stub:focus .stub-arrow,
 .date-picker-stub.open .stub-arrow {
-  color: var(--date-picker-accent-bold, var(--ty-date-picker-border-focus));
+  color: var(--ty-date-picker-accent-bold, var(--ty-date-picker-border-focus));
 }
 
 /* Calendar dialog (showModal positioning system) */
@@ -273,7 +273,7 @@ ${FLAVORS.filter((f) => f !== "neutral").map((f) => datePickerFlavor(f, undefine
   border: none;
   background: transparent;
   box-sizing: border-box;
-  padding: var(--calendar-padding, 8px);
+  padding: var(--ty-date-picker-padding, 8px);
 
   opacity: 0;
   /* Entrance motion uses the individual scale/translate properties so it
@@ -286,19 +286,19 @@ ${FLAVORS.filter((f) => f !== "neutral").map((f) => datePickerFlavor(f, undefine
     scale var(--ty-popup-duration, 180ms) var(--ty-popup-ease, cubic-bezier(0.34, 1.56, 0.64, 1)),
     translate var(--ty-popup-duration, 180ms) var(--ty-popup-ease, cubic-bezier(0.34, 1.56, 0.64, 1));
 
-  transform: translate(var(--calendar-offset-x, 0px), var(--calendar-offset-y, 0px));
+  transform: translate(var(--ty-date-picker-offset-x, 0px), var(--ty-date-picker-offset-y, 0px));
   top: -1000px;
   left: -1000px;
 }
 
 .calendar-dialog.position-below {
-  left: var(--calendar-x);
-  top: var(--calendar-y);
+  left: var(--ty-date-picker-x, auto);
+  top: var(--ty-date-picker-y, auto);
 }
 
 .calendar-dialog.position-above {
-  left: var(--calendar-x);
-  bottom: var(--calendar-y);
+  left: var(--ty-date-picker-x, auto);
+  bottom: var(--ty-date-picker-y, auto);
   top: auto;
   flex-direction: column-reverse;
   translate: 0 6px;

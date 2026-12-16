@@ -48,7 +48,7 @@ describe('ty-tag custom flavors', () => {
     document.documentElement.style.setProperty('--ty-bg-brand', BG);
     const el = await fixture(html`
       <div>
-        <style>ty-tag[flavor="brand"] { --tag-bg: rgb(9, 9, 9); }</style>
+        <style>ty-tag[flavor="brand"] { --ty-tag-bg: rgb(9, 9, 9); }</style>
         <ty-tag flavor="brand">Brand</ty-tag>
       </div>
     `);

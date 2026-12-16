@@ -50,7 +50,7 @@ const TOKENS: Record<string, string> = {
 /** The flavor variables: border, hover, focus ring and icon read them. */
 const accent = (host: HTMLElement) => {
   const s = getComputedStyle(host.shadowRoot!.querySelector('.date-picker-stub')!);
-  return ['--date-picker-accent', '--date-picker-accent-bold', '--date-picker-ring']
+  return ['--ty-date-picker-accent', '--ty-date-picker-accent-bold', '--ty-date-picker-ring']
     .map((v) => s.getPropertyValue(v).trim()).join(' | ');
 };
 let dangerTwin: HTMLElement;

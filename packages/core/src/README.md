@@ -163,7 +163,7 @@ protected static properties = {
 | `ty-checkbox` | Checkbox | Form-associated |
 | `ty-switch` | Switch | Form-associated, `role="switch"` |
 | `ty-radio-group` / `ty-radio` | Radio group | Arrow keys, roving tab stop |
-| `ty-select` | Select | Single/multiple, auto search row, `not-searchable`, external search, create |
+| `ty-select` | Select | Single/multiple, auto search row, `no-search`, external search, create |
 | `ty-option` | Select option | Rich content |
 | `ty-selected-options` | Selected values as tags | Alias `ty-selected-tags` |
 | `ty-date-picker` | Date picker | Calendar popup, time fields, native input on mobile |

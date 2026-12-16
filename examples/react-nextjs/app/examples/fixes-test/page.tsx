@@ -51,19 +51,19 @@ export default function FixesTestPage() {
       <section className="ty-elevated rounded-xl p-6 mb-6 border ty-border">
         <h2 className="text-lg font-semibold mb-4 ty-text++">1. TyTag — custom colors via CSS vars</h2>
         <p className="text-sm ty-text- mb-4">
-          No flavor set. Colors come from <code>--tag-color</code>, <code>--tag-bg</code>, <code>--tag-border-color</code>.
+          No flavor set. Colors come from <code>--ty-tag-color</code>, <code>--ty-tag-bg</code>, <code>--ty-tag-border-color</code>.
         </p>
         <div className="flex flex-wrap gap-3 items-center">
-          <TyTag style={{ '--tag-color': '#e53e3e', '--tag-border-color': '#e53e3e' }}>
+          <TyTag style={{ '--ty-tag-color': '#e53e3e', '--ty-tag-border-color': '#e53e3e' }}>
             12 / 12
           </TyTag>
-          <TyTag style={{ '--tag-color': '#3b82f6', '--tag-border-color': '#3b82f6' }}>
+          <TyTag style={{ '--ty-tag-color': '#3b82f6', '--ty-tag-border-color': '#3b82f6' }}>
             Custom Blue
           </TyTag>
-          <TyTag style={{ '--tag-bg': '#fef3c7', '--tag-color': '#92400e', '--tag-border-color': '#f59e0b' }}>
+          <TyTag style={{ '--ty-tag-bg': '#fef3c7', '--ty-tag-color': '#92400e', '--ty-tag-border-color': '#f59e0b' }}>
             Custom Amber
           </TyTag>
-          <TyTag style={{ '--tag-bg': '#1e1b4b', '--tag-color': '#a5b4fc', '--tag-border-color': '#6366f1' }}>
+          <TyTag style={{ '--ty-tag-bg': '#1e1b4b', '--ty-tag-color': '#a5b4fc', '--ty-tag-border-color': '#6366f1' }}>
             Dark Indigo
           </TyTag>
           {/* Standard flavors should still work */}
@@ -74,7 +74,7 @@ export default function FixesTestPage() {
 
       {/* ── 2. TyTag events ────────────────────────────────────────────────── */}
       <section className="ty-elevated rounded-xl p-6 mb-6 border ty-border">
-        <h2 className="text-lg font-semibold mb-4 ty-text++">2. TyTag — onClick &amp; onTagDismiss events</h2>
+        <h2 className="text-lg font-semibold mb-4 ty-text++">2. TyTag — onClick &amp; onDismiss events</h2>
         <div className="flex flex-wrap gap-3 items-center mb-4">
           <TyTag
             clickable
@@ -89,9 +89,9 @@ export default function FixesTestPage() {
             <TyTag
               key={tag.id}
               dismissible
-              style={{ '--tag-color': tag.color, '--tag-border-color': tag.color } as any}
-              onTagDismiss={() => {
-                log(setClickLog, `onTagDismiss fired — "${tag.label}" removed`)
+              style={{ '--ty-tag-color': tag.color, '--ty-tag-border-color': tag.color } as any}
+              onDismiss={() => {
+                log(setClickLog, `onDismiss fired — "${tag.label}" removed`)
                 setTags(prev => prev.filter(t => t.id !== tag.id))
               }}
             >
@@ -187,7 +187,7 @@ export default function FixesTestPage() {
       <section className="ty-elevated rounded-xl p-6 mb-6 border ty-border">
         <h2 className="text-lg font-semibold mb-4 ty-text++">5. Input components — custom CSS vars</h2>
         <p className="text-sm ty-text- mb-4">
-          All four inputs styled via <code>--input-bg</code>, <code>--input-border</code>, <code>--input-color</code>.
+          All four inputs styled via <code>--ty-input-bg</code>, <code>--ty-input-border</code>, <code>--ty-input-color</code>.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -198,7 +198,7 @@ export default function FixesTestPage() {
               placeholder="Type here..."
               value={inputVal}
               onChange={(e: any) => setInputVal(e.detail.value)}
-              style={{ '--input-bg': '#fdf4ff', '--input-border': '#c084fc', '--input-color': '#7e22ce' }}
+              style={{ '--ty-input-bg': '#fdf4ff', '--ty-input-border': '#c084fc', '--ty-input-color': '#7e22ce' }}
             />
           </div>
 
@@ -209,7 +209,7 @@ export default function FixesTestPage() {
               placeholder="Type here..."
               value={textareaVal}
               onChange={(e: any) => setTextareaVal(e.detail.value)}
-              style={{ '--input-bg': '#fdf4ff', '--input-border': '#c084fc', '--input-color': '#7e22ce' }}
+              style={{ '--ty-input-bg': '#fdf4ff', '--ty-input-border': '#c084fc', '--ty-input-color': '#7e22ce' }}
             />
           </div>
 
@@ -220,7 +220,7 @@ export default function FixesTestPage() {
               placeholder="Select..."
               value={dropdownVal}
               onChange={(e: any) => setDropdownVal(e.detail.value)}
-              style={{ '--input-bg': '#fdf4ff', '--input-border': '#c084fc', '--input-color': '#7e22ce' }}
+              style={{ '--ty-input-bg': '#fdf4ff', '--ty-input-border': '#c084fc', '--ty-input-color': '#7e22ce' }}
             >
               <TyOption value="a">Option A</TyOption>
               <TyOption value="b">Option B</TyOption>
@@ -235,7 +235,7 @@ export default function FixesTestPage() {
               placeholder="Select..."
               value={multiselectVal}
               onChange={(e: any) => setMultiselectVal(e.detail.values ?? [])}
-              style={{ '--input-bg': '#fdf4ff', '--input-border': '#c084fc', '--input-color': '#7e22ce' }}
+              style={{ '--ty-input-bg': '#fdf4ff', '--ty-input-border': '#c084fc', '--ty-input-color': '#7e22ce' }}
             >
               <TyOption value="x">Item X</TyOption>
               <TyOption value="y">Item Y</TyOption>

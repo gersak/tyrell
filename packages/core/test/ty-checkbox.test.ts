@@ -80,7 +80,7 @@ describe('ty-checkbox', () => {
     const el = wrap.querySelector('ty-checkbox') as any;
     const ringEl = el.shadowRoot.querySelector('.checkbox-container') as HTMLElement;
     ringEl.style.setProperty('transition', 'none', 'important');
-    el.style.setProperty('--checkbox-ring', 'rgb(1, 2, 3)');
+    el.style.setProperty('--ty-checkbox-ring', 'rgb(1, 2, 3)');
     await nextFrame();
 
     (wrap.querySelector('label') as HTMLLabelElement).click();
@@ -115,7 +115,7 @@ describe('ty-checkbox', () => {
     await nextFrame();
     const box = el.shadowRoot.querySelector('.checkbox-container') as HTMLElement;
     box.style.setProperty('transition', 'none', 'important');
-    el.style.setProperty('--checkbox-ring', 'rgb(1, 2, 3)');
+    el.style.setProperty('--ty-checkbox-ring', 'rgb(1, 2, 3)');
 
     // Chromium focuses the box as :focus-visible here (a script-type focus).
     label.click();

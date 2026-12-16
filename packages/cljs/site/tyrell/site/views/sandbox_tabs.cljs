@@ -65,8 +65,8 @@
                               (js/Math.round (+ (.-offsetLeft active) (/ (.-offsetWidth active) 2)))
                               0)
                 :view-center (js/Math.round (+ scroll-left (/ strip-width 2)))
-                :fade-left (if strip (.getPropertyValue (.-style strip) "--fade-left") "")
-                :fade-right (if strip (.getPropertyValue (.-style strip) "--fade-right") "")
+                :fade-left (if strip (.getPropertyValue (.-style strip) "--ty-tabs-fade-left") "")
+                :fade-right (if strip (.getPropertyValue (.-style strip) "--ty-tabs-fade-right") "")
                 :trigger? (boolean trigger)})))))
 
 (defn- set-box-width! [px]

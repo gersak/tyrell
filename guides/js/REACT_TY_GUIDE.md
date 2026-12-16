@@ -204,8 +204,8 @@ Now only programmatic state changes (`setIsOpen(false)`) close the modal — not
 <TyTag
   value="react"
   dismissible
-  onTagClick={(e) => console.log('clicked', e.detail.value)}
-  onTagDismiss={(e) => removeTag(e.detail.value)}
+  onClick={(e) => console.log('clicked', e.detail.target.value)}
+  onDismiss={(e) => removeTag(e.detail.target.value)}
 >
   React
 </TyTag>
@@ -372,30 +372,30 @@ All components accept a typed `style` prop that supports CSS custom properties f
 
 | Token | Purpose |
 |-------|---------|
-| `--input-bg` | Background |
-| `--input-color` | Text color |
-| `--input-border` | Border (default) |
-| `--input-border-hover` | Border on hover |
-| `--input-border-focus` | Border when focused |
-| `--input-shadow-focus` | Focus ring (3px outer glow) |
-| `--input-placeholder` | Placeholder text color |
-| `--input-disabled-bg` | Disabled background |
-| `--input-disabled-border` | Disabled border |
-| `--input-disabled-color` | Disabled text |
+| `--ty-input-bg` | Background |
+| `--ty-input-color` | Text color |
+| `--ty-input-border` | Border (default) |
+| `--ty-input-border-hover` | Border on hover |
+| `--ty-input-border-focus` | Border when focused |
+| `--ty-input-shadow-focus` | Focus ring (3px outer glow) |
+| `--ty-input-placeholder` | Placeholder text color |
+| `--ty-input-disabled-bg` | Disabled background |
+| `--ty-input-disabled-border` | Disabled border |
+| `--ty-input-disabled-color` | Disabled text |
 
 ```tsx
 <TyInput
   label="Custom input"
   style={{
-    '--input-bg': '#fdf4ff',
-    '--input-border': '#c084fc',
-    '--input-color': '#7e22ce',
-    '--input-border-focus': '#a855f7',
-    '--input-shadow-focus': 'rgba(168, 85, 247, 0.2)',
+    '--ty-input-bg': '#fdf4ff',
+    '--ty-input-border': '#c084fc',
+    '--ty-input-color': '#7e22ce',
+    '--ty-input-border-focus': '#a855f7',
+    '--ty-input-shadow-focus': 'rgba(168, 85, 247, 0.2)',
   }}
 />
 
-<TySelect style={{ '--input-bg': '#fdf4ff', '--input-border': '#c084fc' }}>
+<TySelect style={{ '--ty-input-bg': '#fdf4ff', '--ty-input-border': '#c084fc' }}>
   <TyOption value="a">Option A</TyOption>
 </TySelect>
 ```
@@ -403,7 +403,7 @@ All components accept a typed `style` prop that supports CSS custom properties f
 You can also scope overrides to a container — all input components inside inherit:
 
 ```tsx
-<div style={{ '--input-border': '#16a34a', '--input-border-focus': '#15803d' } as any}>
+<div style={{ '--ty-input-border': '#16a34a', '--ty-input-border-focus': '#15803d' } as any}>
   <TyInput label="Name" value={name} onChange={...} />
   <TySelect label="Role" value={role} onChange={...}>...</TySelect>
 </div>
@@ -429,12 +429,12 @@ Available button tokens: `--ty-button-bg`, `--ty-button-bg-hover`, `--ty-button-
 ### Tag
 
 ```tsx
-<TyTag style={{ '--tag-color': '#e53e3e', '--tag-border-color': '#e53e3e' }}>
+<TyTag style={{ '--ty-tag-color': '#e53e3e', '--ty-tag-border-color': '#e53e3e' }}>
   12 / 12
 </TyTag>
 ```
 
-Available tag tokens: `--tag-bg`, `--tag-color`, `--tag-border-color`. For stylesheet-level overrides use `::part(container)`:
+Available tag tokens: `--ty-tag-bg`, `--ty-tag-color`, `--ty-tag-border-color`. For stylesheet-level overrides use `::part(container)`:
 
 ```css
 ty-tag.my-tag::part(container) {
@@ -841,8 +841,8 @@ The browser validates before `submit` fires, so `onSubmit` only runs when every 
 |-----------|-------|
 | `TyInput` | `required`, `pattern`, `patternMessage`, `validate`, `minLength`, `maxLength`, `min`, `max`, `tooShortMessage`, `tooLongMessage`, `error` |
 | `TyTextarea` | `required`, `minLength`, `maxLength`, `tooShortMessage`, `tooLongMessage`, `validate`, `error`. Passed as the `minlength`, `maxlength`, `too-short-message` and `too-long-message` attributes, same as `TyInput` |
-| `TySelect` | `required`, `error?: string` (message under the field; `''` or leaving it out clears it) |
-| `TyDatePicker` | `required`, `error?: string`, `native` (submit `YYYY-MM-DD` / `YYYY-MM-DDTHH:mm` like `<input type="date">` instead of a UTC instant). `value` takes any string the element reads, or epoch milliseconds |
+| `TySelect` | `required`, `validate`, `error?: string` (message under the field; `''` or leaving it out clears it) |
+| `TyDatePicker` | `required`, `validate`, `error?: string`, `native` (submit `YYYY-MM-DD` / `YYYY-MM-DDTHH:mm` like `<input type="date">` instead of a UTC instant). `value` takes any string the element reads, or epoch milliseconds |
 | `TyCalendar` | `required`, `min`, `max`, `name`. No error line: the browser shows its bubble on the day grid |
 | `TyButton` | `type`, `name`, `value`, `form` (id of the form to submit or reset when the button sits outside it), `loading`, `disabled` |
 
@@ -973,11 +973,11 @@ export function TyLoader({ children }: { children: React.ReactNode }) {
 | `TyTabs` | `active` | `onChange` | -- |
 | `TyModal` | `open` | `onOpen` / `onClose` | `show()` / `hide()` |
 | `TyPopup` | `manual` | -- | `openPopup()` / `closePopup()` / `togglePopup()` |
-| `TyTag` | `value` | `onTagClick` / `onTagDismiss` | -- |
+| `TyTag` | `value` | `onClick` / `onDismiss` | -- |
 | `TyIcon` | `name` | -- | -- |
 | `TyCopy` | `value` | -- | -- |
 | `TyFileUpload` | -- (uncontrolled, read `files` from event) | `onChange` | -- |
 | `TyTooltip` | -- | -- | -- |
 | `TyScrollContainer` | -- | -- | `scrollToTop()` / `scrollToBottom()` / `updateShadows()` |
-| `TyWizard` | `active` | -- | -- |
+| `TyWizard` | `active` | `onChange` (`ty-wizard-step-change`) | -- |
 | `TySortable` | -- (render children in `detail.value.order`) | `onChange` / `onStart` / `onCancel` / `onSettle` | `move()` / `settle()` |

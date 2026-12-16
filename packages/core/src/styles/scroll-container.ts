@@ -24,7 +24,7 @@ export const scrollContainerStyles = `
 }
 
 :host([max-height]) .scroll-wrapper {
-  max-height: var(--scroll-max-height);
+  max-height: var(--ty-scroll-max-height, none);
 }
 
 /* hide-scrollbar: hides native, no custom */

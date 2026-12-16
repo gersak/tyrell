@@ -7,44 +7,44 @@ export const calendarNavigationStyles = `
    block inherited overrides. --ty-calendar-accent still cascades in. */
 
 :host([data-size="md"]) {
-  --nav-btn-size: 1.875rem;
-  --nav-btn-icon-size: 1.125rem;
-  --nav-font-size: 1rem;
-  --nav-padding: 0.5rem 0.75rem;
-  --nav-default-width: 280px;
+  --ty-calendar-nav-btn-size: 1.875rem;
+  --ty-calendar-nav-btn-icon-size: 1.125rem;
+  --ty-calendar-nav-font-size: 1rem;
+  --ty-calendar-nav-padding: 0.5rem 0.75rem;
+  --ty-calendar-nav-default-width: 280px;
 }
 
 :host([data-size="sm"]) {
-  --nav-btn-size: 1.5rem;
-  --nav-btn-icon-size: 0.9375rem;
-  --nav-font-size: 0.875rem;
-  --nav-padding: 0.375rem 0.5rem;
-  --nav-default-width: 240px;
+  --ty-calendar-nav-btn-size: 1.5rem;
+  --ty-calendar-nav-btn-icon-size: 0.9375rem;
+  --ty-calendar-nav-font-size: 0.875rem;
+  --ty-calendar-nav-padding: 0.375rem 0.5rem;
+  --ty-calendar-nav-default-width: 240px;
 }
 
 :host([data-size="lg"]) {
-  --nav-btn-size: 2.25rem;
-  --nav-btn-icon-size: 1.25rem;
-  --nav-font-size: 1.125rem;
-  --nav-padding: 0.625rem 1rem;
-  --nav-default-width: 360px;
+  --ty-calendar-nav-btn-size: 2.25rem;
+  --ty-calendar-nav-btn-icon-size: 1.25rem;
+  --ty-calendar-nav-font-size: 1.125rem;
+  --ty-calendar-nav-padding: 0.625rem 1rem;
+  --ty-calendar-nav-default-width: 360px;
 }
 
 .calendar-navigation-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--nav-padding);
+  padding: var(--ty-calendar-nav-padding);
   font-family: inherit;
   user-select: none;
   /* --ty-calendar-width is the public knob: set it on ty-calendar (or any
      ancestor) and BOTH the nav and the day grid follow it, because custom
-     properties inherit through shadow boundaries. --nav-default-width can't
+     properties inherit through shadow boundaries. --ty-calendar-nav-default-width can't
      serve that role — it's declared on :host([data-size]) inside this shadow
      root, and a declaration on the element always beats a value inherited
-     into it, so an outside override of it is silently dead. --nav-width
+     into it, so an outside override of it is silently dead. --ty-calendar-nav-width
      (set inline by the width attribute) still wins over both. */
-  width: var(--nav-width, var(--ty-calendar-width, var(--nav-default-width)));
+  width: var(--ty-calendar-nav-width, var(--ty-calendar-width, var(--ty-calendar-nav-default-width)));
   box-sizing: border-box;
 }
 
@@ -68,7 +68,7 @@ export const calendarNavigationStyles = `
   border-radius: var(--ty-radius-base);
   background: transparent;
   font-family: inherit;
-  font-size: var(--nav-font-size);
+  font-size: var(--ty-calendar-nav-font-size);
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
@@ -117,8 +117,8 @@ export const calendarNavigationStyles = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--nav-btn-size);
-  height: var(--nav-btn-size);
+  width: var(--ty-calendar-nav-btn-size);
+  height: var(--ty-calendar-nav-btn-size);
   padding: 0;
   border: 1px solid var(--ty-calendar-nav-border, var(--ty-border));
   border-radius: var(--ty-radius-base);
@@ -151,8 +151,8 @@ export const calendarNavigationStyles = `
 }
 
 .nav-btn svg {
-  width: var(--nav-btn-icon-size);
-  height: var(--nav-btn-icon-size);
+  width: var(--ty-calendar-nav-btn-icon-size);
+  height: var(--ty-calendar-nav-btn-icon-size);
   display: block;
 }
 `;

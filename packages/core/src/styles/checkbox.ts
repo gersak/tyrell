@@ -8,11 +8,11 @@
 
 import { FLAVORS } from "../types/common.js";
 
-/* Flavor rules only set --checkbox-color (checked) / --checkbox-ring (focus
+/* Flavor rules only set --ty-checkbox-color (checked) / --ty-checkbox-ring (focus
    ring). Unchecked stays neutral for every flavor — a tinted unchecked tick
    was the dimmest thing on the page. The base rules below consume
    them. Doubles as the per-instance override API: `ty-checkbox {
-   --checkbox-color: … }`. --checkbox-ring pre-resolves the color-mix() here
+   --ty-checkbox-color: … }`. --ty-checkbox-ring pre-resolves the color-mix() here
    (rather than inlining a nested var(...,fallback) as a color-mix argument
    directly in the box-shadow rule) — that nested form fails at
    computed-value time in some engines. Fallback flavor `fb` is used for
@@ -23,9 +23,9 @@ const checkboxFlavor = (f: string, fb?: string) => {
       ? `var(--ty-color-${f}${s}, var(--ty-color-${fb}${s}))`
       : `var(--ty-color-${f}${s})`;
   return `
-:host([flavor="${f}"])  { --checkbox-color: ${tok("-strong")}; --checkbox-ring: color-mix(in oklab, ${tok("")} 25%, transparent); }
-:host([flavor="${f}+"]) { --checkbox-color: ${tok("-strong")}; --checkbox-ring: color-mix(in oklab, ${tok("-strong")} 25%, transparent); }
-:host([flavor="${f}-"]) { --checkbox-color: ${tok("")}; --checkbox-ring: color-mix(in oklab, ${tok("")} 25%, transparent); }
+:host([flavor="${f}"])  { --ty-checkbox-color: ${tok("-strong")}; --ty-checkbox-ring: color-mix(in oklab, ${tok("")} 25%, transparent); }
+:host([flavor="${f}+"]) { --ty-checkbox-color: ${tok("-strong")}; --ty-checkbox-ring: color-mix(in oklab, ${tok("-strong")} 25%, transparent); }
+:host([flavor="${f}-"]) { --ty-checkbox-color: ${tok("")}; --ty-checkbox-ring: color-mix(in oklab, ${tok("")} 25%, transparent); }
 `;
 };
 
@@ -72,7 +72,7 @@ export const checkboxStyles = `
      host attribute, so the fallbacks here carry the default look. */
   /* Unchecked: faint neutral tick (30% of body text) so it recedes
      next to the label; checked jumps to full body text. */
-  color: var(--checkbox-color-off, color-mix(in oklab, var(--ty-text) 30%, transparent));
+  color: var(--ty-checkbox-color-off, color-mix(in oklab, var(--ty-text) 30%, transparent));
   /* Room for the hover pill around the tick; the pill may overhang the
      line by a few px at sizes bigger than the line. */
   box-sizing: border-box;
@@ -81,20 +81,20 @@ export const checkboxStyles = `
 }
 
 .checkbox-container:hover {
-  background: var(--checkbox-hover-bg, color-mix(in oklab, var(--ty-text) 8%, transparent));
+  background: var(--ty-checkbox-hover-bg, color-mix(in oklab, var(--ty-text) 8%, transparent));
 }
 
 /* Hover previews the tick, but stays well short of checked (100%): at 80%
    a hovered unchecked box read as already checked. The pill carries the
    hover feedback; the tick only hints. */
 .checkbox-container:not([aria-checked="true"]):not([aria-checked="mixed"]):hover {
-  color: var(--checkbox-color-off-hover, color-mix(in oklab, var(--ty-text) 50%, transparent));
+  color: var(--ty-checkbox-color-off-hover, color-mix(in oklab, var(--ty-text) 50%, transparent));
 }
 
 /* Checked is the flavor's STRONG tone (neutral: body text) so it sits far
    from the mid-tone unchecked tick in lightness, not only in hue. */
 .checkbox-container[aria-checked="true"] {
-  color: var(--checkbox-color, var(--ty-text));
+  color: var(--ty-checkbox-color, var(--ty-text));
 }
 
 /* Visible focus ring (keyboard) — .focused is toggled by the component
@@ -102,7 +102,7 @@ export const checkboxStyles = `
    the box). Matches the checked-state color so a danger checkbox gets a
    red ring, not a fixed primary one. */
 .checkbox-container.focused {
-  box-shadow: 0 0 0 3px var(--checkbox-ring, color-mix(in oklab, var(--ty-color-primary) 25%, transparent));
+  box-shadow: 0 0 0 3px var(--ty-checkbox-ring, color-mix(in oklab, var(--ty-color-primary) 25%, transparent));
 }
 
 .checkbox-icon {
@@ -140,13 +140,13 @@ export const checkboxStyles = `
   height: 24px;
 }
 
-/* Semantic flavors set --checkbox-color[-off], consumed above */
+/* Semantic flavors set --ty-checkbox-color[-off], consumed above */
 ${FLAVORS.map((f) => checkboxFlavor(f)).join("")}
 
 /* Clean tick: no box, just the mark. Checked and mixed carry the flavor
    color; unchecked is the neutral tick set on the container above. */
 .checkbox-container[aria-checked="mixed"] {
-  color: var(--checkbox-color, var(--ty-text));
+  color: var(--ty-checkbox-color, var(--ty-text));
 }
 
 /* Disabled must stay distinguishable from merely-unchecked: grayscale kills

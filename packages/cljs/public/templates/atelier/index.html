@@ -1557,6 +1557,12 @@
       });
 
       const form = document.getElementById("settings-form");
+
+      // A rule HTML can't express: the field's validate function. The built-in
+      // ones (required, pattern, length) run first; this adds to them.
+      const reserved = ["admin", "atelier", "support", "root"];
+      form.querySelector('ty-input[name="handle"]').validate = (value) =>
+        reserved.includes(value) ? `@${value} is reserved` : "";
       const savebar = document.getElementById("savebar");
 
       // Scroll-spy: highlight the sub-menu entry of the section in view.

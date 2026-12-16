@@ -132,7 +132,7 @@ describe('ty-calendar', () => {
       // case (ty-calendar's, inside the picker's), so no light-DOM selector
       // can target it directly — but --ty-calendar-selected-bg was never
       // claimed by any internal rule (flavor's generated CSS only ever sets
-      // the new, private --calendar-month-selected-bg one layer behind it),
+      // the new, private --ty-calendar-month-selected-bg one layer behind it),
       // so it still inherits cleanly through both shadow boundaries from
       // any ancestor and keeps outranking the flavor default, unchanged
       // from before this feature existed.

@@ -100,8 +100,8 @@ function updatePosition(el: TyPopup): void {
     containerPadding: 16,
   });
 
-  el.style.setProperty('--popup-x', `${positionData.x}px`);
-  el.style.setProperty('--popup-y', `${positionData.y}px`);
+  el.style.setProperty('--ty-popup-x', `${positionData.x}px`);
+  el.style.setProperty('--ty-popup-y', `${positionData.y}px`);
 
   // Resolved side (post-flip) drives the directional entrance slide in CSS
   dialog.dataset.side = positionData.placement.split('-')[0];
@@ -406,8 +406,8 @@ function render(el: TyPopup): void {
     dialog.appendChild(container);
     container.appendChild(content);
 
-    el.style.setProperty('--popup-x', '0px');
-    el.style.setProperty('--popup-y', '0px');
+    el.style.setProperty('--ty-popup-x', '0px');
+    el.style.setProperty('--ty-popup-y', '0px');
 
     const outsideHandler = (e: Event) => handleOutsideClick(el, e);
     outsideClickHandlers.set(el, outsideHandler);

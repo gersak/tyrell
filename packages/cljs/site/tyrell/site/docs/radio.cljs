@@ -235,12 +235,12 @@ group.addEventListener('change', (e) => {
      {:title "Dot and ring"
       :side? true
       :lang "css"
-      :description [:span "Flavors set " [:code "--radio-color"] " for the selected ring and dot. The unchecked ring is neutral; override it with " [:code "--radio-ring-off"] "."]
+      :description [:span "Flavors set " [:code "--ty-radio-color"] " for the selected ring and dot. The unchecked ring is neutral; override it with " [:code "--ty-radio-ring-off"] "."]
       :code "ty-radio-group.brand {
-  --radio-color: #2dd4bf;
-  --radio-ring-off: #3f807a;
+  --ty-radio-color: #2dd4bf;
+  --ty-radio-ring-off: #3f807a;
 }"}
-     [:div {:style {"--radio-color" "#2dd4bf" "--radio-ring-off" "#3f807a"}}
+     [:div {:style {"--ty-radio-color" "#2dd4bf" "--ty-radio-ring-off" "#3f807a"}}
       [:ty-radio-group {:value "b"}
        (option "a" "Weekly digest")
        (option "b" "Daily digest")
@@ -265,7 +265,7 @@ group.addEventListener('change', (e) => {
      :keyboard [["Tab" "One stop per group, on the selected radio (or the first)."]
                 ["Arrow keys" "Move focus and selection to the next / previous radio, wrapping."]
                 ["Space / Enter" "Select the focused radio."]]
-     :css-vars [["--radio-color" "Selected ring and dot."]
-                ["--radio-ring-off" "Unchecked ring. Default: 45% of body text."]
-                ["--radio-ring-off-hover" "Unchecked ring on hover."]
+     :css-vars [["--ty-radio-color" "Selected ring and dot."]
+                ["--ty-radio-ring-off" "Unchecked ring. Default: 45% of body text."]
+                ["--ty-radio-ring-off-hover" "Unchecked ring on hover."]
                 ["--ty-input-shadow-focus" "Focus ring."]]})))

@@ -45,8 +45,8 @@ export const selectStyles = `
   border-radius: 9999px;
   /* --ty-text-primary never existed as a token — this silently fell back
      to inherited/unset color. Now follows the select's own flavor. */
-  background: color-mix(in oklab, var(--select-accent, var(--ty-color-primary)) 15%, transparent);
-  color: var(--select-accent-bold, var(--ty-color-primary-strong));
+  background: color-mix(in oklab, var(--ty-select-accent, var(--ty-color-primary)) 15%, transparent);
+  color: var(--ty-select-accent-bold, var(--ty-color-primary-strong));
   font-size: var(--ty-font-xs);
   font-weight: var(--ty-font-semibold);
   font-style: normal;
@@ -69,7 +69,7 @@ export const selectStyles = `
   padding: 0;
   border: none;
   background: none;
-  color: var(--input-placeholder, var(--ty-input-placeholder));
+  color: var(--ty-input-placeholder);
   cursor: pointer;
   border-radius: var(--ty-radius-sm);
   transition: var(--ty-local-transition, all 0.15s ease);
@@ -111,11 +111,11 @@ export const selectStyles = `
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--input-color, var(--ty-input-color));
+  color: var(--ty-input-color);
 }
 
 .select-stub .dropdown-placeholder.placeholder-shown {
-  color: var(--input-placeholder, var(--ty-input-placeholder));
+  color: var(--ty-input-placeholder);
 }
 .select-stub .dropdown-placeholder[hidden] {
   display: none;
@@ -213,7 +213,7 @@ export const selectStyles = `
   transform: translateY(-50%);
   width: 1rem;
   height: 1rem;
-  color: var(--input-placeholder, var(--ty-input-placeholder));
+  color: var(--ty-input-placeholder);
   pointer-events: none;
 }
 .dropdown-search-icon svg {

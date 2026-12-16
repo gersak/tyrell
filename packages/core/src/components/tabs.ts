@@ -706,8 +706,8 @@ function updateOverflow(el: TyTabs): void {
   if (getTabsAttributes(el).fixed) {
     removeOverflowMenu(shadowRoot);
     strip.classList.add('unclipped');
-    strip.style.removeProperty('--fade-left');
-    strip.style.removeProperty('--fade-right');
+    strip.style.removeProperty('--ty-tabs-fade-left');
+    strip.style.removeProperty('--ty-tabs-fade-right');
     return;
   }
 
@@ -760,15 +760,15 @@ function updateOverflow(el: TyTabs): void {
 /**
  * Fade the strip's edges where more tabs continue past them — left fade when
  * scrolled away from the start, right fade while there's content beyond the
- * viewport. Driven by --fade-left/right consumed by the strip's mask-image.
+ * viewport. Driven by --ty-tabs-fade-left/right consumed by the strip's mask-image.
  */
 function updateEdgeFades(strip: HTMLElement): void {
   const maxScroll = strip.scrollWidth - strip.clientWidth;
   // Never fade more than is actually hidden: a full 28px veil over a 4px
   // sliver of overflow obscures far more than it hints at.
   const fade = (distance: number) => `${distance > 1 ? Math.min(28, distance) : 0}px`;
-  strip.style.setProperty('--fade-left', fade(strip.scrollLeft));
-  strip.style.setProperty('--fade-right', fade(maxScroll - strip.scrollLeft));
+  strip.style.setProperty('--ty-tabs-fade-left', fade(strip.scrollLeft));
+  strip.style.setProperty('--ty-tabs-fade-right', fade(maxScroll - strip.scrollLeft));
 }
 
 /**

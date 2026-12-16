@@ -154,9 +154,9 @@ Put fields in a real `<form>` and validation needs no code, in any framework. Th
 ```
 
 - **Where messages show.** Fields with their own error line: `ty-input`, `ty-textarea`, `ty-select`, `ty-date-picker`, `ty-radio-group`, `ty-file-upload`. The message goes under the field, no browser bubble. `ty-checkbox`, `ty-switch` and `ty-calendar` have none, so the browser shows its bubble.
-- **When.** On a submit, on `reportValidity()` and on `checkValidity()` (the field's or its form's). A field the user edited also shows its message when it loses focus. That message waits until the click or tap that moved focus has finished, so the button below the field doesn't move under the pointer; on touch it shows at most about 1 s after a press that never becomes a click (a long press or a drag). `ty-select` shows it as soon as a user change leaves it empty. `ty-date-picker` shows it after a user change (pick, clear, time edit); an untouched picker shows nothing on blur, by design. A shown message clears as soon as the value is valid. For a check that shows nothing, read `field.validity.valid` or `form.matches(':invalid')`.
+- **When.** On a submit, on `reportValidity()` and on `checkValidity()` (the field's or its form's). A field the user edited also shows its message when it loses focus. That message waits until the click or tap that moved focus has finished, so the button below the field doesn't move under the pointer; on touch it shows at most about 1 s after a press that never becomes a click (a long press or a drag). `ty-select` shows it as soon as a user change leaves it invalid. `ty-date-picker` shows it after a user change (pick, clear, time edit); an untouched picker shows nothing on blur, by design. A shown message clears as soon as the value is valid. For a check that shows nothing, read `field.validity.valid` or `form.matches(':invalid')`.
 - **Focus.** A submit button click, Enter in a single-line field, `form.requestSubmit()` and `form.reportValidity()` focus the first invalid field in form order, like a native form, also when error-line fields and bubble fields (`ty-checkbox`, `ty-switch`, native inputs) are mixed. Disabled fields and fields that are not shown (`display: none`, `visibility: hidden`, an inactive `ty-wizard` step) are skipped. Only `checkValidity()` never moves focus. Enter in a textarea or contenteditable, or Enter that confirms IME input, is not a submit. Forms inside a shadow root (Lit, Stencil) work the same. Every field's `focus()` reaches its interactive element.
-- **Your own rules: `validate`.** A function property on `ty-input` and `ty-textarea`, called on every change with the value and the built-in rules' result: `(value, validity) => message`. A non-empty message fails the field like a built-in rule (`validity.customError`): it blocks the form, shows under the field on submit or blur, and clears itself once the function returns `''`. `validity` has the native flags (`valueMissing`, `patternMismatch`, `tooShort`, `rangeOverflow`, …) and `valid`, so one function can add rules and reword the browser's messages. It can't make a failing built-in rule pass, and one that throws is logged and counts as passing. For a numeric field `value` is the parsed number as a string (`"1500"`, not `"€1,500.00"`). Set it as a property (React: the `validate` prop); `pattern-message`, `too-short-message` and `too-long-message` cover the HTML-only cases.
+- **Your own rules: `validate`.** A function property on `ty-input`, `ty-textarea`, `ty-select` and `ty-date-picker`, called on every change with the value and the built-in rules' result: `(value, validity) => message`. A non-empty message fails the field like a built-in rule (`validity.customError`): it blocks the form, shows under the field on submit or blur, and clears itself once the function returns `''`. `validity` has the native flags (`valueMissing`, `patternMismatch`, `tooShort`, `rangeOverflow`, …) and `valid`, so one function can add rules and reword the browser's messages. It can't make a failing built-in rule pass, and one that throws is logged and counts as passing. For a numeric field `value` is the parsed number as a string (`"1500"`, not `"€1,500.00"`). Set it as a property (React: the `validate` prop); `pattern-message`, `too-short-message` and `too-long-message` cover the HTML-only cases.
 
   ```js
   username.validate = (value, validity) =>
@@ -262,7 +262,7 @@ the rung; use `--ty-button-height` to go smaller.
 | `min` / `max` | number | | Numeric bounds for `number`, `currency`, `percent`, `compact` → `rangeUnderflow` / `rangeOverflow`. They validate, they don't clamp: the user can type 500 into `max="50"`; the form then refuses to submit and shows the message under the field |
 | `too-short-message` / `too-long-message` | string | | Wording for the length messages; `{minlength}` `{maxlength}` `{length}` are filled in. Without it, too-short is the browser's own (localized) for typed text, like every other message |
 | `size` | string | `'sm'` | `xs` \| `sm` \| `md` \| `lg` \| `xl` — 28/32/36/40/44px, shared by every field. In a row with a button: field `md` + button `lg` (36). See [CSS_GUIDE.md → Component Sizing](./CSS_GUIDE.md#component-sizing) |
-| `flavor` | string | `'neutral'` | Built-ins, `+`/`-` shades, or a custom flavor from `--ty-color-X` tokens. Colors the border + focus ring; per-instance override via `--input-accent` / `--input-accent-bold` / `--input-ring`. |
+| `flavor` | string | `'neutral'` | Built-ins, `+`/`-` shades, or a custom flavor from `--ty-color-X` tokens. Colors the border + focus ring; per-instance override via `--ty-input-accent` / `--ty-input-accent-bold` / `--ty-input-ring`. |
 | `currency` | string | `'USD'` | ISO 4217 code (for `type="currency"`) |
 | `locale` | string | `'en-US'` | Locale for numeric formatting |
 | `precision` | number | - | Decimal places. `precision="0"` rounds to whole numbers (there is no `step`) |
@@ -289,7 +289,7 @@ the rung; use `--ty-button-height` to go smaller.
 | `disabled` | boolean | `false` | |
 | `required` | boolean | `false` | Unchecked blocks submit; the browser shows its own bubble |
 | `size` | string | `'sm'` | `xs` \| `sm` \| `md` \| `lg` \| `xl` |
-| `flavor` | string | `'neutral'` | Built-ins, `+`/`-` shades, or a custom flavor from `--ty-color-X` tokens. Per-instance override via `--checkbox-color` / `--checkbox-color-off`. |
+| `flavor` | string | `'neutral'` | Built-ins, `+`/`-` shades, or a custom flavor from `--ty-color-X` tokens. Per-instance override via `--ty-checkbox-color` / `--ty-checkbox-color-off`. |
 
 **Slots:** none | **Events:** `input`, `change` -> `{ value, checked, formValue, originalEvent }`
 
@@ -342,7 +342,7 @@ Also registered as **`ty-copy-field`** — same element, descriptive name.
 | `format` | string | `'text'` | `text` \| `code` |
 | `multiline` | boolean | `false` | Wrap and show the full value instead of one ellipsized line. Scrolls vertically past 200px; the copy button pins to the top-right. |
 | `horizontal-scroll` | boolean | `false` | Scroll long content sideways instead of clipping with an ellipsis. Combine with `multiline` for code blocks that keep their line breaks and scroll on both axes. |
-| `flavor` | string | `'neutral'` | Built-ins, `+`/`-` shades, or a custom flavor. Colors the copy button + hover tint; per-instance override via `--copy-color` / `--copy-color-hover` / `--copy-bg-hover`. |
+| `flavor` | string | `'neutral'` | Built-ins, `+`/`-` shades, or a custom flavor. Colors the copy button + hover tint; per-instance override via `--ty-copy-color` / `--ty-copy-color-hover` / `--ty-copy-bg-hover`. |
 | `disabled` | boolean | `false` | |
 
 **The default is one ellipsized line** — ty-copy is a compact field, so a long
@@ -390,7 +390,7 @@ THE select control. Single select by default with a form-field look matching `ty
 | `placeholder` | string | `'Select...'` | Shown while empty; selection shows the option itself (single) or joined labels (multiple) |
 | `selected-label` | string | `'Selected'` | Mobile dialog only: heading of the pinned selection strip; the count is appended (`Selected (3)`) |
 | `available-label` | string | `'Available'` | Mobile dialog only: heading of the option list; counts what's still on offer (excludes selected, `hidden` and searched-out options) |
-| `not-searchable` | boolean | `false` | Drop the popup search row. A select is searchable by default; this is the single opt-out — bare presence attribute, like `disabled`. Can't override `external-search`/`allow-create`, where the input is the only way to type a query |
+| `no-search` | boolean | `false` | Drop the popup search row. A select is searchable by default; this is the single opt-out — bare presence attribute, like `disabled`. Can't override `external-search`/`allow-create`, where the input is the only way to type a query |
 | `external-search` | boolean | `false` | Delegate filtering: emits debounced `search` events; replace the option children in response. Labels come from the options present, so the app keeps the picked ones in the list (`hidden` if they aren't results) |
 | `external-selection` | boolean | `false` | The app holds the selection — see below |
 | `allow-create` | boolean | `false` | Enter on unmatched search text mints a new `<ty-option>` and selects it. Exact match (value or label, case-insensitive) selects the existing option instead of duplicating. Single: replaces selection, closes. Multiple: appends, clears search, stays open (tags-input pattern). Fires the cancelable `create` event first — see below |
@@ -402,11 +402,13 @@ THE select control. Single select by default with a form-field look matching `ty
 | `size` | string | `'sm'` | `xs` \| `sm` \| `md` \| `lg` \| `xl` — the field ladder shared with `ty-input`/`ty-date-picker`, 28/32/36/40/44px; see [CSS_GUIDE.md → Component Sizing](./CSS_GUIDE.md#component-sizing) |
 | `placement` | string | - | Where the list opens: `bottom` / `top`, optionally `-start` / `-end` (`bottom-end`, …). Unset: below when it fits, else the side with more room, start-aligned. Flips rather than clips. `left-*`/`right-*` keep their alignment but leave the side automatic. See [Placement](#placement). Width: at least 320px or the trigger's; `--ty-select-popup-width` sets it |
 | `no-clear` | boolean | `false` | No built-in × clear button. Normally it sits in the default/compact trigger, shown once something is selected. Not shown with `slot="trigger"` (lives in the slot's fallback content, same mechanism that already hides the chevron there) — call the `clear()` method instead. Suppressed while `disabled`/`readonly`. |
-| `flavor` | string | `'neutral'` | Built-ins, `+`/`-` shades, or a custom flavor from `--ty-color-X` tokens. Colors the field border + hover, and adds a focus ring while the dropdown is open; per-instance override via `--select-accent` / `--select-accent-bold` / `--select-ring`. |
+| `flavor` | string | `'neutral'` | Built-ins, `+`/`-` shades, or a custom flavor from `--ty-color-X` tokens. Colors the field border + hover, and adds a focus ring while the dropdown is open; per-instance override via `--ty-select-accent` / `--ty-select-accent-bold` / `--ty-select-ring`. |
 
 **Children:** `<ty-option>` only (`<ty-tag>` is not an option) — supports rich HTML content; a `label` attribute (native `<option label>` semantics) provides clean display text for summaries/chips; `data-*` attributes feed `ty-selected-options` templates.
 
 **Trigger:** a closed single select shows the selected option itself (rich HTML and your page CSS intact — icons, prices, flags); nothing is added to its children, so React hydration and Replicant diffing see exactly what they rendered. A closed multiple select shows the labels, comma-joined (`compact`: placeholder + count); give rich options a `label` so this reads clean. Open, the trigger shows the placeholder; the list shows the picks.
+
+**Properties:** `validate` (`value` is `.value`, comma-joined for `multiple`; see [Forms and validation](#forms-and-validation)).
 
 **Methods:** `clear()` — empties the entire selection and fires `change` (`action: 'clear'`); no-op if nothing is selected. It shows no validation message, so it's safe for resetting a form in code (the built-in × does show it). Works regardless of `no-clear`/skin, so `slot="trigger"` consumers can wire their own clear icon's click handler to it directly. `deselectValue(value)` — removes one value and fires `change` (`action: 'remove'`); used internally by `ty-selected-options` chip dismissal.
 
@@ -436,7 +438,7 @@ THE select control. Single select by default with a form-field look matching `ty
 </form>
 ```
 
-On Send, the browser's message for a native `<select>` appears under the field and the trigger takes focus. A user change that leaves it empty shows the message at once; setting the value in code does not.
+On Send, the browser's message for a native `<select>` appears under the field and the trigger takes focus. A user change that leaves it invalid shows the message at once; setting the value in code does not.
 
 **Focus with a custom trigger:** one tab stop. A trigger that can take focus (a `ty-button`, a link, a `clickable` `ty-tag`) is it. The element that actually takes focus (inside `ty-button`, its `<button>`) gets `aria-haspopup="listbox"`, a live `aria-expanded`, `role="button"` if it has no role, and, with `label`, the name "Label: what the trigger shows" (an `aria-label` you set wins); one that can't (a plain `ty-tag`, a `<span>`) leaves the tab stop to the select, which draws the focus ring around it. Enter, Space and ↓ open the list either way; Escape returns focus to the trigger.
 
@@ -458,7 +460,7 @@ The pill/**chip** component (Material's "chip" == Tyrell's tag).
 
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `flavor` | string | `'neutral'` | Built-ins plus `+`/`-` shades, same as ty-button. Custom flavor `X` themes from `--ty-bg-X` / `--ty-color-X` / `--ty-border-X` tokens; `ty-tag[flavor="X"] { --tag-bg: ...; --tag-color: ...; --tag-border-color: ...; }` still overrides. |
+| `flavor` | string | `'neutral'` | Built-ins plus `+`/`-` shades, same as ty-button. Custom flavor `X` themes from `--ty-bg-X` / `--ty-color-X` / `--ty-border-X` tokens; `ty-tag[flavor="X"] { --ty-tag-bg: ...; --ty-tag-color: ...; --ty-tag-border-color: ...; }` still overrides. |
 | `size` | string | `'sm'` | `xs` \| `sm` \| `md` \| `lg` \| `xl` — 20/24/28/32/36px. Beside a button or field, match heights: tag `lg` = button `md` = field `sm` (32), tag `xl` = button `lg` = field `md` (36) |
 | `value` | string | - | |
 | `no-pill` | boolean | `false` | Square corners instead of fully rounded |
@@ -573,7 +575,9 @@ Attrs: `value` (sets selection *and* the displayed month; reflects to `year`/`mo
 | `size` | string | `'sm'` | `xs` \| `sm` \| `md` \| `lg` \| `xl` — the field ladder, 28/32/36/40/44px; see [CSS_GUIDE.md → Component Sizing](./CSS_GUIDE.md#component-sizing) |
 | `placement` | string | - | Calendar popup side + cross-axis alignment — `bottom-start`, `top-end`, … See [Placement](#placement). Vertical-only: `left-*`/`right-*` keep their alignment but leave the side automatic |
 | `no-clear` | boolean | `false` | No built-in × clear button. Normally it shows in the stub once a date is selected, except while `disabled`. |
-| `flavor` | string | `'default'` | Built-ins, `+`/`-` shades, or a custom flavor. Colors the stub border + focus ring (override via `--date-picker-accent` / `--date-picker-accent-bold` / `--date-picker-ring`) and the popup calendar's selected/today day (forwarded to the nested `ty-calendar`). |
+| `flavor` | string | `'default'` | Built-ins, `+`/`-` shades, or a custom flavor. Colors the stub border + focus ring (override via `--ty-date-picker-accent` / `--ty-date-picker-accent-bold` / `--ty-date-picker-ring`) and the popup calendar's selected/today day (forwarded to the nested `ty-calendar`). |
+
+**Properties:** `validate` (`value` is `.value`, `''` when empty; see [Forms and validation](#forms-and-validation)).
 
 **Methods:** `clear()` — clears the value programmatically and fires `change` (`detail.source: 'clear'`); works regardless of `no-clear`, for any external trigger that wants to clear the field without the built-in button.
 
@@ -922,6 +926,8 @@ import { findBestPosition, autoUpdate, placementPreferences } from 'tyrell-compo
 
 ## All Events Reference
 
+Fields fire plain names (`change`, `input`, `open`, `close`). Elements that hold your content fire `ty-` names (`ty-tab-change`, `ty-wizard-step-change`, `ty-sortable-*`): the `change` events of fields inside them still bubble through, but a `ty-tab-change` listener (React `onChange`) never sees them. `open` and `close` don't bubble, so a select or modal inside a modal never triggers the outer modal's `close` listener.
+
 | Component | Event | Detail |
 |-----------|-------|--------|
 | `ty-input` | `input`, `change` | `{ value, formattedValue, rawValue, originalEvent }` |
@@ -937,7 +943,7 @@ import { findBestPosition, autoUpdate, placementPreferences } from 'tyrell-compo
 | `ty-sortable` | `ty-sortable-change` | `{ value: { key, group, source, from, to, order }, item, fromContainer, toContainer }` (on the destination list; bubbles; `preventDefault()` rejects) |
 | `ty-sortable` | `ty-sortable-start`, `ty-sortable-cancel`, `ty-sortable-settle` | `{ value, item }`, `{ value, item, reason }`, `{ value, outcome }` (don't bubble) |
 | `ty-modal` | `close` | `{ reason, returnValue? }` |
-| `ty-tag` | `dismiss` | -- |
+| `ty-tag` | `click`, `dismiss` | `{ target }` (the tag; read `target.value`) |
 | `ty-button` | `click` | `{ originalEvent }` (cancelable: `preventDefault()` cancels submit/reset) |
 
 Always access via `event.detail.value`, never `event.target.value`.

@@ -214,7 +214,7 @@ test.describe('ty-tabs — overflow menu', () => {
     await mount(page, `<ty-tabs id="t" width="${CONTENT - 5}px" height="200px">${manyTabs}</ty-tabs>`)
     await page.waitForTimeout(200)
     const fade = await page.locator('#t .tab-strip').evaluate(
-      (s) => parseFloat(s.style.getPropertyValue('--fade-right'))
+      (s) => parseFloat(s.style.getPropertyValue('--ty-tabs-fade-right'))
     )
     expect(fade).toBeGreaterThan(0)
     expect(fade).toBeLessThanOrEqual(10)

@@ -19,7 +19,7 @@ export const popupStyles = `
   max-height: none;
 
   /* Shadow infrastructure - provide space for user shadows */
-  padding: var(--popup-padding, 16px);
+  padding: var(--ty-popup-padding, 16px);
 
   /* Hidden by default - even when [open] (for positioning phase) */
   visibility: hidden;
@@ -40,8 +40,8 @@ export const popupStyles = `
 
 /* Apply position variables only when position is calculated (like dropdown) */
 .popup-dialog.position-calculated {
-  top: var(--popup-y, 0px);
-  left: var(--popup-x, 0px);
+  top: var(--ty-popup-y, 0px);
+  left: var(--ty-popup-x, 0px);
 }
 
 /* Entrance prep (right before .open): scale + a short slide from the anchor

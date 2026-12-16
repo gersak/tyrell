@@ -32,4 +32,5 @@ Templates here are references: pages people and coding agents read to see how a 
    ```
 
 3. Check it in the gallery: `npm run dev:site` in `packages/cljs`, then open `http://localhost:8010/templates/index.html`.
-4. Open a pull request with a screenshot in light and dark.
+4. Run `npm run test:templates` in `packages/core`. It loads every template in `templates.json` on desktop and at 390px and fails on page errors, unknown `ty-*` tags, unregistered icons and sideways scroll.
+5. Open a pull request with a screenshot in light and dark.

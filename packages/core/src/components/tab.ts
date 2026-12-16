@@ -59,13 +59,13 @@ export class TyTab extends HTMLElement {
     this._watchContent();
   }
 
-  /** Accessible name. Set by ty-tabs, which also knows rich `label-{id}` slots. */
+  /** @internal Accessible name. Set by ty-tabs, which also knows rich `label-{id}` slots. */
   setPanelLabel(label: string): void {
     this._panelLabel = label;
     this._syncPanel();
   }
 
-  /** Set by ty-tabs: a panel that isn't shown is inert. */
+  /** @internal Set by ty-tabs: a panel that isn't shown is inert. */
   setShown(shown: boolean): void {
     this._shown = shown;
     this._syncPanel();
@@ -280,6 +280,7 @@ export class TyTab extends HTMLElement {
     }
   }
 
+  /** @internal Called by ty-tabs on switch. */
   resetScroll(): void {
     this._scrollbar?.scrollToTop(false);
   }

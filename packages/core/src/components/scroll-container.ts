@@ -264,10 +264,10 @@ export class TyScrollContainer extends HTMLElement {
     if (this._scrollWrapper) {
       const maxHeight = this.maxHeight
       if (maxHeight) {
-        this._scrollWrapper.style.setProperty('--scroll-max-height', maxHeight)
+        this._scrollWrapper.style.setProperty('--ty-scroll-max-height', maxHeight)
         this._scrollWrapper.style.maxHeight = maxHeight
       } else {
-        this._scrollWrapper.style.removeProperty('--scroll-max-height')
+        this._scrollWrapper.style.removeProperty('--ty-scroll-max-height')
         this._scrollWrapper.style.maxHeight = ''
       }
     }

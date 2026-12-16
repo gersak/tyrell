@@ -180,7 +180,8 @@
     "test:watch": "wtr --watch",
     "check:agent-docs": "node scripts/check-agent-docs.mjs",
     "test:e2e": "npm run build:cdn && playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "test:templates": "npm run build:cdn && playwright test templates --project=desktop-chrome --project=mobile-safari-viewport"
   },
   "devDependencies": {
     "@open-wc/testing": "^4.0.0",

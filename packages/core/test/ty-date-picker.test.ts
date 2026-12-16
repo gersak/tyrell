@@ -1393,7 +1393,7 @@ describe('ty-date-picker error look', () => {
   const look = (el: any) => {
     const s = getComputedStyle(stubOf(el));
     const icon = getComputedStyle(el.shadowRoot.querySelector('.stub-arrow'));
-    const vars = ['--date-picker-accent', '--date-picker-accent-bold', '--date-picker-ring'].map((v) => s.getPropertyValue(v).trim());
+    const vars = ['--ty-date-picker-accent', '--ty-date-picker-accent-bold', '--ty-date-picker-ring'].map((v) => s.getPropertyValue(v).trim());
     return [s.borderTopColor, s.backgroundColor, s.boxShadow, icon.color, ...vars].join(' | ');
   };
   const unfocus = (el: any) => (el.shadowRoot.activeElement as HTMLElement | null)?.blur();
@@ -1648,9 +1648,9 @@ describe('ty-date-picker error look', () => {
     writesNothing(el, null);
   });
 
-  it('any flavor: a page-level --date-picker-accent* override shows on the error as on flavor="danger"', async () => {
+  it('any flavor: a page-level --ty-date-picker-accent* override shows on the error as on flavor="danger"', async () => {
     const style = document.createElement('style');
-    style.textContent = 'ty-date-picker.ov { --date-picker-accent: rgb(1, 2, 3); --date-picker-accent-bold: rgb(4, 5, 6); --date-picker-ring: rgb(7, 8, 9); }';
+    style.textContent = 'ty-date-picker.ov { --ty-date-picker-accent: rgb(1, 2, 3); --ty-date-picker-accent-bold: rgb(4, 5, 6); --ty-date-picker-ring: rgb(7, 8, 9); }';
     document.head.append(style);
     try {
       const danger = await picker('class="ov" flavor="danger" error="Bad"');
@@ -1841,5 +1841,32 @@ describe('ty-date-picker calendar opening a frame late', () => {
     expect(stubOf(el).getAttribute('aria-expanded')).to.equal('false');
     expect(getActiveLocks().size).to.equal(0);
     expect(closes, 'the open it announced is closed').to.equal(1);
+  });
+});
+
+describe('ty-date-picker — validate', () => {
+  it('a returned message fails the picker; it sees the submitted value', async () => {
+    const form = (await fixture<HTMLFormElement>(html`
+      <form><ty-date-picker name="d" native value="2026-12-19"></ty-date-picker></form>
+    `));
+    const el = form.querySelector('ty-date-picker') as any;
+    await nextFrame();
+    const weekend = (v: string) => (v && [0, 6].includes(new Date(v + 'T12:00').getDay()) ? 'Pick a weekday' : '');
+    el.validate = weekend;
+    expect(el.validationMessage).to.equal('Pick a weekday');
+    expect(form.checkValidity()).to.equal(false);
+    el.value = '2026-12-16';
+    await nextFrame();
+    expect(el.validity.valid).to.equal(true);
+    expect(form.checkValidity()).to.equal(true);
+  });
+
+  it('gets "" when empty and sees required as valueMissing', async () => {
+    const el = (await fixture(html`<ty-date-picker required></ty-date-picker>`)) as any;
+    await nextFrame();
+    const calls: any[] = [];
+    el.validate = (v: string, validity: any) => { calls.push([v, validity.valueMissing]); return ''; };
+    expect(calls[calls.length - 1]).to.deep.equal(['', true]);
+    expect(el.validity.valueMissing).to.equal(true);
   });
 });

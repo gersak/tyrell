@@ -1,10 +1,10 @@
 # Tyrell — rules for coding agents
 
-<!-- Source of truth. Ships in tyrell-components and tyrell-react as AGENTS.md, stamped with the package version (packages/core/scripts/pack-agent-docs.mjs); its facts are checked against source before every pack (check-agent-docs.mjs). Keep it under 9,000 characters: the Claude Code plugin injects it whole. -->
+<!-- Source of truth, shipped as AGENTS.md (packages/core/scripts/pack-agent-docs.mjs), facts checked by check-agent-docs.mjs. Keep it under 9,000 characters: the Claude Code plugin injects it whole. -->
 
 For apps that **use** Tyrell (`tyrell-components`, `tyrell-react`, `dev.gersak/tyrell`). Version: <!--tyrell-version-->master (unreleased)<!--/tyrell-version-->. Not for editing Tyrell's own source.
 
-Your training data barely knows Tyrell; Tailwind/shadcn/Bootstrap habits are wrong here, and these rules win. The full docs for this version (`guides/`, `CHANGELOG.md`) ship next to this file: grep them before guessing.
+Your training data barely knows Tyrell; Tailwind/shadcn/Bootstrap habits are wrong here, and these rules win. This version's full docs (`guides/`, `CHANGELOG.md`) ship next to this file: grep them before guessing.
 
 ## 1. If Tyrell has a component, use it
 
@@ -33,11 +33,11 @@ Never hand-roll a control: no `.btn`, `.pill`, `.badge`, `.chip`, `.seg`, `.togg
 | Icon | `ty-icon` |
 | Label, error, limits | attributes: `label`, `error`, `required`, `pattern`, `minlength`/`maxlength`, `min`/`max`; own rules: `validate` |
 
-Plain HTML with Tyrell color classes and Tailwind is right for layout, cards, tables, nav, text, stats and empty states. Example apps: https://gersak.github.io/tyrell/templates/
+Plain HTML with Tyrell color classes and Tailwind is right for layout, cards, tables, nav, text, stats and empty states; examples: https://gersak.github.io/tyrell/templates/
 
 ## 2. A prototype sets the look, Tyrell sets the widgets
 
-Given an HTML or Figma prototype, keep its layout, spacing, typography and palette, and build every control from §1: `.btn` → `ty-button`, `.pill`/`.badge` → `ty-tag`, `.seg` → `ty-select` trigger or `ty-tabs`, `.drawer` → `ty-modal`. Bring its palette in through the theme (§7). "Match the prototype" never means copying its component CSS or its hex colors.
+Keep a prototype's layout, spacing, type and palette; build every control from §1 (`.btn` → `ty-button`, `.pill`/`.badge` → `ty-tag`, `.seg` → `ty-select` trigger or `ty-tabs`, `.drawer` → `ty-modal`) and bring its palette in through the theme (§7). Never copy its component CSS or hex colors.
 
 ## 3. Sizes (px)
 
@@ -62,12 +62,12 @@ Below 640px fields drop `lg` to 36 and `xl` to 40 (below 480px `xl` to 36). Butt
 - Not for decoration, headings, navigation, actions (`ty-button`) or sentences.
 - The label says what it is: "Overdue", "Retail", "3 units". If a reader can't tell what a tag means, remove it. No unexplained tags in top bars.
 - `neutral` by default. A semantic flavor only for state, with one meaning per flavor across the app: `success` ok/active, `warning` needs attention, `danger` problem, `primary` selected/emphasis.
-- Tags hug their content. Don't stretch them to full width.
+- Tags hug their content; don't stretch them.
 
 ## 5. Surfaces
 
 - From the back: `ty-canvas` (app background) → `ty-content` (main area) → `ty-elevated` (cards, panels, sidebars) → `ty-floating` (modals, popovers, menus). `ty-input` is the background of form controls.
-- `ty-modal` and `ty-popup` are transparent: put a `ty-floating` panel inside, with your own padding and radius.
+- `ty-modal` and `ty-popup` are transparent: put a `ty-floating` panel inside with your own padding and radius.
 - Dividers between rows inside a surface: `ty-divide-y` / `ty-divide-x`, not Tailwind's `divide-*`.
 - `ty-bg-*` is for small accents (a callout box, a highlighted row, a status dot). Never for cards, and never to fake a button or badge.
 
@@ -90,14 +90,6 @@ Below 640px fields drop `lg` to 36 and `xl` to 40 (below 480px `xl` to 36). Butt
 
 - **Sort, view or filter switch:** the trigger is a `ty-button` sized for its row: icon, current label, chevron.
 
-```html
-<ty-select name="sort" value="newest">
-  <ty-button slot="trigger" size="lg"><ty-icon slot="start" name="arrow-down-up"></ty-icon> Newest <ty-icon slot="end" name="chevron-down"></ty-icon></ty-button>
-  <ty-option value="newest">Newest</ty-option>
-  <ty-option value="oldest">Oldest</ty-option>
-</ty-select>
-```
-
 ## 7. Colors and theme
 
 - Colors come only from Tyrell classes; layout, spacing and type from Tailwind. Never `bg-blue-500`, `text-gray-900` or hex colors in markup.
@@ -119,6 +111,6 @@ Below 640px fields drop `lg` to 36 and `xl` to 40 (below 480px `xl` to 36). Butt
 
 ## 10. Before you say done
 
-- Search your markup and CSS for `.btn`, `.pill`, `.chip`, `.badge`, `.seg`, `.drawer`, `<button`, `<select`, `<dialog`, hex colors and Tailwind color classes. Each hit needs a reason or a Tyrell replacement.
+- Search your markup and CSS for the hand-rolled controls listed in §1, hex colors and Tailwind color classes. Each hit needs a reason or a Tyrell replacement.
 - Check every row where a field and a button sit together (§3).
-- Look at the result in a real browser, with the real data flow running.
+- Look at the result in a real browser, with real data flowing.

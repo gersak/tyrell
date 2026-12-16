@@ -238,7 +238,7 @@ describe('ty-input — error look', () => {
     for (const k of Object.keys(PALETTE)) document.documentElement.style.removeProperty(k);
   });
 
-  const ACCENTS = ['--input-accent', '--input-accent-bold', '--input-ring'];
+  const ACCENTS = ['--ty-input-accent', '--ty-input-accent-bold', '--ty-input-ring'];
   /** The flavor variables (hover border, focus ring, toggle outline read them). */
   const accents = (el: any) => {
     const w = getComputedStyle(el.shadowRoot.querySelector('.input-wrapper'));
@@ -329,9 +329,9 @@ describe('ty-input — error look', () => {
     }
   });
 
-  it('any flavor: a page-level --input-accent* override shows on the error as on flavor="danger"', async () => {
+  it('any flavor: a page-level --ty-input-accent* override shows on the error as on flavor="danger"', async () => {
     const style = document.createElement('style');
-    style.textContent = 'ty-input.ov { --input-accent: rgb(1, 2, 3); --input-accent-bold: rgb(4, 5, 6); --input-ring: rgb(7, 8, 9); }';
+    style.textContent = 'ty-input.ov { --ty-input-accent: rgb(1, 2, 3); --ty-input-accent-bold: rgb(4, 5, 6); --ty-input-ring: rgb(7, 8, 9); }';
     document.head.append(style);
     try {
       for (const flavor of ANY_FLAVOR) {
@@ -346,7 +346,7 @@ describe('ty-input — error look', () => {
 
   it('a page rule keyed on the flavor that skips the error state (CSS guide) leaves the error its danger look', async () => {
     const style = document.createElement('style');
-    style.textContent = 'ty-input[flavor="brand"]:not([error]:not([error=""])) { --input-accent: rgb(9, 9, 9); }';
+    style.textContent = 'ty-input[flavor="brand"]:not([error]:not([error=""])) { --ty-input-accent: rgb(9, 9, 9); }';
     document.head.append(style);
     try {
       const [el, danger] = await twins(tag('brand', ' error="x"') + tag('danger', ' error="x"'));
@@ -596,11 +596,11 @@ describe('ty-input custom flavors', () => {
     expect(borderColor(el)).to.equal(BRAND);
   });
 
-  it('page-level --input-accent rules override a custom flavor (escape hatch)', async () => {
+  it('page-level --ty-input-accent rules override a custom flavor (escape hatch)', async () => {
     document.documentElement.style.setProperty('--ty-color-brand', BRAND);
     const wrap = await fixture(html`
       <div>
-        <style>ty-input[flavor="brand"] { --input-accent: rgb(9, 9, 9); }</style>
+        <style>ty-input[flavor="brand"] { --ty-input-accent: rgb(9, 9, 9); }</style>
         <ty-input flavor="brand"></ty-input>
       </div>
     `);

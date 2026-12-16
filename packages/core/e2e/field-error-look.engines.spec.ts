@@ -15,11 +15,11 @@ const KINDS: Kind[] = [
   { name: 'ty-input', tag: 'ty-input', box: '.input-wrapper', focus: 'input', icons: [], attrs: ' value="v"', inner: '', opens: false },
   {
     name: 'ty-select', tag: 'ty-select', box: '.select-stub', focus: '.select-stub', icons: [],
-    attrs: ' not-searchable value="a"', inner: OPTION, opens: true,
+    attrs: ' no-search value="a"', inner: OPTION, opens: true,
   },
   {
     name: 'ty-select compact', tag: 'ty-select', box: '.select-stub', focus: '.select-stub', icons: ['.select-count'],
-    attrs: ' compact multiple not-searchable value="a"', inner: OPTION, opens: true,
+    attrs: ' compact multiple no-search value="a"', inner: OPTION, opens: true,
   },
   {
     name: 'ty-date-picker', tag: 'ty-date-picker', box: '.date-picker-stub', focus: '.date-picker-stub', icons: ['.stub-arrow'],
@@ -36,9 +36,9 @@ const PAGE_STYLE = `<style>
     --ty-color-brand-strong: rgb(5, 60, 100);
   }
   .ov {
-    --input-accent: rgb(1, 2, 3); --input-accent-bold: rgb(4, 5, 6); --input-ring: rgb(7, 8, 9);
-    --select-accent: rgb(1, 2, 3); --select-accent-bold: rgb(4, 5, 6); --select-ring: rgb(7, 8, 9);
-    --date-picker-accent: rgb(1, 2, 3); --date-picker-accent-bold: rgb(4, 5, 6); --date-picker-ring: rgb(7, 8, 9);
+    --ty-input-accent: rgb(1, 2, 3); --ty-input-accent-bold: rgb(4, 5, 6); --ty-input-ring: rgb(7, 8, 9);
+    --ty-select-accent: rgb(1, 2, 3); --ty-select-accent-bold: rgb(4, 5, 6); --ty-select-ring: rgb(7, 8, 9);
+    --ty-date-picker-accent: rgb(1, 2, 3); --ty-date-picker-accent-bold: rgb(4, 5, 6); --ty-date-picker-ring: rgb(7, 8, 9);
   }
 </style>`
 

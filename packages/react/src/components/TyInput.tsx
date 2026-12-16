@@ -14,16 +14,16 @@ export interface TyInputEventDetail {
 }
 
 export interface TyInputCSSProperties extends React.CSSProperties {
-  '--input-bg'?: string;
-  '--input-color'?: string;
-  '--input-border'?: string;
-  '--input-border-hover'?: string;
-  '--input-border-focus'?: string;
-  '--input-shadow-focus'?: string;
-  '--input-placeholder'?: string;
-  '--input-disabled-bg'?: string;
-  '--input-disabled-border'?: string;
-  '--input-disabled-color'?: string;
+  '--ty-input-bg'?: string;
+  '--ty-input-color'?: string;
+  '--ty-input-border'?: string;
+  '--ty-input-border-hover'?: string;
+  '--ty-input-border-focus'?: string;
+  '--ty-input-shadow-focus'?: string;
+  '--ty-input-placeholder'?: string;
+  '--ty-input-disabled-bg'?: string;
+  '--ty-input-disabled-border'?: string;
+  '--ty-input-disabled-color'?: string;
 }
 
 export interface TyInputProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange' | 'onFocus' | 'onBlur' | 'style'> {

@@ -79,9 +79,15 @@ export interface TySelectProps extends Omit<React.HTMLAttributes<HTMLElement>, '
    *  A failed required check on submit writes the browser's message here too. */
   error?: string;
 
+  /** Your own rule, run on every change after `required`: return a message to fail the field, '' to pass. `value` is the element's `.value` (comma-joined for `multiple`). Set as a property. */
+  validate?: (value: string, validity: Readonly<Record<string, boolean>>) => string | null | undefined | void;
+
   /** Drop the popup search row. A select is searchable by default; this is
    *  the single opt-out. Cannot override externalSearch/allowCreate, where
    *  the input is the only way to get a query out. */
+  noSearch?: boolean;
+
+  /** @deprecated Use `noSearch`. Works until 2.0. */
   notSearchable?: boolean;
 
   /**
@@ -171,6 +177,7 @@ export const TySelect = React.forwardRef<TySelectElement, TySelectProps>(
     disabled,
     readonly,
     required,
+    noSearch,
     notSearchable,
     externalSearch,
     externalSelection,
@@ -187,10 +194,17 @@ export const TySelect = React.forwardRef<TySelectElement, TySelectProps>(
     onOpen,
     onClose,
     onCreate,
+    validate,
     children,
     ...props
   }, ref) => {
     const elementRef = useRef<TySelectElement>(null);
+
+    // A function can't be an attribute: set it as the element's property.
+    useEffect(() => {
+      const element = elementRef.current as any;
+      if (element) element.validate = validate ?? null;
+    }, [validate]);
 
     useEffect(() => {
       if (ref && elementRef.current) {
@@ -290,7 +304,7 @@ export const TySelect = React.forwardRef<TySelectElement, TySelectProps>(
     if (flavor) webComponentProps.flavor = flavor;
     if (debounce !== undefined) webComponentProps.debounce = debounce.toString();
     if (createTransform) webComponentProps['create-transform'] = createTransform;
-    if (notSearchable) webComponentProps['not-searchable'] = '';
+    if (noSearch || notSearchable) webComponentProps['no-search'] = '';
 
     return React.createElement('ty-select', webComponentProps, children);
   }

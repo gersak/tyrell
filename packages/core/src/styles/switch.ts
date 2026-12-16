@@ -9,9 +9,9 @@
 import { FLAVORS } from "../types/common.js";
 import { inputStyles } from "./input.js";
 
-/* Flavor rules only set --switch-track; the single checked-state rule below
+/* Flavor rules only set --ty-switch-track; the single checked-state rule below
    consumes it. The var doubles as the per-instance override API:
-   `ty-switch { --switch-track: … }` (outer-document host rules beat :host).
+   `ty-switch { --ty-switch-track: … }` (outer-document host rules beat :host).
    Optional fallback flavor `fb` is used for custom flavors so missing
    tokens degrade to neutral instead of an unstyled track. */
 const switchFlavor = (f: string, fb?: string) => {
@@ -20,9 +20,9 @@ const switchFlavor = (f: string, fb?: string) => {
       ? `var(--ty-color-${f}${s}, var(--ty-color-${fb}${s}))`
       : `var(--ty-color-${f}${s})`;
   return `
-:host([flavor="${f}"])  { --switch-track: ${tok("")}; }
-:host([flavor="${f}+"]) { --switch-track: ${tok("-strong")}; }
-:host([flavor="${f}-"]) { --switch-track: ${tok("-soft")}; }
+:host([flavor="${f}"])  { --ty-switch-track: ${tok("")}; }
+:host([flavor="${f}+"]) { --ty-switch-track: ${tok("-strong")}; }
+:host([flavor="${f}-"]) { --ty-switch-track: ${tok("-soft")}; }
 `;
 };
 
@@ -100,7 +100,7 @@ ${inputStyles}
 /* Default (no flavor attribute) is primary — defaults don't reflect to the
    host attribute, so the base rule's fallback carries the default look. */
 .switch-container[aria-checked="true"] .switch-track {
-  background: var(--switch-track, var(--ty-color-primary));
+  background: var(--ty-switch-track, var(--ty-color-primary));
 }
 
 .switch-container[aria-checked="true"] .switch-thumb {
@@ -125,7 +125,7 @@ ${inputStyles}
 .switch-container.xl .switch-thumb { width: 24px; height: 24px; }
 .switch-container.xl[aria-checked="true"] .switch-thumb { transform: translateX(24px); }
 
-/* Flavor variants set --switch-track, consumed above */
+/* Flavor variants set --ty-switch-track, consumed above */
 ${FLAVORS.map((f) => switchFlavor(f)).join("")}
 
 `;

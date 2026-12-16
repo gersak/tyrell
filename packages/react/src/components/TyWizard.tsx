@@ -17,7 +17,10 @@ export interface TyWizardProps extends Omit<React.HTMLAttributes<HTMLElement>, '
   /** Step indicator layout */
   orientation?: 'horizontal' | 'vertical';
 
-  /** Step change event handler */
+  /** Step change (`ty-wizard-step-change`), named like TyTabs' and TySortable's onChange */
+  onChange?: (event: CustomEvent<WizardStepChangeDetail>) => void;
+
+  /** @deprecated Use `onChange`. Works until 2.0. */
   onStepChange?: (event: CustomEvent<WizardStepChangeDetail>) => void;
 
   /** Wizard content (TyStep components) */
@@ -40,6 +43,7 @@ export const TyWizard = React.forwardRef<HTMLElement, TyWizardProps>(
     active,
     completed,
     orientation,
+    onChange,
     onStepChange,
     ...props
   }, ref) => {
@@ -50,9 +54,8 @@ export const TyWizard = React.forwardRef<HTMLElement, TyWizardProps>(
       if (!element) return;
 
       const handleStepChange = (event: Event) => {
-        if (onStepChange) {
-          onStepChange(event as CustomEvent<WizardStepChangeDetail>);
-        }
+        onChange?.(event as CustomEvent<WizardStepChangeDetail>);
+        onStepChange?.(event as CustomEvent<WizardStepChangeDetail>);
       };
 
       element.addEventListener('ty-wizard-step-change', handleStepChange);
@@ -60,7 +63,7 @@ export const TyWizard = React.forwardRef<HTMLElement, TyWizardProps>(
       return () => {
         element.removeEventListener('ty-wizard-step-change', handleStepChange);
       };
-    }, [onStepChange]);
+    }, [onChange, onStepChange]);
 
     useEffect(() => {
       if (ref && elementRef.current) {

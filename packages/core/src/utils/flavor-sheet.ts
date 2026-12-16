@@ -11,7 +11,7 @@
  * (which would destroy an injected <style> element), and inline style on the
  * host would defeat page-level overrides. Adopted sheets survive renders, and
  * outer-document rules on the host still take precedence over :host rules —
- * so `ty-tag[flavor="X"] { --tag-bg: ... }` escape hatches keep working.
+ * so `ty-tag[flavor="X"] { --ty-tag-bg: ... }` escape hatches keep working.
  */
 
 import { FLAVORS } from '../types/common.js'

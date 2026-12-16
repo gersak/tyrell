@@ -357,13 +357,13 @@ box.addEventListener('change', (e) => {
       :lang "css"
       :description [:span "Flavors set the checked color and ring. Unchecked and hover are neutral by default; override them for a branded set."]
       :code "ty-checkbox {
-  --checkbox-color: #2dd4bf;
-  --checkbox-color-off: #3f807a;
-  --checkbox-ring: #2dd4bf40;
+  --ty-checkbox-color: #2dd4bf;
+  --ty-checkbox-color-off: #3f807a;
+  --ty-checkbox-ring: #2dd4bf40;
 }"}
-     [:div.flex.flex-col.gap-3 {:style {"--checkbox-color" "#2dd4bf"
-                                        "--checkbox-color-off" "#3f807a"
-                                        "--checkbox-ring" "#2dd4bf40"}}
+     [:div.flex.flex-col.gap-3 {:style {"--ty-checkbox-color" "#2dd4bf"
+                                        "--ty-checkbox-color-off" "#3f807a"
+                                        "--ty-checkbox-ring" "#2dd4bf40"}}
       (row {:checked ""} "Dark mode")
       (row {} "Reduce motion")
       (row {:indeterminate ""} "Sync settings")]))
@@ -384,8 +384,8 @@ box.addEventListener('change', (e) => {
      :events [["change" "{checked, value, formValue, originalEvent}" "Toggled by click, Space or Enter. input fires alongside with the same detail."]]
      :keyboard [["Space / Enter" "Toggle."]
                 ["Tab" "Focus the box."]]
-     :css-vars [["--checkbox-color" "Tick when checked or mixed. Flavors set it to their strong tone."]
-                ["--checkbox-color-off" "Tick when unchecked. Default: 30% of body text."]
-                ["--checkbox-color-off-hover" "Unchecked tick on hover. Default: 50% of body text."]
-                ["--checkbox-hover-bg" "Pill behind the tick on hover."]
-                ["--checkbox-ring" "Focus ring."]]})))
+     :css-vars [["--ty-checkbox-color" "Tick when checked or mixed. Flavors set it to their strong tone."]
+                ["--ty-checkbox-color-off" "Tick when unchecked. Default: 30% of body text."]
+                ["--ty-checkbox-color-off-hover" "Unchecked tick on hover. Default: 50% of body text."]
+                ["--ty-checkbox-hover-bg" "Pill behind the tick on hover."]
+                ["--ty-checkbox-ring" "Focus ring."]]})))

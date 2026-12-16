@@ -3,7 +3,7 @@ import { createRoot, Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { expect, nextFrame } from '@open-wc/testing';
 import '../../core/lib/index.js';
-import { TyInput, TyTextarea } from '../src/components/index';
+import { TyInput, TyTextarea, TySelect, TyDatePicker } from '../src/components/index';
 
 // ---------------------------------------------------------------------------
 // Harness (same as wrappers.test.tsx): render into a fresh root, flush
@@ -170,7 +170,7 @@ describe(`React ${React.version} TyInput error and flavor`, () => {
   const look = (el: any) => {
     const w = getComputedStyle(el.shadowRoot.querySelector('.input-wrapper'));
     return [w.borderTopColor, w.backgroundColor,
-      ...['--input-accent', '--input-accent-bold', '--input-ring'].map((p) => w.getPropertyValue(p).trim())].join(' | ');
+      ...['--ty-input-accent', '--ty-input-accent-bold', '--ty-input-ring'].map((p) => w.getPropertyValue(p).trim())].join(' | ');
   };
   // The field under test, then flavor="danger" / success / plain twins to compare with
   const fields = (p: { error?: string; flavor?: string }) => (
@@ -283,5 +283,23 @@ describe(`React ${React.version} validate prop`, () => {
     const { host } = await mount(<TyTextarea value="fix this TODO" validate={noTodo} />, 'ty-textarea');
     expect((host as any).validity.customError).to.equal(true);
     expect((host as any).validationMessage).to.equal('Remove the TODO');
+  });
+});
+
+describe(`React ${React.version} validate prop on select and date picker`, () => {
+  it('TySelect: validate fails the field, never an attribute', async () => {
+    const { host } = await mount(
+      <TySelect value="free" validate={(v) => (v === 'free' ? 'Pick a paid plan' : '')}>
+        <ty-option value="free">Free</ty-option>
+        <ty-option value="team">Team</ty-option>
+      </TySelect>, 'ty-select');
+    expect(host.getAttribute('validate')).to.equal(null);
+    expect((host as any).validationMessage).to.equal('Pick a paid plan');
+  });
+
+  it('TyDatePicker: validate sees the value', async () => {
+    const { host } = await mount(
+      <TyDatePicker native value="2026-12-19" validate={(v) => (v === '2026-12-19' ? 'Not that day' : '')} />, 'ty-date-picker');
+    expect((host as any).validationMessage).to.equal('Not that day');
   });
 });

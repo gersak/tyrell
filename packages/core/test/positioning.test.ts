@@ -151,10 +151,10 @@ describe('anchored popup integration', () => {
     const above = dialog.classList.contains('position-above');
     expect(below || above, 'a direction class is set').to.be.true;
 
-    const x = parseFloat(el.style.getPropertyValue('--calendar-x'));
-    const y = parseFloat(el.style.getPropertyValue('--calendar-y'));
-    expect(x, '--calendar-x is a number').to.not.be.NaN;
-    expect(y, '--calendar-y is a number').to.not.be.NaN;
+    const x = parseFloat(el.style.getPropertyValue('--ty-date-picker-x'));
+    const y = parseFloat(el.style.getPropertyValue('--ty-date-picker-y'));
+    expect(x, '--ty-date-picker-x is a number').to.not.be.NaN;
+    expect(y, '--ty-date-picker-y is a number').to.not.be.NaN;
 
     if (below) {
       // top-anchored: y sits at the trigger bottom (gap 0). Re-query the
@@ -183,8 +183,8 @@ describe('anchored popup integration', () => {
     expect(below || above, 'a direction class is set').to.be.true;
 
     const stubRect = stub.getBoundingClientRect();
-    const x = parseFloat(dialog.style.getPropertyValue('--dropdown-x'));
-    const y = parseFloat(dialog.style.getPropertyValue('--dropdown-y'));
+    const x = parseFloat(dialog.style.getPropertyValue('--ty-dropdown-x'));
+    const y = parseFloat(dialog.style.getPropertyValue('--ty-dropdown-y'));
     // wrap padding is 20, gap 8 (unified trigger→popup offset, 2026-08-19)
     expect(x).to.be.closeTo(Math.max(8, stubRect.left) - 20, 1);
     if (below) {
@@ -206,9 +206,9 @@ describe('anchored popup integration', () => {
 
     const stubRect = stub.getBoundingClientRect();
     const dialog = el.shadowRoot.querySelector('.dropdown-dialog') as HTMLDialogElement;
-    const width = parseFloat(dialog.style.getPropertyValue('--dropdown-width'));
-    const x = parseFloat(dialog.style.getPropertyValue('--dropdown-x'));
-    // popupWidth is --dropdown-width minus the 20px wrap padding on each side
+    const width = parseFloat(dialog.style.getPropertyValue('--ty-dropdown-width'));
+    const x = parseFloat(dialog.style.getPropertyValue('--ty-dropdown-x'));
+    // popupWidth is --ty-dropdown-width minus the 20px wrap padding on each side
     const popupWidth = width - 40;
     const expectedRawX = Math.max(8, Math.min(stubRect.right - popupWidth, window.innerWidth - popupWidth - 8));
     expect(x).to.be.closeTo(expectedRawX - 20, 1);

@@ -6,8 +6,8 @@
 
 import { calendarMonthFlavorCss } from './calendar-month.js';
 
-const selectedBg = 'var(--ty-calendar-selected-bg, var(--ty-calendar-accent, var(--calendar-month-selected-bg, var(--ty-solid-primary, var(--ty-color-primary)))))';
-const selectedFg = 'var(--ty-calendar-selected-color, var(--calendar-month-selected-color, var(--ty-solid-primary-fg, white)))';
+const selectedBg = 'var(--ty-calendar-selected-bg, var(--ty-calendar-accent, var(--ty-calendar-month-selected-bg, var(--ty-solid-primary, var(--ty-color-primary)))))';
+const selectedFg = 'var(--ty-calendar-selected-color, var(--ty-calendar-month-selected-color, var(--ty-solid-primary-fg, white)))';
 
 export const calendarStyles = `
 .calendar-container {
@@ -45,7 +45,7 @@ export const calendarStyles = `
   box-sizing: border-box;
   padding: 0.75rem;
   min-width: 280px;
-  width: var(--calendar-width, auto);
+  width: var(--ty-calendar-grid-width, auto);
 }
 
 .month-grid.size-sm { padding: 0.5rem; min-width: 240px; gap: 0.25rem; }
@@ -79,12 +79,12 @@ export const calendarStyles = `
 }
 
 .month-cell:focus-visible {
-  box-shadow: 0 0 0 2px var(--calendar-month-accent, var(--ty-color-primary));
+  box-shadow: 0 0 0 2px var(--ty-calendar-month-accent, var(--ty-color-primary));
 }
 
 /* Current month: accent + dot, like today in the day grid */
 .month-cell.current {
-  color: var(--ty-calendar-today-color, var(--ty-calendar-today-accent, var(--calendar-month-accent, var(--ty-color-primary))));
+  color: var(--ty-calendar-today-color, var(--ty-calendar-today-accent, var(--ty-calendar-month-accent, var(--ty-color-primary))));
   font-weight: 600;
 }
 
@@ -107,7 +107,7 @@ export const calendarStyles = `
 }
 
 .month-cell.selected:hover {
-  background-color: var(--ty-calendar-selected-hover-bg, var(--calendar-month-selected-hover-bg, color-mix(in oklab, ${selectedBg} 85%, ${selectedFg})));
+  background-color: var(--ty-calendar-selected-hover-bg, var(--ty-calendar-month-selected-hover-bg, color-mix(in oklab, ${selectedBg} 85%, ${selectedFg})));
 }
 
 .month-cell:disabled {

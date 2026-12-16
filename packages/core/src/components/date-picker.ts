@@ -16,7 +16,7 @@ import { TyComponent } from '../base/ty-component.js';
 import type { Flavor } from '../types/common.js';
 import { DEFAULT_SIZE } from '../types/common.js';
 import type { PropertyChange } from '../utils/property-manager.js';
-import { nativeMessage } from '../utils/validity.js';
+import { nativeMessage, withValidator, type Validator } from '../utils/validity.js';
 import { parseDateTime, toISODay, wallClockDate, type DateTimeParts } from '../utils/calendar-utils.js';
 
 /**
@@ -613,12 +613,31 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
    * The message is a native date (datetime-local with time) input's.
    */
   private updateValidity(): void {
-    if (this.getProperty('disabled') || !this.getProperty('required') || this.getFormValue()) {
+    if (this.getProperty('disabled')) {
       this.applyValidity({});
       return;
     }
+    const missing = !!this.getProperty('required') && !this.getFormValue();
     const type = this._state.withTime ? 'datetime-local' : 'date';
-    this.applyValidity({ valueMissing: true }, nativeMessage('input', { type, required: true }), this.focusTarget() ?? undefined);
+    // The built-in result, then the `validate` function over it.
+    const result = withValidator(
+      this._validate,
+      this.value ?? '',
+      missing ? { valueMissing: true } : {},
+      missing ? nativeMessage('input', { type, required: true }) : undefined,
+    );
+    this.applyValidity(result.flags, result.message, this.focusTarget() ?? undefined);
+  }
+
+  private _validate: Validator | null = null;
+
+  /** Your own rule, run after `required` on every change: return a message to
+   *  fail the field, '' to pass. `value` is what `.value` returns ('' when
+   *  empty). See utils/validity.ts withValidator. */
+  get validate(): Validator | null { return this._validate; }
+  set validate(fn: Validator | null) {
+    this._validate = typeof fn === 'function' ? fn : null;
+    this.updateValidity();
   }
 
   private getComponents(): DateTimeParts {
@@ -707,7 +726,7 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
   /**
    * Handle time changes from the footer's hour/minute fields
    */
-  handleTimeInputChange(hour: number, minute: number): void {
+  private handleTimeInputChange(hour: number, minute: number): void {
     if (!this.hasDate()) return;
 
     // The fields show no seconds: an edited time has none
@@ -1204,7 +1223,7 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
       anchorRect: stubRect,
       popupWidth,
       popupHeight: estimatedHeight,
-      // gap 0 IS the unified 8px visual offset: the dialog's --calendar-padding
+      // gap 0 IS the unified 8px visual offset: the dialog's --ty-date-picker-padding
       // (8px) is not compensated on y (unlike select's wrapPadding), so the
       // calendar face already sits 8px from the trigger.
       gap: 0,
@@ -1216,10 +1235,10 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
     const x = pos.x - wrapPadding;
     const y = positionBelow ? pos.topY : pos.bottomY;
 
-    this.style.setProperty('--calendar-x', `${x}px`);
-    this.style.setProperty('--calendar-y', `${y}px`);
-    this.style.setProperty('--calendar-offset-x', '0px');
-    this.style.setProperty('--calendar-offset-y', '0px');
+    this.style.setProperty('--ty-date-picker-x', `${x}px`);
+    this.style.setProperty('--ty-date-picker-y', `${y}px`);
+    this.style.setProperty('--ty-date-picker-offset-x', '0px');
+    this.style.setProperty('--ty-date-picker-offset-y', '0px');
 
     if (positionBelow) {
       dialog.classList.add('position-below');

@@ -8,19 +8,19 @@ const COLOR_FLAVORS = FLAVORS.filter((f) => f !== 'neutral')
 
 const tagFlavor = (f: string) => `
 :host([flavor="${f}"]) {
-  --tag-bg: var(--ty-bg-${f});
-  --tag-color: var(--ty-color-${f});
-  --tag-border-color: var(--ty-border-${f});
+  --ty-tag-bg: var(--ty-bg-${f});
+  --ty-tag-color: var(--ty-color-${f});
+  --ty-tag-border-color: var(--ty-border-${f});
 }
 :host([flavor="${f}+"]) {
-  --tag-bg: var(--ty-bg-${f}-bold);
-  --tag-color: var(--ty-color-${f}-strong);
-  --tag-border-color: var(--ty-color-${f});
+  --ty-tag-bg: var(--ty-bg-${f}-bold);
+  --ty-tag-color: var(--ty-color-${f}-strong);
+  --ty-tag-border-color: var(--ty-color-${f});
 }
 :host([flavor="${f}-"]) {
-  --tag-bg: var(--ty-bg-${f}-soft);
-  --tag-color: var(--ty-color-${f});
-  --tag-border-color: var(--ty-border-${f});
+  --ty-tag-bg: var(--ty-bg-${f}-soft);
+  --ty-tag-color: var(--ty-color-${f});
+  --ty-tag-border-color: var(--ty-border-${f});
 }
 :host([flavor="${f}"]) .tag-container[tabindex]:hover,
 :host([flavor="${f}+"]) .tag-container[tabindex]:hover,
@@ -78,10 +78,10 @@ export const tagStyles = `
   transition: var(--ty-transition-all);
 
   /* Colors via custom properties — override on :host for full control */
-  background: var(--tag-bg, transparent);
-  color: var(--tag-color, var(--ty-text));
+  background: var(--ty-tag-bg, transparent);
+  color: var(--ty-tag-color, var(--ty-text));
   border: 1px solid;
-  border-color: var(--tag-border-color, var(--ty-border));
+  border-color: var(--ty-tag-border-color, var(--ty-border));
 }
 
 :host([no-pill]) .tag-container {
@@ -213,7 +213,7 @@ export const tagStyles = `
   margin-left: var(--ty-spacing-4);
 }
 
-/* Each flavor sets --tag-bg / --tag-color / --tag-border-color on :host.
+/* Each flavor sets --ty-tag-bg / --ty-tag-color / --ty-tag-border-color on :host.
    Append '+' to flavor for a stronger shade (mild background, strong color),
    or '-' for a softer shade (soft background, base color).
    Generated per flavor above; neutral diverges (text/border tokens) and
@@ -221,20 +221,20 @@ export const tagStyles = `
 
 ${COLOR_FLAVORS.map(tagFlavor).join('')}
 :host([flavor="neutral"]) {
-  --tag-color: var(--ty-text-bold);
-  --tag-bg: var(--ty-bg-neutral-soft);
-  --tag-border-color: var(--ty-border-bold);
+  --ty-tag-color: var(--ty-text-bold);
+  --ty-tag-bg: var(--ty-bg-neutral-soft);
+  --ty-tag-border-color: var(--ty-border-bold);
 }
 
 :host([flavor="neutral+"]) {
-  --tag-bg: var(--ty-bg-neutral-bold);
-  --tag-color: var(--ty-text-bold);
-  --tag-border-color: var(--ty-border-strong);
+  --ty-tag-bg: var(--ty-bg-neutral-bold);
+  --ty-tag-color: var(--ty-text-bold);
+  --ty-tag-border-color: var(--ty-border-strong);
 }
 :host([flavor="neutral-"]) {
-  --tag-bg: var(--ty-bg-neutral-soft);
-  --tag-color: var(--ty-text-soft);
-  --tag-border-color: var(--ty-border);
+  --ty-tag-bg: var(--ty-bg-neutral-soft);
+  --ty-tag-color: var(--ty-text-soft);
+  --ty-tag-border-color: var(--ty-border);
 }
 :host([flavor="neutral"]) .tag-container[tabindex]:hover,
 :host([flavor="neutral+"]) .tag-container[tabindex]:hover,

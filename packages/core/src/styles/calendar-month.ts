@@ -6,7 +6,7 @@ import { FLAVORS } from "../types/common.js";
    BEHIND every existing --ty-calendar-* public override (so those keep
    working exactly as before) and AHEAD of the hardcoded primary default.
    Doubles as the per-instance override API for a specific flavor: e.g.
-   `ty-calendar-month { --calendar-month-accent: ... }`. Fallback flavor
+   `ty-calendar-month { --ty-calendar-month-accent: ... }`. Fallback flavor
    `fb` is used for custom flavors so missing tokens degrade to neutral. */
 const calendarMonthFlavor = (f: string, fb?: string) => {
   const color = (s: string) =>
@@ -23,22 +23,22 @@ const calendarMonthFlavor = (f: string, fb?: string) => {
      foreground: darker in light mode, lighter in dark mode. */
   return `
 :host([flavor="${f}"]) {
-  --calendar-month-accent: ${color("")};
-  --calendar-month-selected-bg: ${solid("")};
-  --calendar-month-selected-color: ${solid("-fg")};
-  --calendar-month-selected-hover-bg: ${solid("-hover")};
+  --ty-calendar-month-accent: ${color("")};
+  --ty-calendar-month-selected-bg: ${solid("")};
+  --ty-calendar-month-selected-color: ${solid("-fg")};
+  --ty-calendar-month-selected-hover-bg: ${solid("-hover")};
 }
 :host([flavor="${f}+"]) {
-  --calendar-month-accent: ${color("-strong")};
-  --calendar-month-selected-bg: ${solid("-strong")};
-  --calendar-month-selected-color: ${solid("-strong-fg")};
-  --calendar-month-selected-hover-bg: color-mix(in oklab, ${solid("-strong")} 85%, ${solid("-strong-fg")});
+  --ty-calendar-month-accent: ${color("-strong")};
+  --ty-calendar-month-selected-bg: ${solid("-strong")};
+  --ty-calendar-month-selected-color: ${solid("-strong-fg")};
+  --ty-calendar-month-selected-hover-bg: color-mix(in oklab, ${solid("-strong")} 85%, ${solid("-strong-fg")});
 }
 :host([flavor="${f}-"]) {
-  --calendar-month-accent: ${color("-soft")};
-  --calendar-month-selected-bg: ${solid("-soft")};
-  --calendar-month-selected-color: ${solid("-soft-fg")};
-  --calendar-month-selected-hover-bg: color-mix(in oklab, ${solid("-soft")} 85%, ${solid("-soft-fg")});
+  --ty-calendar-month-accent: ${color("-soft")};
+  --ty-calendar-month-selected-bg: ${solid("-soft")};
+  --ty-calendar-month-selected-color: ${solid("-soft-fg")};
+  --ty-calendar-month-selected-hover-bg: color-mix(in oklab, ${solid("-soft")} 85%, ${solid("-soft-fg")});
 }
 `;
 };
@@ -66,10 +66,10 @@ export const calendarMonthStyles = `
   border-radius: var(--ty-radius-md);
   font-family: inherit;
   user-select: none;
-  width: var(--calendar-width, fit-content);
+  width: var(--ty-calendar-grid-width, fit-content);
   /* Same public knob the nav reads — one value sizes the whole calendar. */
-  min-width: var(--ty-calendar-width, 280px);
-  max-width: var(--calendar-max-width, none);
+  min-width: var(--ty-calendar-grid-min-width, var(--ty-calendar-width, 280px));
+  max-width: var(--ty-calendar-grid-max-width, none);
 }
 
 /* Rows: header + 6 day rows */
@@ -141,14 +141,14 @@ export const calendarMonthStyles = `
    a ring; only Tab-in / arrow-key navigation does. */
 .calendar-day-cell:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--calendar-month-accent, var(--ty-color-primary));
+  box-shadow: 0 0 0 2px var(--ty-calendar-month-accent, var(--ty-color-primary));
 }
 
 /* Today: accent number plus a dot under it (built-in content only). The dot
    is currentColor, so it turns light on the selected fill. */
 .calendar-day-cell.today {
   background-color: var(--ty-calendar-today-bg, transparent);
-  color: var(--ty-calendar-today-color, var(--ty-calendar-today-accent, var(--calendar-month-accent, var(--ty-color-primary))));
+  color: var(--ty-calendar-today-color, var(--ty-calendar-today-accent, var(--ty-calendar-month-accent, var(--ty-color-primary))));
   border-color: var(--ty-calendar-today-border, transparent);
   font-weight: 600;
 }
@@ -205,15 +205,15 @@ export const calendarMonthStyles = `
    --ty-calendar-accent, then flavor, then primary. Hover darkens the fill
    and keeps the shape (no border swap). */
 .calendar-day-cell.selected {
-  background-color: var(--ty-calendar-selected-bg, var(--ty-calendar-accent, var(--calendar-month-selected-bg, var(--ty-solid-primary, var(--ty-color-primary)))));
-  color: var(--ty-calendar-selected-color, var(--calendar-month-selected-color, var(--ty-solid-primary-fg, white)));
+  background-color: var(--ty-calendar-selected-bg, var(--ty-calendar-accent, var(--ty-calendar-month-selected-bg, var(--ty-solid-primary, var(--ty-color-primary)))));
+  color: var(--ty-calendar-selected-color, var(--ty-calendar-month-selected-color, var(--ty-solid-primary-fg, white)));
   border-color: var(--ty-calendar-selected-border, transparent);
   font-weight: 600;
 }
 
 .calendar-day-cell.selected:hover {
-  background-color: var(--ty-calendar-selected-hover-bg, var(--calendar-month-selected-hover-bg, color-mix(in oklab, var(--ty-calendar-selected-bg, var(--ty-calendar-accent, var(--calendar-month-selected-bg, var(--ty-solid-primary, var(--ty-color-primary))))) 85%, var(--ty-calendar-selected-color, var(--calendar-month-selected-color, var(--ty-solid-primary-fg, white))))));
-  color: var(--ty-calendar-selected-color, var(--calendar-month-selected-color, var(--ty-solid-primary-fg, white)));
+  background-color: var(--ty-calendar-selected-hover-bg, var(--ty-calendar-month-selected-hover-bg, color-mix(in oklab, var(--ty-calendar-selected-bg, var(--ty-calendar-accent, var(--ty-calendar-month-selected-bg, var(--ty-solid-primary, var(--ty-color-primary))))) 85%, var(--ty-calendar-selected-color, var(--ty-calendar-month-selected-color, var(--ty-solid-primary-fg, white))))));
+  color: var(--ty-calendar-selected-color, var(--ty-calendar-month-selected-color, var(--ty-solid-primary-fg, white)));
   border-color: var(--ty-calendar-selected-hover-border, var(--ty-calendar-selected-border, transparent));
 }
 
@@ -223,7 +223,7 @@ export const calendarMonthStyles = `
 
 .calendar-size-sm {
   padding: 0.5rem;
-  min-width: var(--ty-calendar-width, 240px);
+  min-width: var(--ty-calendar-grid-min-width, var(--ty-calendar-width, 240px));
 }
 
 .calendar-size-sm .calendar-header-cell {
@@ -242,7 +242,7 @@ export const calendarMonthStyles = `
 
 .calendar-size-md {
   padding: 0.75rem;
-  min-width: var(--ty-calendar-width, 280px);
+  min-width: var(--ty-calendar-grid-min-width, var(--ty-calendar-width, 280px));
 }
 
 .calendar-size-md .calendar-header-cell {
@@ -261,7 +261,7 @@ export const calendarMonthStyles = `
 
 .calendar-size-lg {
   padding: 1rem;
-  min-width: var(--ty-calendar-width, 360px);
+  min-width: var(--ty-calendar-grid-min-width, var(--ty-calendar-width, 360px));
 }
 
 .calendar-size-lg .calendar-header-cell {

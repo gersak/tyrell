@@ -8,10 +8,10 @@ import { FLAVORS } from "../types/common.js";
 import { fieldSizeVars } from "./field-size.js";
 import { customScrollbarStyles } from "./custom-scrollbar.js";
 
-/* Flavor rules only set --select-accent (border), --select-accent-bold
-   (hover/open border), and --select-ring (open focus ring); the .select-stub
+/* Flavor rules only set --ty-select-accent (border), --ty-select-accent-bold
+   (hover/open border), and --ty-select-ring (open focus ring); the .select-stub
    rules below consume them. Doubles as the per-instance override API:
-   `ty-select { --select-accent: … }`. Neutral is skipped — it IS the default
+   `ty-select { --ty-select-accent: … }`. Neutral is skipped — it IS the default
    unstyled chrome (--ty-input-* tokens), same convention as
    ty-input/ty-date-picker. Fallback flavor `fb` is used for custom flavors
    so missing tokens degrade to neutral. */
@@ -26,25 +26,25 @@ const selectFlavor = (f: string, fb?: string, also = "") => {
         : `var(--ty-color-${f})`;
   return `
 :host([flavor="${f}"])${also} {
-  --select-accent: var(--ty-input-${f}-border, ${c("-soft")});
-  --select-accent-bold: ${c("")};
-  --select-ring: color-mix(in oklab, ${c("")} 15%, transparent);
+  --ty-select-accent: var(--ty-input-${f}-border, ${c("-soft")});
+  --ty-select-accent-bold: ${c("")};
+  --ty-select-ring: color-mix(in oklab, ${c("")} 15%, transparent);
 }
 :host([flavor="${f}+"]) {
-  --select-accent: ${c("")};
-  --select-accent-bold: ${c("-strong")};
-  --select-ring: color-mix(in oklab, ${c("-strong")} 15%, transparent);
+  --ty-select-accent: ${c("")};
+  --ty-select-accent-bold: ${c("-strong")};
+  --ty-select-ring: color-mix(in oklab, ${c("-strong")} 15%, transparent);
 }
 :host([flavor="${f}-"]) {
-  --select-accent: ${c("-faint")};
-  --select-accent-bold: ${c("-soft")};
-  --select-ring: color-mix(in oklab, ${c("-soft")} 15%, transparent);
+  --ty-select-accent: ${c("-faint")};
+  --ty-select-accent-bold: ${c("-soft")};
+  --ty-select-ring: color-mix(in oklab, ${c("-soft")} 15%, transparent);
 }
 `;
 };
 
 /* An error looks like flavor="danger" whatever the flavor: the same rule,
-   so page-level --select-accent* still win. Its (0,3,0) beats every flavor
+   so page-level --ty-select-accent* still win. Its (0,3,0) beats every flavor
    rule's (0,2,0), custom ones adopted later included. Nothing is written on
    the host to get there; `error` is matched as the attribute TyComponent
    always reflects it to. Same as ty-input. */
@@ -59,7 +59,7 @@ ${fieldSizeVars}
   display: block;
   width: 100%;
   font-family: inherit;
-  --mobile-border-color: var(--ty-border, #5858587d);
+  --ty-dropdown-mobile-border: var(--ty-border, #5858587d);
 }
 
 /* compact is a toolbar/filter-bar trigger — it must hug its own content so
@@ -82,14 +82,14 @@ ${fieldSizeVars}
 
 .dropdown-dialog {
   position: fixed;
-  width: var(--dropdown-width, 200px);
+  width: var(--ty-dropdown-width, 200px);
   max-width: 100vw;
   margin: 0;
   padding: 0;
   border: none;
   background: transparent;
   box-sizing: border-box;
-  padding: var(--dropdown-padding, 20px);
+  padding: var(--ty-dropdown-padding, 20px);
   /* Modal handles z-index automatically */
 
   opacity: 0;
@@ -116,13 +116,13 @@ ${fieldSizeVars}
 }
 
 .dropdown-dialog.position-below {
-  left: var(--dropdown-x);
-  top: var(--dropdown-y);
+  left: var(--ty-dropdown-x, auto);
+  top: var(--ty-dropdown-y, auto);
 }
 
 .dropdown-dialog.position-above {
-  left: var(--dropdown-x);
-  bottom: var(--dropdown-y);
+  left: var(--ty-dropdown-x, auto);
+  bottom: var(--ty-dropdown-y, auto);
   top: auto;
   flex-direction: column-reverse;
   translate: 0 6px;
@@ -198,9 +198,9 @@ ${fieldSizeVars}
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  background: var(--input-bg, var(--ty-input-bg));
-  color: var(--input-color, var(--ty-input-color));
-  border: 1px solid var(--input-border, var(--ty-input-border));
+  background: var(--ty-input-bg);
+  color: var(--ty-input-color);
+  border: 1px solid var(--ty-input-border);
   border-radius: var(--ty-radius-md);
   font-family: inherit;
   font-size: var(--ty-font-sm);
@@ -215,19 +215,19 @@ ${fieldSizeVars}
 }
 
 .dropdown-search-input:focus {
-  border-color: var(--input-border-focus, var(--ty-input-border-focus));
-  box-shadow: 0 0 0 3px var(--input-shadow-focus, var(--ty-input-shadow-focus));
+  border-color: var(--ty-input-border-focus);
+  box-shadow: 0 0 0 3px var(--ty-input-shadow-focus);
 }
 
 .dropdown-search-input:disabled {
-  background-color: var(--input-disabled-bg, var(--ty-input-disabled-bg));
-  color: var(--input-disabled-color, var(--ty-input-disabled-color));
+  background-color: var(--ty-input-disabled-bg);
+  color: var(--ty-input-disabled-color);
   cursor: not-allowed;
   opacity: 0.6;
 }
 
 .dropdown-search-input::placeholder {
-  color: var(--input-placeholder, var(--ty-input-placeholder));
+  color: var(--ty-input-placeholder);
 }
 
 .dropdown-search-chevron {
@@ -237,7 +237,7 @@ ${fieldSizeVars}
   transform: translateY(-50%);
   width: 1rem;
   height: 1rem;
-  color: var(--input-placeholder, var(--ty-input-placeholder));
+  color: var(--ty-input-placeholder);
   transition: var(--ty-transition-transform);
   pointer-events: none;
 }
@@ -260,9 +260,9 @@ ${fieldSizeVars}
   padding: 0 2.5rem 0 0.75rem;
   transition: var(--ty-transition-all), opacity 0.2s ease;
   outline: none;
-  background: var(--input-bg, var(--ty-input-bg));
-  color: var(--input-color, var(--ty-input-color));
-  border: 1px solid var(--select-accent, var(--input-border, var(--ty-input-border)));
+  background: var(--ty-input-bg);
+  color: var(--ty-input-color);
+  border: 1px solid var(--ty-select-accent, var(--ty-input-border));
   border-radius: var(--ty-radius-md);
   font-family: inherit;
   font-size: var(--ty-field-font);
@@ -285,12 +285,12 @@ ${fieldSizeVars}
 }
 
 .select-stub:hover {
-  border-color: var(--select-accent-bold, var(--input-border-hover, var(--ty-input-border-hover)));
+  border-color: var(--ty-select-accent-bold, var(--ty-input-border-hover));
 }
 
 .select-stub[disabled] {
-  background-color: var(--input-disabled-bg, var(--ty-input-disabled-bg));
-  color: var(--input-disabled-color, var(--ty-input-disabled-color));
+  background-color: var(--ty-input-disabled-bg);
+  color: var(--ty-input-disabled-color);
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -314,8 +314,8 @@ ${fieldSizeVars}
 .dropdown-wrapper:has(.dropdown-chevron.open):not(:has(.dropdown-search-input:focus)) .select-stub:not(.custom-trigger),
 .select-stub:focus,
 .select-stub:focus-visible {
-  border-color: var(--select-accent-bold, var(--input-border-focus, var(--ty-input-border-focus)));
-  box-shadow: 0 0 0 3px var(--select-ring, var(--input-shadow-focus, var(--ty-input-shadow-focus)));
+  border-color: var(--ty-select-accent-bold, var(--ty-input-border-focus));
+  box-shadow: 0 0 0 3px var(--ty-select-ring, var(--ty-input-shadow-focus));
 }
 
 /* Custom trigger (slot="trigger"): setupTriggerSlot() toggles this class when
@@ -340,7 +340,7 @@ ${fieldSizeVars}
 /* The stub only takes focus when the trigger can't (a plain ty-tag, a span):
    then it is the tab stop, and a keyboard user must see it. */
 .select-stub.custom-trigger:focus-visible {
-  outline: 2px solid var(--select-accent-bold, var(--ty-input-border-focus, var(--ty-color-primary, currentColor)));
+  outline: 2px solid var(--ty-select-accent-bold, var(--ty-input-border-focus, var(--ty-color-primary, currentColor)));
   outline-offset: 2px;
   border-radius: var(--ty-radius-md);
 }
@@ -385,7 +385,7 @@ ${fieldSizeVars}
   transform: translateY(-50%);
   width: 1rem;
   height: 1rem;
-  color: var(--input-placeholder, var(--ty-input-placeholder));
+  color: var(--ty-input-placeholder);
   transition: var(--ty-transition-transform);
   pointer-events: none;
 }
@@ -405,7 +405,7 @@ ${fieldSizeVars}
    flex-basis:auto) is the wrap bug that fix exists to prevent; leaving it
    here would silently reintroduce it if the specific rule ever moved. */
 .dropdown-placeholder {
-  color: var(--input-placeholder, var(--ty-input-placeholder, #9ca3af));
+  color: var(--ty-input-placeholder, #9ca3af);
   font-size: var(--ty-field-font);
   line-height: var(--ty-field-leading);
   letter-spacing: var(--ty-field-tracking);
@@ -682,7 +682,7 @@ ${fieldSizeVars}
   background: var(--ty-surface-floating);
   color: var(--ty-text);
   border: 2px solid;
-  border-color: var(--mobile-border-color);
+  border-color: var(--ty-dropdown-mobile-border);
   border-radius: var(--ty-radius-md);
   font-family: inherit;
   font-size: var(--ty-font-sm);
@@ -708,7 +708,7 @@ ${fieldSizeVars}
   position: relative;
   display: flex;
   flex-direction: column;
-  height: var(--body-height, 350px);
+  height: var(--ty-dropdown-body-height, 350px);
   max-height: 350px;
   overflow: hidden;
   background: var(--ty-surface-floating);
@@ -717,7 +717,7 @@ ${fieldSizeVars}
     0 20px 25px -5px rgba(0, 0, 0, 0.1),
     0 10px 10px -5px rgba(0, 0, 0, 0.04);
   border: 2px solid;
-  border-color: var(--mobile-border-color);
+  border-color: var(--ty-dropdown-mobile-border);
 }
 
 /* Section headers are labels, not buttons */
@@ -1000,7 +1000,7 @@ ${fieldSizeVars}
   flex-shrink: 0;
   animation: ty-select-spin 0.7s linear infinite;
   /* Active-state indicator — full accent, not the soft resting shade */
-  color: var(--select-accent-bold, var(--ty-color-primary));
+  color: var(--ty-select-accent-bold, var(--ty-color-primary));
 }
 
 .dropdown-loading-spinner svg {
@@ -1024,7 +1024,7 @@ ${fieldSizeVars}
 
 ${customScrollbarStyles}
 
-/* Flavor variants set --select-accent*, consumed above */
+/* Flavor variants set --ty-select-accent*, consumed above */
 ${FLAVORS.filter((f) => f !== "neutral").map((f) => selectFlavor(f, undefined, f === "danger" ? errorLook : "")).join("")}
 `;
 

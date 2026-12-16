@@ -33,6 +33,9 @@ export interface TyDatePickerProps extends Omit<React.HTMLAttributes<HTMLElement
 
   /** Error message shown under the field — also applies danger styling */
   error?: string;
+
+  /** Your own rule, run on every change after `required`: return a message to fail the field, '' to pass. `value` is the element's `.value` ('' when empty). Set as a property. */
+  validate?: (value: string, validity: Readonly<Record<string, boolean>>) => string | null | undefined | void;
   
   /** Field size — the ladder shared by every field component
    *  (styles/field-size.ts). Defaults to 'sm'. */
@@ -114,9 +117,16 @@ export const TyDatePicker = React.forwardRef<TyDatePickerElement, TyDatePickerPr
     onChange,
     onOpen,
     onClose,
+    validate,
     ...props 
   }, ref) => {
     const elementRef = useRef<TyDatePickerElement>(null);
+
+    // A function can't be an attribute: set it as the element's property.
+    useEffect(() => {
+      const element = elementRef.current as any;
+      if (element) element.validate = validate ?? null;
+    }, [validate]);
     // Epoch milliseconds go to the element as an ISO instant: React 18 writes
     // the attribute, where a digit string is no date. NaN clears.
     const elementValue = typeof value === 'number'

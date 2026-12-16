@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+API names fixed for 1.0. Old names keep working until 2.0, except the CSS variables.
+
+### Changed
+
+- **Breaking: component CSS variables take the `--ty-` prefix**, like the rest: `--ty-tag-bg`, `--ty-tag-color`, `--ty-tag-border-color`, `--ty-input-accent`, `--ty-input-accent-bold`, `--ty-input-ring`, `--ty-date-picker-accent`, `--ty-date-picker-accent-bold`, `--ty-date-picker-ring`, `--ty-copy-color`, `--ty-copy-color-hover`, `--ty-copy-bg-hover`, `--ty-checkbox-color`, `--ty-checkbox-color-off`, `--ty-checkbox-ring`, `--ty-switch-track`, `--ty-radio-color`, `--ty-calendar-month-accent`, `--ty-calendar-month-selected-bg`, `--ty-calendar-month-selected-color`, `--ty-calendar-month-selected-hover-bg`, `--ty-select-accent`, `--ty-select-accent-bold`, `--ty-select-ring`, `--ty-radio-ring-off`, `--ty-radio-ring-off-hover`, `--ty-checkbox-hover-bg`, `--ty-checkbox-color-off-hover`. Unprefixed, an app's own `--input-accent` on `:root` restyled every default `ty-input`. The old names have no fallback (each flavor sets the variable on the element, so a fallback would be ignored there or bring the clash back): rename them in your CSS.
+- **Breaking: the per-field `--input-*` overrides are gone; set the theme token on the field instead.** `ty-input { --input-bg: … }` becomes `ty-input { --ty-input-bg: … }`, and the same for `--input-color`, `--input-border`, `--input-border-hover`, `--input-border-focus`, `--input-shadow-focus`, `--input-placeholder`, `--input-disabled-bg`, `--input-disabled-border` and `--input-disabled-color` (also on `ty-textarea`, `ty-select`, `ty-date-picker`, `ty-copy`). Each was only a second name in front of its `--ty-input-*` token, and an app's own `--input-bg` on `:root` restyled every field. React `TyInput`'s `style` type lists the new names.
+- Custom properties the components set for themselves (popup and dropdown position, calendar and navigation widths, tab fades, scroll height) also take the `--ty-` prefix, so every custom property Tyrell reads now starts with `--ty-`. They were never documented, but an app's own `--calendar-width`, `--nav-width`, `--popup-padding` or `--body-height` on `:root` resized or restyled components.
+- `ty-select`: `no-search` (React `noSearch`) replaces `not-searchable`, matching `no-clear`, `no-backdrop` and the other `no-` attributes. `not-searchable` still works.
+- React: `TyWizard` `onChange` replaces `onStepChange` (like `TyTabs` and `TySortable`), `TyTag` `onDismiss` replaces `onTagDismiss` (the event is `dismiss`). The old props still work.
+- Typings no longer list members Tyrell's elements use among themselves (`ty-tab` `setPanelLabel`, `setShown`, `resetScroll`; `ty-step` `resetScroll`; `ty-radio` `setTabStop`; `ty-sortable` `_announce`, `_itemFrom`, `_states`). `ty-date-picker` `handleTimeInputChange` is private.
+
+### Added
+
+- `ty-select`, `ty-date-picker`: `validate` property (React prop), same as on `ty-input`. `value` is the element's `.value`: comma-joined for `multiple`, `''` for an empty picker.
+
+### Fixed
+
+- `ty-calendar-month`: `minWidth` did nothing (it set a variable no rule read). It now sets the grid's min-width, ahead of `--ty-calendar-width`.
+
 ## [1.0.0-rc.23] - 2026-12-16
 
 ### Added

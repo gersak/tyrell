@@ -7,9 +7,9 @@ type ShadedFlavor = BuiltinFlavor | `${BuiltinFlavor}+` | `${BuiltinFlavor}-`;
 
 // CSS custom properties that cascade into the shadow DOM for full color control
 export interface TyTagCSSProperties extends React.CSSProperties {
-  '--tag-bg'?: string;
-  '--tag-color'?: string;
-  '--tag-border-color'?: string;
+  '--ty-tag-bg'?: string;
+  '--ty-tag-color'?: string;
+  '--ty-tag-border-color'?: string;
 }
 
 export interface TyTagProps extends Omit<React.HTMLAttributes<HTMLElement>, 'style' | 'onClick'> {
@@ -24,30 +24,32 @@ export interface TyTagProps extends Omit<React.HTMLAttributes<HTMLElement>, 'sty
   style?: TyTagCSSProperties;
   // click is a composed CustomEvent from the web component — React's onClick picks it up
   onClick?: (event: CustomEvent) => void;
+  /** The tag's × was pressed (`dismiss`) */
+  onDismiss?: (event: CustomEvent) => void;
+  /** @deprecated Use `onDismiss`. Works until 2.0. */
   onTagDismiss?: (event: CustomEvent) => void;
   children?: React.ReactNode;
 }
 
 export const TyTag = React.forwardRef<HTMLElement, TyTagProps>(
-  ({ children, onClick, onTagDismiss, noPill, clickable, dismissible, disabled, ...props }, ref) => {
+  ({ children, onClick, onDismiss, onTagDismiss, noPill, clickable, dismissible, disabled, ...props }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
 
     const handleDismiss = useCallback((event: CustomEvent) => {
-      if (onTagDismiss) {
-        onTagDismiss(event);
-      }
-    }, [onTagDismiss]);
+      onDismiss?.(event);
+      onTagDismiss?.(event);
+    }, [onDismiss, onTagDismiss]);
 
     // dismiss is a custom event — React doesn't know about it, so we need a manual listener
     useEffect(() => {
       const element = elementRef.current;
-      if (!element || !onTagDismiss) return;
+      if (!element || !(onDismiss || onTagDismiss)) return;
 
       element.addEventListener('dismiss', handleDismiss as EventListener);
       return () => {
         element.removeEventListener('dismiss', handleDismiss as EventListener);
       };
-    }, [handleDismiss, onTagDismiss]);
+    }, [handleDismiss, onDismiss, onTagDismiss]);
 
     useEffect(() => {
       if (ref && elementRef.current) {

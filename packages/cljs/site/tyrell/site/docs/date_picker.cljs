@@ -331,7 +331,8 @@ picker.addEventListener('close', () => track('picker-close'));"]
         [:ty-calendar {:value (near-today)}]])))
 
    (api-section
-    {:properties validation-properties
+    {:properties (into [["validate" "(value, validity) => string" "Your own rule, run on every change after required. A message fails the field and shows under it; '' passes. value is .value ('' when empty)."]]
+                       validation-properties)
      :attributes ["Value"
                   ["value" "string" "\"\"" "The selected date. Reads YYYY-MM-DD, YYYY-MM-DDTHH:mm (local) or an ISO instant. Holds what the form submits: a UTC instant (date-only: when the day starts in the browser's timezone), or with native YYYY-MM-DD / YYYY-MM-DDTHH:mm. null when empty."]
                   ["label" "string" "Label shown above the field."]

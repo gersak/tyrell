@@ -283,3 +283,26 @@ describe('ty-calendar-month — min/max as instants', () => {
     expect(disabledDays).to.deep.equal([1, 2, 3, 4, 5, 6, 7, 8, 9, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]);
   });
 });
+
+describe('ty-calendar-month width props', () => {
+  it('minWidth sizes the grid, and an app\'s own --calendar-width / --calendar-max-width don\'t leak in', async () => {
+    const wrap = await fixture(html`
+      <div style="--calendar-width: 50px; --calendar-max-width: 50px">
+        <ty-calendar-month></ty-calendar-month>
+      </div>`);
+    const el = wrap.querySelector('ty-calendar-month') as any;
+    el.displayYear = YEAR;
+    el.displayMonth = MONTH;
+    await nextFrame();
+    const grid = () => getComputedStyle(el.shadowRoot.querySelector('.calendar-flex-container'));
+    expect(grid().maxWidth, 'inherited --calendar-max-width ignored').to.equal('none');
+    expect(parseFloat(grid().width), 'inherited --calendar-width ignored').to.be.greaterThan(200);
+
+    el.minWidth = '400px';
+    await nextFrame();
+    expect(grid().minWidth).to.equal('400px');
+    el.minWidth = undefined;
+    await nextFrame();
+    expect(grid().minWidth).to.equal('280px');
+  });
+});

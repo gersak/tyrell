@@ -180,16 +180,16 @@ field.addEventListener('copy-error', (e) => {
       :lang "css"
       :description [:span "The field rides " [:code "--ty-input-*"] "; the icon has its own three variables."]
       :code "ty-copy.brand {
-  --copy-color: #fb923c;
-  --copy-color-hover: #fdba74;
-  --copy-bg-hover: #431407;
+  --ty-copy-color: #fb923c;
+  --ty-copy-color-hover: #fdba74;
+  --ty-copy-bg-hover: #431407;
   --ty-input-border: #7c2d12;
 }"}
      [:div {:style {:width "100%" :max-width "340px"}}
       [:ty-copy {:label "Webhook secret" :format "code" :value "whsec_4f9a2c81e7"
-                 :style {"--copy-color" "#fb923c"
-                         "--copy-color-hover" "#fdba74"
-                         "--copy-bg-hover" "#431407"
+                 :style {"--ty-copy-color" "#fb923c"
+                         "--ty-copy-color-hover" "#fdba74"
+                         "--ty-copy-bg-hover" "#431407"
                          "--ty-input-border" "#7c2d12"}}]]))
 
    (api-section
@@ -208,6 +208,6 @@ field.addEventListener('copy-error', (e) => {
               ["copy-error" "{error}" "Clipboard API and the execCommand fallback both failed."]]
      :keyboard [["Tab" "Focus the copy button."]
                 ["Enter / Space" "Copy."]]
-     :css-vars [["--copy-color / -color-hover" "Copy icon."]
-                ["--copy-bg-hover" "Icon button hover fill."]
+     :css-vars [["--ty-copy-color / -color-hover" "Copy icon."]
+                ["--ty-copy-bg-hover" "Icon button hover fill."]
                 ["--ty-input-bg / -border / -color" "The field, shared with ty-input."]]})))

@@ -29,7 +29,7 @@ import {
   isCustomScrollbarEnabled,
 } from "../utils/custom-scrollbar.js";
 import { REQUIRED_ICON_SVG } from "../utils/icons.js";
-import { nativeMessage } from "../utils/validity.js";
+import { nativeMessage, withValidator, type Validator } from "../utils/validity.js";
 
 /** Ids for labels, listboxes and the scroll lock. */
 let selectCount = 0;
@@ -267,8 +267,14 @@ export class TySelect extends TyComponent<SelectState> {
       coerce: (v: any) => (v === "slug" ? "slug" : "none"),
     },
     // The search row appears once the list is long enough to scroll
-    // (SEARCH_AUTO_THRESHOLD); not-searchable turns it off. external-search
+    // (SEARCH_AUTO_THRESHOLD); no-search turns it off. external-search
     // and allow-create keep it on: the input is their mechanism.
+    noSearch: {
+      type: "boolean" as const,
+      visual: true,
+      default: false,
+    },
+    // Old name of no-search, kept working until 2.0.
     notSearchable: {
       type: "boolean" as const,
       visual: true,
@@ -715,10 +721,10 @@ export class TySelect extends TyComponent<SelectState> {
     const y = (positionBelow ? pos.topY : pos.bottomY) - wrapPadding;
     const width = popupWidth + wrapPadding + wrapPadding;
 
-    dialog.style.setProperty("--dropdown-x", `${x}px`);
-    dialog.style.setProperty("--dropdown-y", `${y}px`);
-    dialog.style.setProperty("--dropdown-width", `${width}px`);
-    dialog.style.setProperty("--dropdown-padding", `${wrapPadding}px`);
+    dialog.style.setProperty("--ty-dropdown-x", `${x}px`);
+    dialog.style.setProperty("--ty-dropdown-y", `${y}px`);
+    dialog.style.setProperty("--ty-dropdown-width", `${width}px`);
+    dialog.style.setProperty("--ty-dropdown-padding", `${wrapPadding}px`);
 
     dialog.classList.toggle("position-below", positionBelow);
     dialog.classList.toggle("position-above", !positionBelow);
@@ -1487,16 +1493,30 @@ export class TySelect extends TyComponent<SelectState> {
       this.applyValidity({});
       return;
     }
-    if (this.required && this.getSelectedValues().length === 0) {
-      const stub = this.shadowRoot?.querySelector(".select-stub") as HTMLElement | null;
-      this.applyValidity(
-        { valueMissing: true },
-        nativeMessage("select", { required: true, multiple: this.multiple }),
-        stub ?? undefined,
-      );
-    } else {
-      this.applyValidity({});
-    }
+    const stub = this.shadowRoot?.querySelector(".select-stub") as HTMLElement | null;
+    const missing = this.required && this.getSelectedValues().length === 0;
+    // The built-in result, then the `validate` function over it.
+    const result = withValidator(
+      this._validate,
+      this.value,
+      missing ? { valueMissing: true } : {},
+      missing ? nativeMessage("select", { required: true, multiple: this.multiple }) : undefined,
+    );
+    this.applyValidity(result.flags, result.message, stub ?? undefined);
+  }
+
+  private _validate: Validator | null = null;
+
+  /** Your own rule, run after `required` on every change: return a message to
+   *  fail the field, '' to pass. `value` is what `.value` returns (comma-joined
+   *  for `multiple`). See utils/validity.ts withValidator. */
+  get validate(): Validator | null {
+    return this._validate;
+  }
+
+  set validate(fn: Validator | null) {
+    this._validate = typeof fn === "function" ? fn : null;
+    this.updateValidity();
   }
 
   /**
@@ -1843,13 +1863,13 @@ export class TySelect extends TyComponent<SelectState> {
 
   /**
    * Should the popup show a search row? external-search/allow-create pin it
-   * on (the input is the only way to get a query out at all), not-searchable
+   * on (the input is the only way to get a query out at all), no-search
    * forces it off, and otherwise it follows the list: shown once there are
    * more options than fit without scrolling.
    */
   private shouldShowSearch(): boolean {
     if (this.externalSearch || this.allowCreate) return true;
-    if (this.notSearchable) return false;
+    if (this.noSearch || this.notSearchable) return false;
     return this.getTagElements().length > SEARCH_AUTO_THRESHOLD;
   }
 
@@ -2019,6 +2039,15 @@ export class TySelect extends TyComponent<SelectState> {
     this.setProperty("error", value);
   }
 
+  get noSearch(): boolean {
+    return this.getProperty("noSearch");
+  }
+
+  set noSearch(value: boolean) {
+    this.setProperty("noSearch", value);
+  }
+
+  /** @deprecated Use `noSearch` (`no-search`). Works until 2.0. */
   get notSearchable(): boolean {
     return this.getProperty("notSearchable");
   }

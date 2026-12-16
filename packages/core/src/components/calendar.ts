@@ -1004,7 +1004,7 @@ export class TyCalendar extends HTMLElement {
     grid.setAttribute('role', 'grid');
     grid.setAttribute('aria-label', String(displayYear));
     if (this._dayGridHeight) grid.style.minHeight = `${this._dayGridHeight}px`;
-    if (this._width) grid.style.setProperty('--calendar-width', this._width);
+    if (this._width) grid.style.setProperty('--ty-calendar-grid-width', this._width);
 
     for (let month = 1; month <= 12; month++) {
       const idx = TyCalendar.monthIndex(displayYear, month);

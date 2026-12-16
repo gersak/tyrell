@@ -418,11 +418,11 @@ describe('ty-select flavor', () => {
     expect(borderColor(el)).to.equal(BRAND);
   });
 
-  it('page-level --select-accent overrides a flavor (escape hatch)', async () => {
+  it('page-level --ty-select-accent overrides a flavor (escape hatch)', async () => {
     document.documentElement.style.setProperty('--ty-color-brand', BRAND);
     const wrap = await fixture(html`
       <div>
-        <style>ty-select[flavor="brand"] { --select-accent: rgb(9, 9, 9); }</style>
+        <style>ty-select[flavor="brand"] { --ty-select-accent: rgb(9, 9, 9); }</style>
         <ty-select flavor="brand"></ty-select>
       </div>
     `);
@@ -479,7 +479,7 @@ describe('ty-select open-state ring', () => {
 
   it('keeps its own open-state ring when the select is not searchable', async () => {
     const el = (await fixture(html`
-      <ty-select flavor="success" not-searchable>
+      <ty-select flavor="success" no-search>
         <ty-option value="a">A</ty-option>
       </ty-select>
     `)) as any;
@@ -514,7 +514,7 @@ describe('ty-select count badge follows flavor', () => {
     const badge = el.shadowRoot.querySelector('.select-count') as HTMLElement;
     const cs = getComputedStyle(badge);
     expect(cs.backgroundColor, 'badge bg does not use fixed primary').to.not.include('1, 2, 3');
-    // badge text = --select-accent-bold = the flavor's base color (the
+    // badge text = --ty-select-accent-bold = the flavor's base color (the
     // "active" step of the rest→hover/focus emphasis ladder)
     expect(cs.color, 'badge text uses the danger flavor').to.equal('rgb(7, 8, 9)');
     document.documentElement.style.removeProperty('--ty-color-danger');
@@ -588,9 +588,9 @@ describe('ty-select allow-create', () => {
     await tick();
   };
 
-  it('keeps the search row on even with not-searchable set', async () => {
+  it('keeps the search row on even with no-search set', async () => {
     const el = (await fixture(html`
-      <ty-select allow-create not-searchable><ty-option value="a">A</ty-option></ty-select>
+      <ty-select allow-create no-search><ty-option value="a">A</ty-option></ty-select>
     `)) as any;
     const stub = el.shadowRoot.querySelector('.select-stub') as HTMLElement;
     stub.click();
@@ -1187,9 +1187,9 @@ describe('ty-select popup search — on by default & no-results', () => {
     el.remove();
   });
 
-  it('not-searchable is the single opt-out, even past the threshold', async () => {
+  it('no-search is the single opt-out, even past the threshold', async () => {
     const el = document.createElement('ty-select') as any;
-    el.setAttribute('not-searchable', '');
+    el.setAttribute('no-search', '');
     el.appendChild(makeOptions(10));
     document.body.appendChild(el);
     await tick();
@@ -1198,9 +1198,9 @@ describe('ty-select popup search — on by default & no-results', () => {
     el.remove();
   });
 
-  it('not-searchable cannot override external-search or allow-create', async () => {
+  it('no-search cannot override external-search or allow-create', async () => {
     const elExternal = document.createElement('ty-select') as any;
-    elExternal.setAttribute('not-searchable', '');
+    elExternal.setAttribute('no-search', '');
     elExternal.setAttribute('external-search', '');
     elExternal.appendChild(makeOptions(2));
     document.body.appendChild(elExternal);
@@ -1212,7 +1212,7 @@ describe('ty-select popup search — on by default & no-results', () => {
     elExternal.remove();
 
     const elCreate = document.createElement('ty-select') as any;
-    elCreate.setAttribute('not-searchable', '');
+    elCreate.setAttribute('no-search', '');
     elCreate.setAttribute('allow-create', '');
     elCreate.appendChild(makeOptions(2));
     document.body.appendChild(elCreate);
@@ -1224,23 +1224,34 @@ describe('ty-select popup search — on by default & no-results', () => {
     elCreate.remove();
   });
 
-  it('the notSearchable property round-trips and toggles the row live', async () => {
+  it('not-searchable, the old name, still turns the row off', async () => {
+    const el = document.createElement('ty-select') as any;
+    el.setAttribute('not-searchable', '');
+    el.appendChild(makeOptions(10));
+    document.body.appendChild(el);
+    await tick();
+    expect(el.notSearchable).to.be.true;
+    expect((el.shadowRoot.querySelector('.dropdown-header') as HTMLElement).hidden).to.be.true;
+    el.remove();
+  });
+
+  it('the noSearch property round-trips and toggles the row live', async () => {
     const el = document.createElement('ty-select') as any;
     el.appendChild(makeOptions(12));
     document.body.appendChild(el);
     await tick();
 
-    expect(el.notSearchable).to.be.false;
+    expect(el.noSearch).to.be.false;
     expect(el.shadowRoot.querySelector('.dropdown-header').hidden, 'past the threshold').to.be.false;
 
-    el.notSearchable = true;
+    el.noSearch = true;
     await tick();
-    expect(el.hasAttribute('not-searchable')).to.be.true;
+    expect(el.hasAttribute('no-search')).to.be.true;
     expect(el.shadowRoot.querySelector('.dropdown-header').hidden).to.be.true;
 
-    el.notSearchable = false;
+    el.noSearch = false;
     await tick();
-    expect(el.hasAttribute('not-searchable')).to.be.false;
+    expect(el.hasAttribute('no-search')).to.be.false;
     expect(el.shadowRoot.querySelector('.dropdown-header').hidden).to.be.false;
     el.remove();
   });
@@ -2671,9 +2682,9 @@ describe('ty-select error look (flavor="danger" whatever the flavor, flavor unto
     const badge = getComputedStyle(root.querySelector('.select-count'));
     const spinner = getComputedStyle(root.querySelector('.dropdown-loading-spinner'));
     return [
-      stub.getPropertyValue('--select-accent'),
-      stub.getPropertyValue('--select-accent-bold'),
-      stub.getPropertyValue('--select-ring'),
+      stub.getPropertyValue('--ty-select-accent'),
+      stub.getPropertyValue('--ty-select-accent-bold'),
+      stub.getPropertyValue('--ty-select-ring'),
       badge.color,
       badge.backgroundColor,
       spinner.color,
@@ -2783,11 +2794,11 @@ describe('ty-select error look (flavor="danger" whatever the flavor, flavor unto
       await tick();
       return seen;
     };
-    const [danger, plain] = await selects(tag('danger', ' not-searchable error="x"') + tag(null, ' not-searchable'));
+    const [danger, plain] = await selects(tag('danger', ' no-search error="x"') + tag(null, ' no-search'));
     const dangerRing = await openRing(danger);
     expect(dangerRing !== await openRing(plain), 'not the neutral ring').to.equal(true);
     for (const flavor of ANY_FLAVOR) {
-      const [el] = await selects(tag(flavor, ' not-searchable error="x"'));
+      const [el] = await selects(tag(flavor, ' no-search error="x"'));
       expect(await openRing(el), String(flavor)).to.equal(dangerRing);
     }
   });
@@ -2826,9 +2837,9 @@ describe('ty-select error look (flavor="danger" whatever the flavor, flavor unto
     }
   });
 
-  it('any flavor: a page-level --select-accent* override shows on the error as on flavor="danger"', async () => {
+  it('any flavor: a page-level --ty-select-accent* override shows on the error as on flavor="danger"', async () => {
     const style = document.createElement('style');
-    style.textContent = 'ty-select.ov { --select-accent: rgb(7, 7, 7); --select-accent-bold: rgb(8, 8, 8); --select-ring: rgb(9, 9, 9); }';
+    style.textContent = 'ty-select.ov { --ty-select-accent: rgb(7, 7, 7); --ty-select-accent-bold: rgb(8, 8, 8); --ty-select-ring: rgb(9, 9, 9); }';
     document.head.append(style);
     try {
       for (const flavor of ANY_FLAVOR) {
@@ -3243,5 +3254,48 @@ describe('ty-select slot="trigger" focus', () => {
     `)) as any;
     await tick();
     expect(stub(el).tabIndex).to.equal(-1);
+  });
+});
+
+describe('ty-select — validate', () => {
+  it('a returned message fails the field and blocks the form; "" passes', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form><ty-select name="plan" value="free">
+        <ty-option value="free">Free</ty-option>
+        <ty-option value="team">Team</ty-option>
+      </ty-select></form>`);
+    const el = form.querySelector('ty-select') as any;
+    el.validate = (v: string) => (v === 'free' ? 'Pick a paid plan' : '');
+    expect(el.validity.customError).to.equal(true);
+    expect(el.validationMessage).to.equal('Pick a paid plan');
+    expect(form.checkValidity()).to.equal(false);
+    el.value = 'team';
+    await new Promise((r) => requestAnimationFrame(r));
+    expect(el.validity.valid).to.equal(true);
+    el.validate = null;
+    el.value = 'free';
+    await new Promise((r) => requestAnimationFrame(r));
+    expect(el.validity.valid, 'rule removed').to.equal(true);
+  });
+
+  it('sees required as valueMissing, and multiple as the comma-joined value', async () => {
+    const el = (await fixture(html`
+      <ty-select multiple required>
+        <ty-option value="a">A</ty-option>
+        <ty-option value="b">B</ty-option>
+        <ty-option value="c">C</ty-option>
+      </ty-select>`)) as any;
+    let seen: any;
+    let value = '';
+    el.validate = (v: string, validity: any) => { seen = validity; value = v; return v.split(',').length > 2 ? 'Pick at most two' : ''; };
+    expect(seen.valueMissing).to.equal(true);
+    expect(el.validity.valueMissing, 'built-in still fails').to.equal(true);
+    el.value = 'a,b,c';
+    await new Promise((r) => requestAnimationFrame(r));
+    expect(value).to.equal('a,b,c');
+    expect(el.validationMessage).to.equal('Pick at most two');
+    el.value = 'a,b';
+    await new Promise((r) => requestAnimationFrame(r));
+    expect(el.validity.valid).to.equal(true);
   });
 });

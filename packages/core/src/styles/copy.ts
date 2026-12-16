@@ -6,8 +6,8 @@
 
 import { FLAVORS } from "../types/common.js";
 
-/* Flavor rules only set --copy-color (button), --copy-color-hover, and
-   --copy-bg-hover (wrapper hover); the base rules below consume them.
+/* Flavor rules only set --ty-copy-color (button), --ty-copy-color-hover, and
+   --ty-copy-bg-hover (wrapper hover); the base rules below consume them.
    Doubles as the per-instance override API. Fallback flavor `fb` is used
    for custom flavors so missing tokens degrade to neutral. */
 const copyFlavor = (f: string, fb?: string) => {
@@ -20,9 +20,9 @@ const copyFlavor = (f: string, fb?: string) => {
       ? `var(--ty-bg-${f}${s}, var(--ty-bg-${fb}${s}))`
       : `var(--ty-bg-${f}${s})`;
   return `
-:host([flavor="${f}"])  { --copy-color: ${c("")}; --copy-color-hover: ${c("-strong")}; --copy-bg-hover: ${bg("-soft")}; }
-:host([flavor="${f}+"]) { --copy-color: ${c("-strong")}; --copy-color-hover: ${c("-strong")}; --copy-bg-hover: ${bg("-soft")}; }
-:host([flavor="${f}-"]) { --copy-color: ${c("-soft")}; --copy-color-hover: ${c("")}; --copy-bg-hover: ${bg("-soft")}; }
+:host([flavor="${f}"])  { --ty-copy-color: ${c("")}; --ty-copy-color-hover: ${c("-strong")}; --ty-copy-bg-hover: ${bg("-soft")}; }
+:host([flavor="${f}+"]) { --ty-copy-color: ${c("-strong")}; --ty-copy-color-hover: ${c("-strong")}; --ty-copy-bg-hover: ${bg("-soft")}; }
+:host([flavor="${f}-"]) { --ty-copy-color: ${c("-soft")}; --ty-copy-color-hover: ${c("")}; --ty-copy-bg-hover: ${bg("-soft")}; }
 `;
 };
 
@@ -45,7 +45,7 @@ export const copyStyles = `
   border: none;
   /* Field text token, like ty-input's <input>. inherit took the ambient page
      color, so inside a scoped dark block on a light page the value went dark. */
-  color: var(--input-color, var(--ty-input-color));
+  color: var(--ty-input-color);
   font-family: inherit;
 }
 
@@ -97,7 +97,7 @@ code.copy-field-value {
 
 /* Hover state — flavor-soft background (primary by default) */
 .input-wrapper:not(.disabled):hover {
-  background: var(--copy-bg-hover, var(--ty-bg-primary-soft));
+  background: var(--ty-copy-bg-hover, var(--ty-bg-primary-soft));
   transition: var(--ty-local-transition, background 0.2s ease);
 }
 
@@ -111,14 +111,14 @@ code.copy-field-value {
   cursor: pointer;
   border: none;
   background: transparent;
-  color: var(--copy-color, var(--ty-text-soft));
+  color: var(--ty-copy-color, var(--ty-text-soft));
   transition: var(--ty-local-transition, color 0.2s ease, transform 0.2s ease);
   padding: 0;
   margin: 0;
 }
 
 .copy-button:hover:not(.disabled) {
-  color: var(--copy-color-hover, var(--ty-text));
+  color: var(--ty-copy-color-hover, var(--ty-text));
   transform: scale(1.1);
 }
 

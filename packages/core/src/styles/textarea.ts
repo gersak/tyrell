@@ -30,17 +30,17 @@ ${fieldSizeVars}
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  border: 1px solid var(--input-border, var(--ty-input-border));
+  border: 1px solid var(--ty-input-border);
   border-radius: var(--ty-radius-base);
-  background: var(--input-bg, var(--ty-input-bg));
+  background: var(--ty-input-bg);
   transition: var(--ty-local-transition, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out);
 }
 
 /* Active ring tied to the TEXTAREA specifically (not :focus-within) so tabbing
    to a footer button doesn't make the whole field look focused. */
 .textarea-wrapper:has(textarea:focus) {
-  border-color: var(--input-border-focus, var(--ty-input-border-focus));
-  box-shadow: 0 0 0 3px var(--input-shadow-focus, var(--ty-input-shadow-focus));
+  border-color: var(--ty-input-border-focus);
+  box-shadow: 0 0 0 3px var(--ty-input-shadow-focus);
 }
 
 /* Error + disabled reflected from the inner textarea (both in shadow DOM, so
@@ -54,8 +54,8 @@ ${fieldSizeVars}
 }
 .textarea-wrapper:has(textarea:disabled) {
   opacity: 0.5;
-  background: var(--input-disabled-bg, var(--ty-input-disabled-bg));
-  border-color: var(--input-disabled-border, var(--ty-input-disabled-border));
+  background: var(--ty-input-disabled-bg);
+  border-color: var(--ty-input-disabled-border);
 }
 
 /* Scroll region wraps just the textarea so the custom scrollbar never overlaps
@@ -87,11 +87,11 @@ ${fieldSizeVars}
 .textarea-footer { justify-content: space-between; }
 .textarea-header.has-content {
   padding: 6px 10px;
-  border-bottom: 1px solid var(--ty-textarea-divider, var(--input-border, var(--ty-input-border)));
+  border-bottom: 1px solid var(--ty-textarea-divider, var(--ty-input-border));
 }
 .textarea-footer.has-content {
   padding: 6px 10px;
-  border-top: 1px solid var(--ty-textarea-divider, var(--input-border, var(--ty-input-border)));
+  border-top: 1px solid var(--ty-textarea-divider, var(--ty-input-border));
 }
 
 .ty-field-label {
@@ -141,7 +141,7 @@ textarea {
   flex: 1 1 auto;
   border: none;
   background: transparent;
-  color: var(--input-color, var(--ty-input-color));
+  color: var(--ty-input-color);
   font-family: inherit;
   /* Linear-paired typography */
   font-size: var(--ty-font-sm);
@@ -170,11 +170,11 @@ textarea {
 /* Disabled — visual state lives on the wrapper; just the cursor/text here. */
 textarea:disabled {
   cursor: not-allowed;
-  color: var(--input-disabled-color, var(--ty-input-disabled-color));
+  color: var(--ty-input-disabled-color);
 }
 
 textarea::placeholder {
-  color: var(--input-placeholder, var(--ty-input-placeholder));
+  color: var(--ty-input-placeholder);
   font-weight: 400;
 }
 

@@ -86,7 +86,7 @@
 
 {filters.map((f) => (
   <TyTag key={f} dismissible
-    onTagDismiss={() => setFilters(filters.filter((x) => x !== f))}>
+    onDismiss={() => setFilters(filters.filter((x) => x !== f))}>
     {f}
   </TyTag>
 ))}"]
@@ -96,7 +96,7 @@
 (for [f @filters]
   ^{:key f}
   [:> ty/Tag {:dismissible true
-              :on-tag-dismiss #(swap! filters (partial remove #{f}))}
+              :on-dismiss #(swap! filters (partial remove #{f}))}
    f])"]
    ["replicant" "Replicant" "clojure"
     "(for [f filters]
@@ -127,7 +127,7 @@ tag.addEventListener('click', (e) => toggle(e.detail.target.value));"]
 
 <TyTag value=\"design\" flavor=\"success\" clickable dismissible
   onClick={(e) => toggle(e.detail.target.value)}
-  onTagDismiss={(e) => remove(e.detail.target.value)}>
+  onDismiss={(e) => remove(e.detail.target.value)}>
   Design
 </TyTag>"]
    ["reagent" "Reagent" "clojure"
@@ -135,7 +135,7 @@ tag.addEventListener('click', (e) => toggle(e.detail.target.value));"]
 
 [:> ty/Tag {:value \"design\" :flavor \"success\" :clickable true :dismissible true
             :on-click #(toggle! (.. % -detail -target -value))
-            :on-tag-dismiss #(remove! (.. % -detail -target -value))}
+            :on-dismiss #(remove! (.. % -detail -target -value))}
  \"Design\"]"]
    ["replicant" "Replicant" "clojure"
     "[:ty-tag {:value \"design\" :flavor \"success\" :clickable \"\" :dismissible \"\"
@@ -305,14 +305,14 @@ tag.addEventListener('click', (e) => toggle(e.detail.target.value));"]
       :lang "css"
       :description "Three variables recolor a single tag, whatever its flavor."
       :code ".beta {
-  --tag-bg: #431407;
-  --tag-color: #fdba74;
-  --tag-border-color: #9a3412;
+  --ty-tag-bg: #431407;
+  --ty-tag-color: #fdba74;
+  --ty-tag-border-color: #9a3412;
 }"}
      [:div.flex.flex-wrap.gap-2
-      [:ty-tag {:style {"--tag-bg" "#431407"
-                        "--tag-color" "#fdba74"
-                        "--tag-border-color" "#9a3412"}}
+      [:ty-tag {:style {"--ty-tag-bg" "#431407"
+                        "--ty-tag-color" "#fdba74"
+                        "--ty-tag-border-color" "#9a3412"}}
        [:ty-icon {:slot "start" :name "zap"}] "Beta"]]))
 
    (api-section
@@ -333,8 +333,8 @@ tag.addEventListener('click', (e) => toggle(e.detail.target.value));"]
              ["end" "After the label: a count or badge."]]
      :keyboard [["Enter / Space" "Fire click (clickable)."]
                 ["Backspace / Delete" "Fire dismiss (dismissible)."]]
-     :css-vars [["--tag-bg" "Background, per instance."]
-                ["--tag-color" "Text and icon color."]
-                ["--tag-border-color" "Border."]
+     :css-vars [["--ty-tag-bg" "Background, per instance."]
+                ["--ty-tag-color" "Text and icon color."]
+                ["--ty-tag-border-color" "Border."]
                 ["--ty-bg-{flavor} / -bold / -soft" "Flavor fills for a custom flavor and its tones."]
                 ["--ty-color-{flavor} / --ty-border-{flavor}" "Flavor text and border."]]})))
