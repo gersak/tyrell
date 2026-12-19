@@ -13,9 +13,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell-theme.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/dist/tyrell.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.26/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.26/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.26/dist/tyrell.js"></script>
     <script type="module" src="icons.js"></script>
 
     <style>
@@ -152,28 +152,18 @@
       const themeButton = document.getElementById("theme");
       const syncIcon = () => themeButton.querySelector("ty-icon").setAttribute("name", root.classList.contains("dark") ? "sun" : "moon");
       // Use the template's own toggle when it has one, so its icon stays right too.
-      // Components keep their own transitions still while the theme colours cross-fade; without this they flicker.
-      const calm = (el) => {
-        el.classList.add("ty-theme-switching");
-        setTimeout(() => el.classList.remove("ty-theme-switching"), 600);
-      };
       themeButton.addEventListener("click", () => {
         const inner = frame.contentDocument?.querySelector("[data-theme-toggle]");
         if (inner) return inner.click();
-        calm(root);
         const dark = root.classList.toggle("dark");
         localStorage.setItem("theme", dark ? "dark" : "light");
-        if (frame.contentDocument) calm(frame.contentDocument.documentElement);
         frame.contentDocument?.documentElement.classList.toggle("dark", dark);
         syncIcon();
       });
       // Follow the template's theme, whoever changed it.
       frame.addEventListener("load", () => {
         new MutationObserver(() => {
-          const dark = frame.contentDocument.documentElement.classList.contains("dark");
-          if (dark === root.classList.contains("dark")) return;
-          calm(root);
-          root.classList.toggle("dark", dark);
+          root.classList.toggle("dark", frame.contentDocument.documentElement.classList.contains("dark"));
           syncIcon();
         }).observe(frame.contentDocument.documentElement, { attributes: true, attributeFilter: ["class"] });
       });

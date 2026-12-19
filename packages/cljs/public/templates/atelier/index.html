@@ -13,9 +13,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:opsz,wght@9..144,500..700&display=swap" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell-theme.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/dist/tyrell.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.26/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.26/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.26/dist/tyrell.js"></script>
     <script type="module" src="icons.js"></script>
 
     <style>
@@ -1804,11 +1804,7 @@
       const syncThemeIcon = () =>
         themeToggle.querySelector("ty-icon").setAttribute("name", document.documentElement.classList.contains("dark") ? "sun" : "moon");
       themeToggle.addEventListener("click", () => {
-        const root = document.documentElement;
-        // Components keep their own transitions still while the theme colours cross-fade; without this they flicker.
-        root.classList.add("ty-theme-switching");
-        setTimeout(() => root.classList.remove("ty-theme-switching"), 600);
-        localStorage.setItem("theme", root.classList.toggle("dark") ? "dark" : "light");
+        localStorage.setItem("theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
         syncThemeIcon();
       });
       syncThemeIcon();
