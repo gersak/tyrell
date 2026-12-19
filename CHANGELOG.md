@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.27] - 2026-12-19
+
+### Fixed
+
+- Switching the theme in Safari: components are held still until the colour fade has been quiet for a whole fade duration, not for a fixed time. Safari kept starting new colour transitions after the first ones ended, so with several themed pages at once (the templates gallery) inputs and buttons still flickered in rc.26.
+
 ## [1.0.0-rc.26] - 2026-12-19
 
 ### Fixed

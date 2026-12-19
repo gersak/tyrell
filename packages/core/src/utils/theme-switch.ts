@@ -16,15 +16,25 @@ export function watchThemeSwitch(): void {
   const root = document.documentElement
   let key = themeKey(root)
   let timer = 0
+  let fade = 450
+  const release = () => root.classList.remove('ty-theme-switching')
+  // Release once the fade (transitions of <html>'s own custom properties, the colour dials) has been quiet
+  // for a whole fade duration. Not on a fixed delay or its end events: WebKit keeps starting new dial
+  // transitions well after the first ones end, and components released then flicker.
+  const holdFor = (ms: number) => {
+    clearTimeout(timer)
+    timer = window.setTimeout(release, ms)
+  }
+  root.addEventListener('transitionrun', (e) => {
+    if (e.target === root && e.propertyName.startsWith('--') && root.classList.contains('ty-theme-switching')) holdFor(fade + 100)
+  })
   // Runs as a microtask: the class lands before the browser restyles for the new theme.
   new MutationObserver(() => {
     const next = themeKey(root)
     if (next === key) return
     key = next
     root.classList.add('ty-theme-switching')
-    const fade = parseFloat(getComputedStyle(root).getPropertyValue('--ty-theme-transition')) * 1000 || 450
-    clearTimeout(timer)
-    // 150ms longer than the fade: removed while colours still move, components flicker at the end.
-    timer = window.setTimeout(() => root.classList.remove('ty-theme-switching'), fade + 150)
+    fade = parseFloat(getComputedStyle(root).getPropertyValue('--ty-theme-transition')) * 1000 || 450
+    holdFor(fade + 150)
   }).observe(root, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-ty-theme'] })
 }
