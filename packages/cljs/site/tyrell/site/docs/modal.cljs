@@ -379,7 +379,9 @@ modal.current.hide({ force: true })    // skips beforeclose"]
                   ["no-backdrop" "boolean" "false" "No dim and no zoom. Still a modal: the page behind isn't usable, a click outside closes it."]
                   ["no-zoom" "boolean" "false" "The page behind stays still instead of scaling down slightly."]
                   "Phones"
-                  ["sheet" "boolean" "false" "Below 768px: full screen, sliding up from the bottom. The panel fills it, whatever width it sets itself."]]
+                  ["sheet" "boolean" "false" "Below 768px: full screen, sliding up from the bottom. The panel fills it, whatever width it sets itself."]
+                  "Text"
+                  ["close-label" "string" "\"Close modal\"" "Name of the × button."]]
      :properties [["show()" "() => void" "Open."]
                   ["hide(opts?)" "({force?}) => void" "Close. Fires beforeclose unless force is true."]]
      :events [["open" "{}" "Opened. Doesn't bubble: listen on the element."]

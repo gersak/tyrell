@@ -92,7 +92,7 @@ export const wizardStyles = `
   padding: 0;
   font: inherit;
   color: inherit;
-  text-align: left;
+  text-align: start;
   outline: none;
 }
 
@@ -107,7 +107,7 @@ export const wizardStyles = `
   min-width: 16px;
   height: var(--ty-wizard-progress-height);
   border-radius: 1px;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   background: var(--ty-wizard-progress-track);
   transition: background var(--ty-wizard-transition-duration) var(--ty-wizard-transition-easing);
 }
@@ -271,7 +271,7 @@ export const wizardStyles = `
 
 .compact-count::after {
   content: "·";
-  margin-left: 6px;
+  margin-inline-start: 6px;
   color: var(--ty-text-faint, var(--ty-color-neutral));
 }
 
@@ -321,7 +321,7 @@ export const wizardStyles = `
 .wizard-container.compact .step-compact { display: flex; }
 .wizard-container.compact .step-indicators-wrapper {
   padding: var(--ty-wizard-header-padding);
-  border-right: none;
+  border-inline-end: none;
   border-bottom: 1px solid var(--ty-wizard-header-border);
   min-width: 0;
 }
@@ -334,7 +334,7 @@ export const wizardStyles = `
 
 :host([orientation="vertical"]) .wizard-container:not(.compact) .step-indicators-wrapper {
   border-bottom: none;
-  border-right: 1px solid var(--ty-wizard-header-border);
+  border-inline-end: 1px solid var(--ty-wizard-header-border);
   padding: 20px 18px;
   min-width: 170px;
   box-sizing: border-box;
@@ -365,7 +365,7 @@ export const wizardStyles = `
 
 :host([orientation="vertical"]) .step-indicator:not(:last-child)::after {
   position: absolute;
-  left: calc(var(--ty-wizard-circle-size) / 2 - var(--ty-wizard-progress-height) / 2);
+  inset-inline-start: calc(var(--ty-wizard-circle-size) / 2 - var(--ty-wizard-progress-height) / 2);
   top: calc(var(--ty-wizard-circle-size) + 4px);
   bottom: 4px;
   width: var(--ty-wizard-progress-height);
@@ -394,6 +394,11 @@ export const wizardStyles = `
   transform: translateX(calc(var(--ty-wizard-active-index, 0) * -100%));
   transition: transform var(--ty-wizard-transition-duration) var(--ty-wizard-transition-easing);
   will-change: transform;
+}
+
+/* Right-to-left, the steps run the other way, so the row slides the other way. */
+:host(:dir(rtl)) .panels-wrapper {
+  transform: translateX(calc(var(--ty-wizard-active-index, 0) * 100%));
 }
 
 ::slotted(ty-step) {

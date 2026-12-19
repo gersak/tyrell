@@ -1,3 +1,10 @@
 dev/
 coverage/
 /css/
+
+# Playwright: screenshot baselines (machine-local) and run output
+e2e/**/*-snapshots/
+*.png
+playwright-report/
+blob-report/
+test-results/

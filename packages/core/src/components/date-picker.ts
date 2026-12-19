@@ -18,6 +18,16 @@ import { DEFAULT_SIZE } from '../types/common.js';
 import type { PropertyChange } from '../utils/property-manager.js';
 import { nativeMessage, withValidator, type Validator } from '../utils/validity.js';
 import { parseDateTime, toISODay, wallClockDate, type DateTimeParts } from '../utils/calendar-utils.js';
+import { copyAttributes, text as textOf, textConfig, textProperties } from '../utils/text.js';
+import { NAV_TEXTS } from './calendar-navigation.js';
+
+/** Built-in text; each key is an attribute that replaces it. */
+const TEXTS = {
+  'time-label': 'Time',
+  'hours-label': 'Hours',
+  'minutes-label': 'Minutes',
+  'no-date-label': 'Pick a day',
+};
 
 /**
  * Internal date picker state
@@ -427,8 +437,22 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
       type: 'boolean' as const,
       visual: true,
       default: false
-    }
+    },
+    ...textConfig(TEXTS),
+    // Passed on to the embedded ty-calendar
+    ...textConfig(NAV_TEXTS),
   };
+
+  declare timeLabel: string;
+  declare hoursLabel: string;
+  declare minutesLabel: string;
+  declare noDateLabel: string;
+  declare prevMonthLabel: string;
+  declare nextMonthLabel: string;
+  declare prevYearLabel: string;
+  declare nextYearLabel: string;
+  declare monthsViewLabel: string;
+  declare daysViewLabel: string;
 
   private _state: DatePickerState = {
     withTime: false,
@@ -744,7 +768,7 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
     const text = summary.querySelector('.time-summary-date') as HTMLElement;
     const iso = summary.querySelector('.time-summary-iso') as HTMLElement;
     if (!c.year || !c.month || !c.day) {
-      text.textContent = 'Pick a day';
+      text.textContent = textOf(this, TEXTS, 'no-date-label');
       iso.textContent = '';
       return;
     }
@@ -966,7 +990,7 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
     input.inputMode = 'numeric';
     input.autocomplete = 'off';
     input.maxLength = 2;
-    input.setAttribute('aria-label', part === 'hour' ? 'Hours' : 'Minutes');
+    input.setAttribute('aria-label', textOf(this, TEXTS, part === 'hour' ? 'hours-label' : 'minutes-label'));
     return input;
   }
 
@@ -975,7 +999,7 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
     const timeSection = document.createElement('div');
     timeSection.className = 'time-section';
     timeSection.setAttribute('role', 'group');
-    timeSection.setAttribute('aria-label', 'Time');
+    timeSection.setAttribute('aria-label', textOf(this, TEXTS, 'time-label'));
 
     const row = document.createElement('div');
     row.className = 'time-row';
@@ -986,7 +1010,7 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
     icon.className = 'time-icon';
     icon.innerHTML = SCHEDULE_ICON_SVG;
     label.appendChild(icon);
-    label.appendChild(document.createTextNode('Time'));
+    label.appendChild(document.createTextNode(textOf(this, TEXTS, 'time-label')));
 
     const fields = document.createElement('div');
     fields.className = 'time-fields';
@@ -1055,6 +1079,7 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
 
     const flavor = this.calendarFlavor();
     if (flavor) calendar.setAttribute('flavor', flavor);
+    copyAttributes(this, calendar, Object.keys(NAV_TEXTS));
 
     calendar.addEventListener('change', (e: Event) => this.handleCalendarChange(e));
 
@@ -1208,16 +1233,23 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
 
     const stubRect = stub.getBoundingClientRect();
 
+    // Measure the natural height: drop the previous clamp first
+    const content = dialog.querySelector('.calendar-content') as HTMLElement | null;
+    content?.style.removeProperty('max-height');
+    content?.style.removeProperty('overflow-y');
+
     // Measure when shown; the estimate only covers the pre-layout call
     const dialogRect = dialog.getBoundingClientRect();
     const estimatedHeight = dialogRect.height || 400;
-    const popupWidth = dialogRect.width || 320;
+    // offsetWidth: the entrance `scale` shrinks the rect, and RTL aligns by width
+    const popupWidth = dialog.offsetWidth || 320;
 
     const wrapPadding = 8;
 
     const anchored = placementToAnchored(
       this.getProperty('placement') as Placement | ''
     );
+    const rtl = getComputedStyle(this).direction === 'rtl';
 
     const pos = computeAnchoredPosition({
       anchorRect: stubRect,
@@ -1228,17 +1260,29 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
       // calendar face already sits 8px from the trigger.
       gap: 0,
       align: anchored.align,
+      rtl,
       side: anchored.side,
     });
     const positionBelow = pos.below;
 
-    const x = pos.x - wrapPadding;
+    // The dialog's wrap padding sits on both sides: shift it past the aligned
+    // trigger edge so the calendar face, not the wrap, is flush with it.
+    const align = anchored.align;
+    const x = align === 'center' ? pos.x
+      : (align === 'end') !== rtl ? pos.x + wrapPadding : pos.x - wrapPadding;
     const y = positionBelow ? pos.topY : pos.bottomY;
 
     this.style.setProperty('--ty-date-picker-x', `${x}px`);
     this.style.setProperty('--ty-date-picker-y', `${y}px`);
     this.style.setProperty('--ty-date-picker-offset-x', '0px');
     this.style.setProperty('--ty-date-picker-offset-y', '0px');
+
+    // Fits neither side: cap the calendar to the room on the chosen side and scroll it
+    const room = pos.maxHeight - wrapPadding;
+    if (content && dialog.offsetHeight - 2 * wrapPadding > room) {
+      content.style.maxHeight = `${Math.max(0, room - (content.offsetHeight - content.clientHeight))}px`;
+      content.style.overflowY = 'auto';
+    }
 
     if (positionBelow) {
       dialog.classList.add('position-below');
@@ -1259,7 +1303,8 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
       const labelEl = document.createElement('label');
       labelEl.className = 'ty-field-label';
       labelEl.id = `date-picker-label-${getElementHash(this)}`;
-      labelEl.innerHTML = label + (this.getProperty('required') ? '<span class="required-icon">*</span>' : '');
+      labelEl.textContent = label;
+      if (this.getProperty('required')) labelEl.insertAdjacentHTML('beforeend', '<span class="required-icon">*</span>');
       container.appendChild(labelEl);
     }
 
@@ -1406,6 +1451,7 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
       else calendar.removeAttribute('min');
       if (max) calendar.setAttribute('max', max);
       else calendar.removeAttribute('max');
+      copyAttributes(this, calendar, Object.keys(NAV_TEXTS));
     }
 
     if (this._timeInput && this._state.hour !== undefined && this._state.minute !== undefined) {
@@ -1667,6 +1713,8 @@ export class TyDatePicker extends TyComponent<DatePickerState> {
     this._timeInput = undefined;
   }
 }
+
+textProperties(TyDatePicker, { ...TEXTS, ...NAV_TEXTS });
 
 if (!customElements.get('ty-date-picker')) {
   customElements.define('ty-date-picker', TyDatePicker);

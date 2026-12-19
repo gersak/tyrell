@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { hostProps } from '../utils/host-props.js';
+import { textAttrs } from '../utils/text-attrs.js';
 import { needsPropertyBridge } from '../utils/react-version.js';
 import { useBooleanProperty } from '../utils/use-boolean-prop.js';
 
@@ -88,6 +89,26 @@ export interface TyDatePickerProps extends Omit<React.HTMLAttributes<HTMLElement
   
   /** Callback when the dropdown closes */
   onClose?: (event: CustomEvent<{}>) => void;
+  /** Built-in text, default "Time" */
+  timeLabel?: string;
+  /** Built-in text, default "Hours" */
+  hoursLabel?: string;
+  /** Built-in text, default "Minutes" */
+  minutesLabel?: string;
+  /** Built-in text, default "Pick a day" */
+  noDateLabel?: string;
+  /** Built-in text, default "Previous month" */
+  prevMonthLabel?: string;
+  /** Built-in text, default "Next month" */
+  nextMonthLabel?: string;
+  /** Built-in text, default "Previous year" */
+  prevYearLabel?: string;
+  /** Built-in text, default "Next year" */
+  nextYearLabel?: string;
+  /** Built-in text, default "Choose month and year" */
+  monthsViewLabel?: string;
+  /** Built-in text, default "Back to days" */
+  daysViewLabel?: string;
 }
 
 /** The underlying custom element, typed with its imperative clear() method. */
@@ -118,7 +139,7 @@ export const TyDatePicker = React.forwardRef<TyDatePickerElement, TyDatePickerPr
     onOpen,
     onClose,
     validate,
-    ...props 
+    timeLabel, hoursLabel, minutesLabel, noDateLabel, prevMonthLabel, nextMonthLabel, prevYearLabel, nextYearLabel, monthsViewLabel, daysViewLabel, ...props 
   }, ref) => {
     const elementRef = useRef<TyDatePickerElement>(null);
 
@@ -203,6 +224,7 @@ export const TyDatePicker = React.forwardRef<TyDatePickerElement, TyDatePickerPr
 
     const webComponentProps: Record<string, any> = {
       ...hostProps(props),
+      ...textAttrs({ timeLabel, hoursLabel, minutesLabel, noDateLabel, prevMonthLabel, nextMonthLabel, prevYearLabel, nextYearLabel, monthsViewLabel, daysViewLabel }),
       ref: elementRef,
     };
 

@@ -28,6 +28,8 @@ export class TyStep extends HTMLElement {
 
   connectedCallback() {
     this._render();
+    // A move (disconnect, then reconnect) destroyed it; the wrapper survives.
+    if (!this._scrollbar) this._setupScrollbar();
   }
 
   disconnectedCallback() {

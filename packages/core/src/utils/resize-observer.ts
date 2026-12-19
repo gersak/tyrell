@@ -74,9 +74,9 @@ export function updateSize(id: string, width: number, height: number): void {
 }
 
 /**
- * Internal: Remove size from registry and cleanup callbacks
+ * Internal: Remove size from registry. Subscribers stay (they unsubscribe
+ * themselves), so an element moved in the DOM keeps reporting to them.
  */
 export function removeSize(id: string): void {
   sizes.delete(id)
-  callbacks.delete(id)
 }

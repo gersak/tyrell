@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { hostProps } from '../utils/host-props.js';
+import { textAttrs } from '../utils/text-attrs.js';
 import { useBooleanProperty } from '../utils/use-boolean-prop.js';
 
 type BuiltinFlavor = 'primary' | 'success' | 'danger' | 'warning' | 'neutral';
@@ -29,10 +30,12 @@ export interface TyTagProps extends Omit<React.HTMLAttributes<HTMLElement>, 'sty
   /** @deprecated Use `onDismiss`. Works until 2.0. */
   onTagDismiss?: (event: CustomEvent) => void;
   children?: React.ReactNode;
+  /** Built-in text, default "Remove tag" */
+  removeLabel?: string;
 }
 
 export const TyTag = React.forwardRef<HTMLElement, TyTagProps>(
-  ({ children, onClick, onDismiss, onTagDismiss, noPill, clickable, dismissible, disabled, ...props }, ref) => {
+  ({ children, onClick, onDismiss, onTagDismiss, noPill, clickable, dismissible, disabled, removeLabel, ...props }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
 
     const handleDismiss = useCallback((event: CustomEvent) => {
@@ -70,6 +73,7 @@ export const TyTag = React.forwardRef<HTMLElement, TyTagProps>(
       'ty-tag',
       {
         ...hostProps(props),
+        ...textAttrs({ removeLabel }),
         // click is dispatched as composed CustomEvent by the web component — React's
         // synthetic onClick already catches it, so we just pass it through as onClick
         ...(onClick && { onClick }),

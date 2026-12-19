@@ -479,8 +479,8 @@ button.muted:focus-visible:not(:disabled) {
 
 button.pill {
   border-radius: 9999px;
-  padding-left: 1.25em;
-  padding-right: 1.25em;
+  padding-inline-start: 1.25em;
+  padding-inline-end: 1.25em;
 }
 
 button.pill.xs { padding-left: 1em; padding-right: 1em; }

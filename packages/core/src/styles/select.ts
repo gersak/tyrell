@@ -17,7 +17,8 @@ export const selectStyles = `
   width: auto;
   gap: 0.5rem;
   /* extra right padding = room for the absolutely-positioned chevron */
-  padding: 0.5rem 2.25rem 0.5rem 0.875rem;
+  padding-block: 0.5rem;
+  padding-inline: 0.875rem 2.25rem;
 }
 
 /* Consumer-provided trigger (slot="trigger"): no chrome at all */
@@ -77,10 +78,10 @@ export const selectStyles = `
 /* Pull toward the chevron: the stub's right padding (chevron room) left 12px
    between them on the field skin, 8px on compact. Both land at 6px. */
 .select-stub .select-clear {
-  margin-right: -0.375rem;
+  margin-inline-end: -0.375rem;
 }
 .select-stub.compact .select-clear {
-  margin-right: -0.125rem;
+  margin-inline-end: -0.125rem;
 }
 .select-clear[hidden] {
   display: none;
@@ -209,7 +210,7 @@ export const selectStyles = `
 .dropdown-search-icon {
   position: absolute;
   top: 50%;
-  left: calc(var(--ty-spacing-2) + var(--ty-spacing-3));
+  inset-inline-start: calc(var(--ty-spacing-2) + var(--ty-spacing-3));
   transform: translateY(-50%);
   width: 1rem;
   height: 1rem;
@@ -248,9 +249,9 @@ export const selectStyles = `
 /* Search input: bordered field from base styles; just size + icon room */
 .dropdown-search-input {
   min-height: 2.25rem;
-  padding-right: var(--ty-spacing-2);
+  padding-inline-end: var(--ty-spacing-2);
   /* room for the magnifier adornment */
-  padding-left: calc(var(--ty-spacing-3) + 1rem + var(--ty-spacing-2));
+  padding-inline-start: calc(var(--ty-spacing-3) + 1rem + var(--ty-spacing-2));
 }
 /* Trigger already has a chevron - no second one inside the search row */
 .dropdown-search-chevron {
@@ -293,7 +294,7 @@ export const selectStyles = `
   transform: none;
   transition: none;
   /* ~9-10 visible rows before scrolling (custom scrollbar, native hidden) */
-  max-height: 24rem;
+  max-height: min(24rem, var(--ty-dropdown-options-max, 24rem));
 }
 .dropdown-dialog.position-below .dropdown-options {
   box-shadow: none;

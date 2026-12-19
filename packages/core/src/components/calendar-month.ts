@@ -522,7 +522,12 @@ export class TyCalendarMonth extends HTMLElement {
     const days = getCalendarMonthDays(this._displayYear, this._displayMonth, selection);
 
     const locale = this.locale;
-    const weekdays = getLocalizedWeekdays(locale, 'short');
+    // Locales with no abbreviated weekdays (ar, fa, ur, sw...) return full
+    // names for 'short', which crowd the grid: fall back to 'narrow' there.
+    const longWeekdays = getLocalizedWeekdays(locale, 'long');
+    const shortWeekdays = getLocalizedWeekdays(locale, 'short');
+    const unabbreviated = shortWeekdays.join() === longWeekdays.join();
+    const weekdays = unabbreviated ? getLocalizedWeekdays(locale, 'narrow') : shortWeekdays;
     const dayLabel = new Intl.DateTimeFormat(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
     // The cells are rebuilt: a focus in the grid moves to the new tab stop
@@ -542,10 +547,11 @@ export class TyCalendarMonth extends HTMLElement {
     headerRow.className = 'calendar-row calendar-header-row';
     headerRow.setAttribute('role', 'row');
 
-    weekdays.forEach(weekday => {
+    weekdays.forEach((weekday, i) => {
       const headerCell = document.createElement('div');
       headerCell.className = 'calendar-cell calendar-header-cell';
       headerCell.setAttribute('role', 'columnheader');
+      if (unabbreviated) headerCell.setAttribute('aria-label', longWeekdays[i]);
       headerCell.textContent = weekday;
       headerRow.appendChild(headerCell);
     });
@@ -630,9 +636,10 @@ export class TyCalendarMonth extends HTMLElement {
     // 42-day range just clamps at the edge rather than crossing months.
     calendarContainer.addEventListener('keydown', (event: Event) => {
       const ke = event as KeyboardEvent;
+      const inline = getComputedStyle(this).direction === 'rtl' ? -1 : 1;
       const delta =
-        ke.key === 'ArrowLeft' ? -1 :
-        ke.key === 'ArrowRight' ? 1 :
+        ke.key === 'ArrowLeft' ? -inline :
+        ke.key === 'ArrowRight' ? inline :
         ke.key === 'ArrowUp' ? -7 :
         ke.key === 'ArrowDown' ? 7 :
         0;

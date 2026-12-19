@@ -62,7 +62,7 @@ export const calendarNavigationStyles = `
   align-items: center;
   gap: 0.375rem;
   min-width: 0;
-  margin-left: -0.375rem;
+  margin-inline-start: -0.375rem;
   padding: 0.25rem 0.375rem;
   border: none;
   border-radius: var(--ty-radius-base);
@@ -154,5 +154,10 @@ export const calendarNavigationStyles = `
   width: var(--ty-calendar-nav-btn-icon-size);
   height: var(--ty-calendar-nav-btn-icon-size);
   display: block;
+}
+
+/* Right-to-left, "previous" sits on the right: its arrow points right. */
+:host(:dir(rtl)) .nav-btn svg {
+  transform: scaleX(-1);
 }
 `;

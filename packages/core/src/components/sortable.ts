@@ -100,7 +100,8 @@ export interface TySortableAttributes {
   flash?: boolean
 }
 
-/** Announcement templates: {item}, {position}, {total}, {list}. */
+/** Announcement templates: {item}, {position}, {total}, {list}. Each can also
+ *  be set as an attribute: picked-up-label, moved-label, ... pending-label. */
 export interface TySortableStrings {
   pickedUp: string
   moved: string
@@ -140,6 +141,17 @@ const IDLE_GRACE = 250
 const HTMX_SETTLE_CAP = 3000
 const AUTOSCROLL_SPEED = 20
 const AUTOSCROLL_ARM = 16
+
+/** True when n is a light-DOM descendant of item, or inside a component that is one. */
+function fromLightContent(item: HTMLElement, n: Node): boolean {
+  let h: Node = n
+  while (!item.contains(h)) {
+    const root = h.getRootNode()
+    if (!(root instanceof ShadowRoot)) return false
+    h = root.host
+  }
+  return h !== item
+}
 
 const INTERACTIVE = 'button, a[href], input, select, textarea, label, summary, [contenteditable]:not([contenteditable="false"]), [data-no-drag]'
 
@@ -698,7 +710,8 @@ export class TySortable extends HTMLElement {
 
   /** @internal */
   _announce(name: keyof TySortableStrings, vars: Record<string, string | number> = {}): void {
-    const tpl = this._labels[name] ?? DEFAULT_STRINGS[name]
+    // labels property, else the attribute (pickedUp: picked-up-label), else English
+    const tpl = this._labels[name] ?? this.getAttribute(`${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}-label`) ?? DEFAULT_STRINGS[name]
     const text = tpl.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''))
     // Re-set even when unchanged, so the same message is read again.
     this._live.textContent = ''
@@ -721,20 +734,24 @@ export class TySortable extends HTMLElement {
     if (this.disabled) return null
     const item = this._itemFrom(e)
     if (!item || item.hasAttribute('data-locked')) return null
-    const origin = e.composedPath()[0]
-    if (!(origin instanceof Element)) return null
+    const path = e.composedPath()
+    if (!(path[0] instanceof Element)) return null
+    // Everything between the press and the item, shadow roots included:
+    // closest() from the origin can't leave a component's shadow root, so a
+    // press on a <ty-button> handle or control would go unseen.
+    const inside = path.slice(0, path.indexOf(item)).filter((n): n is HTMLElement => n instanceof HTMLElement)
     const hasHandle = !!handleOf(this, item)
     let handle: HTMLElement | null = null
     try {
-      handle = origin.closest<HTMLElement>(this.handleSelector)
+      handle = inside.find((n) => n.matches(this.handleSelector)) ?? null
     } catch {
       handle = null
     }
-    if (handle && !item.contains(handle)) handle = null
     if (hasHandle) return handle ? { item, onHandle: true, handle } : null
     // Controls inside the item keep working: they don't start a drag.
-    const control = origin.closest(INTERACTIVE)
-    if (control && item.contains(control) && control !== item) return null
+    // The item's own shadow DOM is its look, not a control: only nodes reached
+    // from its light-DOM content count.
+    if (inside.some((n) => n.matches(INTERACTIVE) && fromLightContent(item, n))) return null
     return { item, onHandle: false, handle: null }
   }
 
@@ -1151,7 +1168,8 @@ function hitTest(s: Session): void {
     // Where the item sits in the layout, not where a shift moved it: slots
     // mustn't flip back and forth as siblings make room.
     const r = baseRect(others[i])
-    if (vertical ? s.y < r.top + r.height / 2 : s.x < r.left + r.width / 2) {
+    const before = vertical ? s.y < r.top + r.height / 2 : rtlRow(target) ? s.x > r.left + r.width / 2 : s.x < r.left + r.width / 2
+    if (before) {
       slot = i
       break
     }
@@ -1362,7 +1380,7 @@ function gapOf(c: TySortable): number {
   if (items.length < 2) return 0
   const a = baseRect(items[0])
   const b = baseRect(items[1])
-  return Math.max(0, c.axis === 'vertical' ? b.top - a.bottom : b.left - a.right)
+  return Math.max(0, c.axis === 'vertical' ? b.top - a.bottom : rtlRow(c) ? a.left - b.right : b.left - a.right)
 }
 
 /**
@@ -1385,6 +1403,11 @@ function flowKids(c: TySortable): HTMLElement[] {
   return Array.from(c.children).filter((k): k is HTMLElement => k instanceof HTMLElement && !(k instanceof HTMLTemplateElement))
 }
 
+/** A horizontal list laid out right to left: its start is the right edge. */
+function rtlRow(c: TySortable): boolean {
+  return c.axis !== 'vertical' && getComputedStyle(c).direction === 'rtl'
+}
+
 /** The gap a slot stands for, in viewport coordinates. */
 function slotGeometry(c: TySortable, item: HTMLElement, slot: number): { x: number; y: number; length: number; empty: boolean } {
   const others = othersIn(c, item)
@@ -1394,7 +1417,8 @@ function slotGeometry(c: TySortable, item: HTMLElement, slot: number): { x: numb
   if (!prev && !next) {
     const r = c.getBoundingClientRect()
     const cs = getComputedStyle(c)
-    return { x: r.left + parseFloat(cs.paddingLeft), y: r.top + parseFloat(cs.paddingTop), length: vertical ? r.width : r.height, empty: true }
+    const x = rtlRow(c) ? r.right - parseFloat(cs.paddingRight) : r.left + parseFloat(cs.paddingLeft)
+    return { x, y: r.top + parseFloat(cs.paddingTop), length: vertical ? r.width : r.height, empty: true }
   }
   // Half the usual gap between items, for an edge slot.
   const gap = gapOf(c) || 4
@@ -1403,7 +1427,9 @@ function slotGeometry(c: TySortable, item: HTMLElement, slot: number): { x: numb
     const y = prev && next ? (prev.bottom + next.top) / 2 : next ? next.top - gap / 2 : prev!.bottom + gap / 2
     return { x: ref.left, y, length: ref.width, empty: false }
   }
-  const x = prev && next ? (prev.right + next.left) / 2 : next ? next.left - gap / 2 : prev!.right + gap / 2
+  const x = rtlRow(c)
+    ? (prev && next ? (prev.left + next.right) / 2 : next ? next.right + gap / 2 : prev!.left - gap / 2)
+    : (prev && next ? (prev.right + next.left) / 2 : next ? next.left - gap / 2 : prev!.right + gap / 2)
   return { x, y: ref.top, length: ref.height, empty: false }
 }
 
@@ -1413,9 +1439,11 @@ function gapOrigin(s: Session, t: TySortable): { x: number; y: number } {
   const next = others[s.slot] ? baseRect(others[s.slot]) : null
   const prev = others[s.slot - 1] ? baseRect(others[s.slot - 1]) : null
   const g = slotGeometry(t, s.item, s.slot)
-  if (g.empty) return { x: g.x, y: g.y }
+  const w = rtlRow(t) ? baseRect(s.item).width : 0
+  if (g.empty) return { x: g.x - w, y: g.y }
   const gap = listGap(s, t)
   if (t.axis === 'vertical') return { x: (next ?? prev)!.left, y: next ? next.top : prev!.bottom + gap }
+  if (w) return { x: next ? next.right - w : prev!.left - gap - w, y: (next ?? prev)!.top }
   return { x: next ? next.left : prev!.right + gap, y: (next ?? prev)!.top }
 }
 
@@ -1473,8 +1501,10 @@ function shiftsFor(s: Session, keepSource = false): Map<HTMLElement, number> {
   const kids = flowKids(source)
   const from = kids.indexOf(s.item)
   if (from < 0) return m
+  // RTL rows are measured mirrored (x -> -x) and their shifts flipped back.
   const along = (c: TySortable, r: { top: number; left: number; bottom: number; right: number }) =>
-    c.axis === 'vertical' ? [r.top, r.bottom] : [r.left, r.right]
+    c.axis === 'vertical' ? [r.top, r.bottom] : rtlRow(c) ? [-r.right, -r.left] : [r.left, r.right]
+  const sign = (c: TySortable) => (rtlRow(c) ? -1 : 1)
   const ir = baseRect(s.item)
   const [iStart, iEnd] = along(source, ir)
   const size = iEnd - iStart
@@ -1486,18 +1516,18 @@ function shiftsFor(s: Session, keepSource = false): Map<HTMLElement, number> {
     if (s.slot > fromSlot) {
       const last = others[s.slot - 1]
       const passed = kids.slice(from + 1, kids.indexOf(last) + 1)
-      passed.forEach((k) => m.set(k, -step))
-      m.set(s.item, along(source, baseRect(last))[1] - iEnd)
+      passed.forEach((k) => m.set(k, -step * sign(source)))
+      m.set(s.item, (along(source, baseRect(last))[1] - iEnd) * sign(source))
     } else {
       const first = others[s.slot]
       const passed = kids.slice(kids.indexOf(first), from)
-      passed.forEach((k) => m.set(k, step))
-      m.set(s.item, along(source, baseRect(first))[0] - iStart)
+      passed.forEach((k) => m.set(k, step * sign(source)))
+      m.set(s.item, (along(source, baseRect(first))[0] - iStart) * sign(source))
     }
     return m
   }
   if (!keepSource) {
-    const close = -(size + listGap(s, source))
+    const close = -(size + listGap(s, source)) * sign(source)
     kids.slice(from + 1).forEach((k) => m.set(k, close))
   }
   const tKids = flowKids(t)
@@ -1505,7 +1535,7 @@ function shiftsFor(s: Session, keepSource = false): Map<HTMLElement, number> {
   const start = s.slot < tOthers.length
     ? tKids.indexOf(tOthers[s.slot])
     : tOthers.length ? tKids.indexOf(tOthers[tOthers.length - 1]) + 1 : tKids.length
-  const open = (t.axis === 'vertical' ? ir.height : ir.width) + listGap(s, t)
+  const open = ((t.axis === 'vertical' ? ir.height : ir.width) + listGap(s, t)) * sign(t)
   tKids.slice(start).forEach((k) => m.set(k, open))
   return m
 }
@@ -1695,8 +1725,9 @@ function checkKeyboard(): boolean {
 function keyboardMove(s: Session, e: KeyboardEvent): void {
   const target = s.target ?? s.source
   const vertical = target.axis === 'vertical'
-  const back = vertical ? 'ArrowUp' : 'ArrowLeft'
-  const fwd = vertical ? 'ArrowDown' : 'ArrowRight'
+  const rtl = rtlRow(target)
+  const back = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft'
+  const fwd = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight'
   const prevList = vertical ? 'ArrowLeft' : 'ArrowUp'
   const nextList = vertical ? 'ArrowRight' : 'ArrowDown'
   const count = othersIn(target, s.item).length
@@ -1947,10 +1978,15 @@ function watchBusy(): void {
     // The request is over. Its render may still be on the way (a view
     // transition): give it a moment, then decide.
     s.busy = false
+    // The timeout tick waits for the idle decision (it would release 'unknown' first).
+    clearTimeout(s.timer)
     const decide = () => {
-      if (session !== s || s.busy) return
-      s.observers.forEach((o) => o.takeRecords())
-      evaluateHold('idle')
+      if (session !== s) return
+      if (!s.busy) {
+        s.observers.forEach((o) => o.takeRecords())
+        evaluateHold('idle')
+      }
+      if (session === s && s.phase === 'holding') armTimer(s)
     }
     if (s.htmx) {
       // htmx drops htmx-request when the response arrives, before a delayed

@@ -28,6 +28,7 @@ interface IconState {
   spin: boolean
   pulse: boolean
   tempo: string
+  flipRtl: boolean
 }
 
 /**
@@ -42,6 +43,7 @@ export class TyIcon extends TyComponent<IconState> implements TyIconElement {
     spin: { type: 'boolean' as const, visual: true, default: false },
     pulse: { type: 'boolean' as const, visual: true, default: false },
     tempo: { type: 'string' as const, visual: true, default: '' },
+    flipRtl: { type: 'boolean' as const, default: false },
   }
 
   private _watchId: string | null = null
@@ -164,6 +166,15 @@ export class TyIcon extends TyComponent<IconState> implements TyIconElement {
 
   set tempo(value: IconTempo | undefined) {
     this.setProperty('tempo', value || '')
+  }
+
+  /** Mirror the glyph in a right-to-left context (directional icons: arrows, send, log-out). */
+  get flipRtl(): boolean {
+    return this.getProperty('flipRtl')
+  }
+
+  set flipRtl(value: boolean) {
+    this.setProperty('flipRtl', value)
   }
 
   /** Build CSS classes for the host element */

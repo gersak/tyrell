@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { openTemplate } from './template-helpers'
 
 // Every app starter in templates.json (official and community) against the
 // local build: the CDN tyrell-components URL is served from this package, so
@@ -49,5 +50,57 @@ for (const t of templates as { id: string; path: string }[]) {
     })
     expect(report.undefinedTags, 'ty-* tags that are not Tyrell components').toEqual([])
     expect(report.overflow, 'page scrolls sideways').toBeLessThanOrEqual(0)
+  })
+}
+
+// Coverage: templates are where agents look up which component fits where, so
+// every official starter shows the everyday set, together they show every
+// public component, and templates.json's `components` list matches the markup.
+const ALIASES: Record<string, string> = { 'ty-dialog': 'ty-modal', 'ty-copy-field': 'ty-copy', 'ty-selected-tags': 'ty-selected-options' }
+const EVERY_STARTER = ['ty-button', 'ty-icon', 'ty-tag', 'ty-input', 'ty-popup', 'ty-tooltip', 'ty-modal', 'ty-tabs', 'ty-tab', 'ty-scroll-container', 'ty-sortable']
+const PUBLIC = [...EVERY_STARTER, 'ty-calendar', 'ty-calendar-month', 'ty-checkbox', 'ty-copy', 'ty-date-picker', 'ty-file-upload', 'ty-option',
+  'ty-radio', 'ty-radio-group', 'ty-resize-observer', 'ty-select', 'ty-selected-options', 'ty-step', 'ty-switch', 'ty-textarea', 'ty-wizard']
+const used = (t: { path: string }) => new Set([...fs.readFileSync(path.join(ROOT, t.path), 'utf8').matchAll(/<(ty-[a-z-]+)/g)].map(([, n]) => ALIASES[n] ?? n))
+
+test('starters cover the components', () => {
+  const official = (templates as { id: string; path: string; official?: boolean; components?: string[] }[]).filter((t) => t.official)
+  const all = new Set<string>()
+  for (const t of official) {
+    const u = used(t)
+    u.forEach((n) => all.add(n))
+    expect(EVERY_STARTER.filter((n) => !u.has(n)), `${t.id} is missing`).toEqual([])
+    expect([...(t.components ?? [])].sort(), `${t.id}: templates.json components ≠ markup`).toEqual([...u].sort())
+  }
+  expect(PUBLIC.filter((n) => !all.has(n)), 'no starter shows').toEqual([])
+})
+
+// The non-English starters set every built-in text attribute their components
+// show (and the ty-sortable labels), so no English default is left in them.
+const ENGLISH = /^(Copy to clipboard|Copied!|Copy failed|Close modal|Close|Clear selection|Searching…|Search\.\.\.|No options available|Selected|Available|Steps|Select date\.\.\.|Time|Hours|Minutes|Pick a day|Previous (month|year)|Next (month|year)|Choose month and year|Back to days|Show password|Hide password|Retry|Couldn't load\.|Drop files here.*)$|^Remove |^Step \d|step \d+ of|^\d+ tabs$|files? selected|^Accepted:/
+for (const id of ['qamar', 'chalou', 'shizuku']) {
+  test(`starter ${id}: no English built-in text`, async ({ page }) => {
+    await openTemplate(page, id)
+    const found = await page.evaluate((src) => {
+      const re = new RegExp(src)
+      const hits: string[] = []
+      const walk = (root: Document | ShadowRoot, inShadow: boolean) => {
+        for (const el of root.querySelectorAll('*')) {
+          if (inShadow) {
+            for (const a of ['aria-label', 'placeholder', 'title']) {
+              const v = el.getAttribute(a)?.trim()
+              if (v && re.test(v)) hits.push(`${(root as ShadowRoot).host.localName} [${a}] ${v}`)
+            }
+            for (const n of el.childNodes) {
+              const v = n.nodeType === 3 ? n.textContent!.trim() : ''
+              if (v && re.test(v)) hits.push(`${(root as ShadowRoot).host.localName} ${v}`)
+            }
+          }
+          if (el.shadowRoot) walk(el.shadowRoot, true)
+        }
+      }
+      walk(document, false)
+      return [...new Set(hits)]
+    }, ENGLISH.source)
+    expect(found).toEqual([])
   })
 }

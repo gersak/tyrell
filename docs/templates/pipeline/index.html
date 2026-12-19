@@ -1,0 +1,1947 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pipeline · Tyrell template</title>
+    <script>
+      // Theme before first paint: saved choice, else the OS setting.
+      const theme = localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      if (theme === "dark") document.documentElement.classList.add("dark");
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/dist/tyrell.js"></script>
+    <script type="module" src="icons.js"></script>
+
+    <style>
+
+      /* Layout and the pieces Tyrell leaves to you (shell, board, cards, tables,
+         accordions, popovers). Colors are --ty-* tokens only, so light/dark and
+         theme seeds just work. Controls are Tyrell components, never styled here. */
+      :root {
+        --tpl-font: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --tpl-display: "Bricolage Grotesque", var(--tpl-font);
+        --tpl-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+        --tpl-radius: 10px;
+        --tpl-radius-sm: 6px;
+        --tpl-gap: 20px;
+        --tpl-pad: 20px;
+        --tpl-sidebar: 248px;
+        --tpl-topbar: 60px;
+        --tpl-page-max: 1280px;
+        --tpl-shadow: 0 1px 2px oklch(0 0 0 / 0.05), 0 1px 3px oklch(0 0 0 / 0.04);
+        --tpl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+        interpolate-size: allow-keywords;
+      }
+
+      html.dark {
+        --tpl-shadow: 0 1px 2px oklch(0 0 0 / 0.4);
+      }
+
+      /* ---------- Base ---------- */
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+
+      /* Popups lock scrolling (overflow: hidden on <html>). Reserving the scrollbar's
+         space keeps the page and fixed elements from jumping sideways when they open. */
+
+      html {
+        scrollbar-gutter: stable;
+      }
+
+      body {
+        min-height: 100dvh;
+        font-family: var(--tpl-font);
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--ty-text);
+        background: var(--ty-surface-canvas);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-family: var(--tpl-display);
+        color: var(--ty-text-strong);
+        letter-spacing: -0.011em;
+        line-height: 1.25;
+        text-wrap: balance;
+      }
+
+      p {
+        margin: 0;
+        text-wrap: pretty;
+      }
+
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--ty-color-primary);
+        outline-offset: 2px;
+      }
+
+      ::selection {
+        background: var(--ty-bg-primary-bold);
+      }
+
+      .muted {
+        color: var(--ty-text-soft);
+      }
+
+      .faint {
+        color: var(--ty-text-faint);
+      }
+
+      .mono {
+        font-family: var(--tpl-mono);
+        font-size: 0.92em;
+      }
+
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .link {
+        color: var(--ty-color-primary);
+        font-weight: 500;
+      }
+
+      .link:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      /* ---------- Layout helpers ---------- */
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .stack {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--tpl-gap);
+        min-width: 0;
+      }
+
+      .stack-sm {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .spacer {
+        flex: 1;
+      }
+
+      /* Main + aside: 2/3 + 1/3, stacks below 1100px */
+
+      .split {
+        display: grid;
+        gap: var(--tpl-gap);
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        align-items: start;
+      }
+
+      @media (max-width: 1100px) {
+        .split {
+            grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* ---------- App shell: sidebar + main ---------- */
+
+      .app {
+        display: grid;
+        grid-template-columns: var(--tpl-sidebar) minmax(0, 1fr);
+        min-height: 100dvh;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px 12px;
+        overflow-y: auto;
+        background: var(--ty-surface-elevated);
+        border-right: 1px solid var(--ty-elevated-border);
+      }
+
+      .sidebar-footer {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .main {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: var(--tpl-topbar);
+        padding: 10px 28px;
+        background: color-mix(in oklab, var(--ty-surface-canvas) 82%, transparent);
+        backdrop-filter: saturate(1.4) blur(12px);
+        -webkit-backdrop-filter: saturate(1.4) blur(12px);
+        border-bottom: 1px solid var(--ty-content-border);
+      }
+
+      .page {
+        width: 100%;
+        max-width: var(--tpl-page-max);
+        margin: 0 auto;
+        padding: 28px;
+        display: grid;
+        /* minmax(0, 1fr): an implicit auto column would grow to the widest table */
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--tpl-gap);
+        align-content: start;
+      }
+
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .page-header h1 {
+        font-size: 26px;
+        font-weight: 650;
+      }
+
+      .page-header p {
+        margin-top: 4px;
+        color: var(--ty-text-soft);
+      }
+
+      .page-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 8px 10px;
+        font-family: var(--tpl-display);
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--ty-text-strong);
+        letter-spacing: -0.01em;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: var(--tpl-radius-sm);
+        color: var(--ty-solid-primary-fg);
+        background: var(--ty-solid-primary);
+        box-shadow: inset 0 -2px 0 oklch(0 0 0 / 0.15);
+      }
+
+      /* Below 900px the sidebar turns into a horizontal strip on top. */
+
+      @media (max-width: 900px) {
+        .app {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .sidebar {
+            position: static;
+            height: auto;
+            flex-direction: row;
+            align-items: center;
+            padding: 8px 12px;
+            overflow-x: auto;
+            border-right: 0;
+            border-bottom: 1px solid var(--ty-elevated-border);
+            scrollbar-width: none;
+        }
+
+        .sidebar .brand {
+            padding: 0 8px 0 0;
+        }
+
+        .sidebar .brand-name,
+          .sidebar .menu-label,
+          .sidebar .sidebar-footer,
+          .sidebar .menu.sidebar-footer,
+          .sidebar .hide-mobile {
+            display: none;
+        }
+
+        .sidebar .menu {
+            display: flex;
+        }
+
+        .sidebar .menu a {
+            white-space: nowrap;
+        }
+
+        .topbar,
+          .page {
+            padding-inline: 16px;
+        }
+
+        .pagination > span:first-child {
+            flex-basis: 100%;
+        }
+      }
+
+      /* Vertical nav: <nav class="menu"><a aria-current="page">…</a></nav> */
+
+      .menu {
+        display: grid;
+        gap: 2px;
+      }
+
+      .menu-label {
+        padding: 14px 10px 6px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ty-text-faint);
+      }
+
+      .menu a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 34px;
+        padding: 6px 10px;
+        border-radius: var(--tpl-radius-sm);
+        font-weight: 500;
+        color: var(--ty-text-soft);
+        transition:
+          background-color 0.15s,
+          color 0.15s;
+      }
+
+      .menu a:hover {
+        color: var(--ty-text-strong);
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .menu a[aria-current="page"],
+      .menu a[aria-current="true"] {
+        color: var(--ty-color-primary-strong);
+        background: var(--ty-bg-primary);
+      }
+
+      .menu a ty-icon {
+        flex: none;
+      }
+
+      .menu a > ty-tag {
+        margin-left: auto;
+      }
+
+      /* Popup menu: put it inside <ty-popup>, items are ghost ty-buttons. */
+
+      .popover {
+        color: var(--ty-text);
+        text-align: left;
+        min-width: 220px;
+        padding: 6px;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-lg);
+      }
+
+      .popover-menu {
+        display: grid;
+        gap: 1px;
+      }
+
+      .popover-menu ty-button {
+        width: 100%;
+        --ty-button-pad-x: 10px;
+      }
+
+      /* Plain items read as text, not muted buttons; slotted icons follow the host color. */
+
+      .popover-menu ty-button:not([flavor]) {
+        color: var(--ty-text);
+        --ty-button-color: var(--ty-text);
+      }
+
+      .popover-menu ty-button[flavor="danger"] {
+        color: var(--ty-color-danger);
+      }
+
+      .popover-menu ty-button::part(button) {
+        justify-content: flex-start;
+      }
+
+      /* Chevron or shortcut in a menu row sits at the right edge
+         (slotted children are flex items of the inner button). */
+
+      .popover-menu ty-button > [slot="end"] {
+        margin-left: auto;
+      }
+
+      .popover-label {
+        padding: 8px 10px 4px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ty-text-faint);
+      }
+
+      .popover-body {
+        display: grid;
+        gap: 12px;
+        padding: 8px 10px 10px;
+      }
+
+      .popover-footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 6px -6px -6px;
+        padding: 10px 12px;
+        border-top: 1px solid var(--ty-floating-border);
+        border-radius: 0 0 var(--tpl-radius) var(--tpl-radius);
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      /* Check rows inside a popover: <label class="check-row"><ty-checkbox> Text</label> */
+
+      .check-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .check-row:hover {
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      /* ty-button's :host display beats the [hidden] attribute */
+
+      .popover-menu [hidden] {
+        display: none;
+      }
+
+      .popover-menu hr,
+      .divider {
+        height: 1px;
+        margin: 6px 0;
+        border: 0;
+        background: var(--ty-floating-border);
+      }
+
+      .popover-header {
+        padding: 8px 10px 10px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--ty-floating-border);
+      }
+
+      /* ---------- Cards ---------- */
+
+      .card {
+        min-width: 0;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+        box-shadow: var(--tpl-shadow);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 16px var(--tpl-pad);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .card-header:last-child {
+        border-bottom: 0;
+      }
+
+      .card-header h2,
+      .card-header h3 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .card-header p {
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      .card-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .card-body {
+        padding: var(--tpl-pad);
+      }
+
+      /* A card whose first thing is a table or list, edge to edge */
+
+      .card > .table-wrap:last-child .table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      /* Clickable card */
+
+      a.card {
+        display: block;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s,
+          transform 0.2s var(--tpl-ease);
+      }
+
+      a.card:hover {
+        border-color: var(--ty-border-primary);
+        box-shadow: var(--ty-shadow-md);
+        transform: translateY(-2px);
+      }
+
+      /* ---------- Stats / KPIs ---------- */
+
+      .stats {
+        display: grid;
+        gap: var(--tpl-gap);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      }
+
+      /* Phones: KPIs two per row */
+
+      @media (max-width: 640px) {
+        .stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .stat {
+            padding: 14px;
+        }
+
+        .stat-value {
+            font-size: 21px !important;
+        }
+
+        .stat-meta {
+            font-size: 11.5px;
+        }
+      }
+
+      .stat {
+        display: grid;
+        gap: 6px;
+        padding: 18px var(--tpl-pad);
+      }
+
+      .stat-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      .stat-value {
+        font-family: var(--tpl-display);
+        font-size: 28px;
+        font-weight: 650;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        color: var(--ty-text-strong);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stat-meta {
+        font-size: 12.5px;
+        color: var(--ty-text-faint);
+      }
+
+      .spark {
+        display: block;
+        width: 100%;
+        height: 40px;
+        margin-top: 6px;
+        overflow: visible;
+      }
+
+      /* ---------- Tables ---------- */
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13.5px;
+      }
+
+      .table th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 9px 16px;
+        text-align: left;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 550;
+        color: var(--ty-text-soft);
+        background: color-mix(in oklab, var(--ty-surface-elevated), var(--ty-text) 3%);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .table td {
+        padding: 11px 16px;
+        white-space: nowrap;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .table tbody tr {
+        transition: background-color 0.12s;
+      }
+
+      .table tbody tr:hover {
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .table tbody tr[aria-selected="true"] {
+        background: var(--ty-bg-primary-soft);
+      }
+
+      .table tbody tr[hidden] {
+        display: none;
+      }
+
+      .table .num {
+        text-align: right;
+      }
+
+      .table .shrink {
+        width: 1%;
+        white-space: nowrap;
+      }
+
+      .table .strong {
+        font-weight: 550;
+        color: var(--ty-text-strong);
+      }
+
+      .table-empty {
+        display: none;
+        padding: 48px 20px;
+        text-align: center;
+        color: var(--ty-text-soft);
+      }
+
+      .table-empty.is-visible {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+      }
+
+      .pagination {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px var(--tpl-pad);
+        border-top: 1px solid var(--ty-elevated-border);
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Lists ---------- */
+
+      .list > li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px var(--tpl-pad);
+      }
+
+      .list > li + li {
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .list-text {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .list-text strong {
+        display: block;
+        font-weight: 550;
+        color: var(--ty-text-strong);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .list-text small {
+        display: block;
+        font-size: 12.5px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Forms layout ---------- */
+
+      .form-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .form-grid .span-2 {
+        grid-column: 1 / -1;
+      }
+
+      @media (max-width: 640px) {
+        .form-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* ---------- Avatars ---------- */
+
+      .avatar {
+        --size: 32px;
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        width: var(--size);
+        height: var(--size);
+        border-radius: 50%;
+        font-size: calc(var(--size) * 0.38);
+        font-weight: 650;
+        letter-spacing: 0;
+        overflow: hidden;
+        user-select: none;
+      }
+
+      .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .avatar-sm {
+        --size: 24px;
+      }
+
+      /* ---------- Progress / meter ---------- */
+
+      .progress {
+        --value: 0%;
+        height: 6px;
+        border-radius: 99px;
+        overflow: hidden;
+        background: var(--ty-bg-neutral);
+      }
+
+      .progress > span {
+        display: block;
+        width: var(--value);
+        height: 100%;
+        border-radius: inherit;
+        background: currentColor;
+        transition: width 0.6s var(--tpl-ease);
+      }
+
+      /* ---------- Timeline ---------- */
+
+      .timeline {
+        position: relative;
+        display: grid;
+        gap: 18px;
+      }
+
+      .timeline::before {
+        content: "";
+        position: absolute;
+        top: 6px;
+        bottom: 6px;
+        left: 5px;
+        width: 1px;
+        background: var(--ty-border-soft);
+      }
+
+      .timeline > li {
+        position: relative;
+        padding-left: 26px;
+      }
+
+      .timeline > li::before {
+        content: "";
+        position: absolute;
+        top: 5px;
+        left: 1px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--dot, var(--ty-border-bold));
+        box-shadow: 0 0 0 3px var(--ty-surface-elevated);
+      }
+
+      .timeline time {
+        display: block;
+        font-size: 12px;
+        color: var(--ty-text-faint);
+      }
+
+      /* ---------- Bits ---------- */
+
+      kbd,
+      .kbd {
+        display: inline-grid;
+        place-items: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 5px;
+        border-radius: 5px;
+        font-family: var(--tpl-mono);
+        font-size: 11px;
+        color: var(--ty-text-soft);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-border-soft);
+        border-bottom-width: 2px;
+      }
+
+      .breadcrumbs {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--ty-text-faint);
+      }
+
+      .breadcrumbs a:hover {
+        color: var(--ty-text-strong);
+      }
+
+      .breadcrumbs [aria-current] {
+        color: var(--ty-text-strong);
+        font-weight: 500;
+      }
+
+      /* ty-modal is transparent: the panel inside carries surface + radius. */
+
+      .modal-panel {
+        width: min(640px, calc(100vw - 32px));
+        border-radius: calc(var(--tpl-radius) + 4px);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+      }
+
+      .modal-panel > header {
+        padding: 20px 24px 0;
+      }
+
+      .modal-panel > header h2 {
+        font-size: 18px;
+        font-weight: 650;
+      }
+
+      .modal-panel > header p {
+        margin-top: 4px;
+        color: var(--ty-text-soft);
+      }
+
+      .modal-panel > .modal-body {
+        padding: 20px 24px;
+      }
+
+      .modal-panel > footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 14px 24px;
+        border-top: 1px solid var(--ty-floating-border);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+          *::before,
+          *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+      }
+
+      /* Pipeline flavor: deep green brand, faintly green surfaces, round cards. */
+      :root {
+        --ty-primary-seed: oklch(0.5 0.12 165);
+        --ty-surface-chroma: 0.008;
+        --tpl-radius: 12px;
+        --tpl-radius-sm: 8px;
+        --tpl-sidebar: 232px;
+      }
+
+      h1,
+      h2 {
+        letter-spacing: -0.025em;
+      }
+
+      .topbar ty-input {
+        width: min(300px, 36vw);
+      }
+
+      /* Filter chips row */
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .chips:not(:has(ty-tag)) {
+        display: none;
+      }
+
+      /* ---------- Board: columns of ty-sortable lanes ---------- */
+
+      .board {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(250px, 1fr));
+        gap: 14px;
+        height: 100%;
+        padding: 16px 2px 4px;
+        overflow-x: auto;
+      }
+
+      .column {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        border-radius: var(--tpl-radius);
+        background: color-mix(in oklab, var(--ty-surface-canvas), var(--ty-text) 3%);
+        border: 1px solid var(--ty-content-border);
+      }
+
+      .column > header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 8px 8px 14px;
+        font-family: var(--tpl-display);
+        font-weight: 650;
+        color: var(--ty-text-strong);
+      }
+
+      .column > ty-scroll-container {
+        flex: 1;
+        min-height: 0;
+      }
+
+      /* The lane is the drop target: keep it tall even when empty */
+      .lane {
+        display: grid;
+        align-content: start;
+        gap: 8px;
+        min-height: 120px;
+        padding: 2px 10px 12px;
+      }
+
+      .lane-empty {
+        padding: 18px 10px;
+        border: 1px dashed var(--ty-border-soft);
+        border-radius: var(--tpl-radius-sm);
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--ty-text-faint);
+      }
+
+      .lane:has(.post:not([hidden])) .lane-empty {
+        display: none;
+      }
+
+      .post {
+        display: grid;
+        gap: 8px;
+        padding: 12px;
+        border-radius: var(--tpl-radius-sm);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+        box-shadow: var(--tpl-shadow);
+        cursor: grab;
+        touch-action: manipulation;
+      }
+
+      .post[hidden] {
+        display: none;
+      }
+
+      .post h4 {
+        font-family: var(--tpl-font);
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+
+      .post .meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--ty-text-faint);
+      }
+
+      .post .meta > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .post .head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      [data-ty-sortable-ghost] {
+        box-shadow: var(--ty-shadow-lg);
+      }
+
+      /* ---------- Calendar view ---------- */
+
+      .schedule {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+        padding: 18px 4px;
+      }
+
+      @media (max-width: 860px) {
+        .schedule {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* ---------- Media view ---------- */
+
+      .media-view {
+        display: grid;
+        gap: 16px;
+        padding: 18px 2px;
+      }
+
+      .media-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+        gap: 12px;
+      }
+
+      .media {
+        margin: 0;
+        overflow: hidden;
+        border-radius: var(--tpl-radius-sm);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+      }
+
+      .media .thumb {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 4 / 3;
+        background-size: cover;
+        background-position: center;
+      }
+
+      .media figcaption {
+        display: grid;
+        gap: 2px;
+        padding: 8px 10px;
+        font-size: 12.5px;
+      }
+
+      .media figcaption strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--ty-text-strong);
+        font-weight: 550;
+      }
+
+      /* ---------- Accordion: <div class="accordion"><details><summary>… ---------- */
+
+      .accordion details + details {
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .accordion summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px var(--tpl-pad);
+        list-style: none;
+        cursor: pointer;
+        font-weight: 550;
+        color: var(--ty-text-strong);
+      }
+
+      .accordion summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .accordion summary::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        margin-left: auto;
+        border-right: 1.5px solid var(--ty-text-soft);
+        border-bottom: 1.5px solid var(--ty-text-soft);
+        transform: translateY(-2px) rotate(45deg);
+        transition: transform 0.25s var(--tpl-ease);
+      }
+
+      .accordion details[open] > summary::after {
+        transform: translateY(2px) rotate(225deg);
+      }
+
+      .accordion summary:hover {
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .accordion-body {
+        padding: 0 var(--tpl-pad) 14px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Publish wizard ---------- */
+
+      .wizard-step {
+        display: grid;
+        align-content: start;
+        gap: 16px;
+        padding: 20px;
+      }
+
+      .checks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+      }
+
+      .checks label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+
+      .field-label {
+        font-size: 12px;
+        font-weight: 550;
+        color: var(--ty-text-soft);
+      }
+
+      .review {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 8px 16px;
+        margin: 0;
+      }
+
+      .review dt {
+        color: var(--ty-text-soft);
+      }
+
+      .review dd {
+        margin: 0;
+        color: var(--ty-text-strong);
+        font-weight: 550;
+      }
+
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: calc(100vw - 40px);
+        padding: 10px 14px;
+        border-radius: var(--tpl-radius);
+        color: var(--ty-text);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-lg);
+        transition:
+          opacity 0.2s,
+          translate 0.2s var(--tpl-ease);
+      }
+
+      .toast[hidden] {
+        display: flex;
+        opacity: 0;
+        translate: 0 12px;
+        pointer-events: none;
+      }
+
+      @media (max-width: 640px) {
+        .topbar ty-input,
+        .hide-sm {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!--
+      Patterns in this file:
+      - Sidebar nav, breadcrumbs, search field                              .sidebar, .topbar
+      - Share popover: link to copy (ty-copy) + a switch                    #share
+      - Icon buttons with ty-tooltip                                        .topbar, column headers
+      - Filter chips (clickable ty-tag)                                     #type-filter
+      - Tabs (ty-tabs): Board / Calendar / Media / List                     #views
+      - Kanban: cards drag within and between columns (ty-sortable group),
+        each column scrolls (ty-scroll-container), card menu with a submenu
+        (ty-popup), right-click opens it too                                #board
+      - Publishing calendar: ty-calendar with custom day content            #pub-calendar
+      - Media library: drop zone (ty-file-upload) + image cards             #media
+      - Table of posts                                                      #post-table
+      - Activity feed in a ty-scroll-container, style guide accordion       #activity, #style-guide
+      - Publish wizard in a modal (ty-wizard + ty-step): maxlength, slug
+        pattern + pattern-message, number min/max, radio group, checkboxes,
+        tags input (ty-select multiple allow-create + ty-selected-options),
+        date-time with validate (not in the past), minlength            #publish
+      - Toast                                                               #toast
+    -->
+    <div class="app">
+      <!-- Sidebar ------------------------------------------------------------>
+      <aside class="sidebar">
+        <a class="brand" href="#">
+          <span class="brand-mark"><ty-icon name="kanban" size="sm"></ty-icon></span>
+          <span class="brand-name">Pipeline</span>
+        </a>
+
+        <nav class="menu" aria-label="Main">
+          <a href="#" aria-current="page"><ty-icon name="layout-dashboard" size="sm"></ty-icon> Plan</a>
+          <a href="#"><ty-icon name="chart-line" size="sm"></ty-icon> Analytics</a>
+          <a href="#"><ty-icon name="users" size="sm"></ty-icon> Contributors</a>
+
+          <div class="menu-label">Spaces</div>
+          <a href="#" aria-current="true"><ty-icon name="newspaper" size="sm"></ty-icon> Blog <ty-tag size="xs" flavor="primary">8</ty-tag></a>
+          <a href="#"><ty-icon name="mail" size="sm"></ty-icon> Newsletter</a>
+          <a href="#"><ty-icon name="megaphone" size="sm"></ty-icon> Social</a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <ty-button appearance="ghost" wide size="lg" aria-label="Account menu">
+            <span class="avatar avatar-sm ty-bg-primary ty-text-primary">JL</span>
+            <span style="flex: 1; text-align: left">Jana Lovrić</span>
+            <ty-icon slot="end" name="chevrons-up-down" size="sm"></ty-icon>
+            <ty-popup placement="top-start">
+              <div class="popover popover-menu">
+                <ty-button appearance="ghost"><ty-icon slot="start" name="user" size="sm"></ty-icon> Profile</ty-button>
+                <ty-button appearance="ghost"><ty-icon slot="start" name="settings" size="sm"></ty-icon> Space settings</ty-button>
+                <hr />
+                <ty-button appearance="ghost" flavor="danger"><ty-icon slot="start" name="log-out" size="sm"></ty-icon> Sign out</ty-button>
+              </div>
+            </ty-popup>
+          </ty-button>
+        </div>
+      </aside>
+
+      <!-- Main --------------------------------------------------------------->
+      <div class="main">
+        <header class="topbar">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="#">Spaces</a>
+            <ty-icon name="chevron-right" size="xs"></ty-icon>
+            <a href="#">Blog</a>
+            <ty-icon name="chevron-right" size="xs"></ty-icon>
+            <span aria-current="page">Q1 plan</span>
+          </nav>
+          <span class="spacer"></span>
+
+          <ty-input type="search" placeholder="Search posts…" size="sm" id="search">
+            <ty-icon slot="start" name="search" size="sm"></ty-icon>
+          </ty-input>
+
+          <ty-button size="md" appearance="outlined" id="share">
+            <ty-icon slot="start" name="share-2" size="sm"></ty-icon> <span class="hide-sm">Share</span>
+            <ty-popup placement="bottom-end">
+              <div class="popover" style="width: min(340px, calc(100vw - 32px))">
+                <div class="popover-label">Share this plan</div>
+                <div class="popover-body">
+                  <ty-copy value="https://pipeline.app/p/blog-q1-7Kd2" size="md" aria-label="Share link"></ty-copy>
+                  <label class="row" style="justify-content: space-between">
+                    <span>Anyone with the link can comment</span>
+                    <ty-switch flavor="primary" checked></ty-switch>
+                  </label>
+                </div>
+              </div>
+            </ty-popup>
+          </ty-button>
+
+          <ty-button action appearance="ghost" size="md" aria-label="Toggle theme" data-theme-toggle>
+            <ty-icon name="moon"></ty-icon>
+            <ty-tooltip placement="bottom-end">Light or dark</ty-tooltip>
+          </ty-button>
+        </header>
+
+        <main class="page">
+          <div class="page-header">
+            <div>
+              <h1>Q1 editorial plan</h1>
+              <p>8 posts in flight, 2 publishing this week.</p>
+            </div>
+            <div class="page-actions">
+              <ty-button size="lg" flavor="primary" data-new-post><ty-icon slot="start" name="plus" size="sm"></ty-icon> New post</ty-button>
+            </div>
+          </div>
+
+          <!-- Clickable tags as filter chips: one active at a time -->
+          <div class="chips" id="type-filter" role="group" aria-label="Show">
+            <ty-tag clickable flavor="primary" data-type="all" aria-pressed="true">All</ty-tag>
+            <ty-tag clickable data-type="article" aria-pressed="false">Articles</ty-tag>
+            <ty-tag clickable data-type="newsletter" aria-pressed="false">Newsletters</ty-tag>
+            <ty-tag clickable data-type="social" aria-pressed="false">Social</ty-tag>
+          </div>
+
+          <section class="card" style="padding: 0 16px" aria-label="Plan">
+            <ty-tabs id="views" height="620px" active="board">
+              <span slot="label-board" class="row" style="gap: 6px"><ty-icon name="kanban" size="sm"></ty-icon> Board</span>
+              <span slot="label-calendar" class="row" style="gap: 6px"><ty-icon name="calendar-days" size="sm"></ty-icon> Calendar</span>
+              <span slot="label-media" class="row" style="gap: 6px"><ty-icon name="images" size="sm"></ty-icon> Media</span>
+              <span slot="label-list" class="row" style="gap: 6px"><ty-icon name="list" size="sm"></ty-icon> List</span>
+
+              <ty-tab id="board" label="Board">
+                <!-- Lanes share group="board", so cards move between them. ty-sortable
+                     only reports the move (ty-sortable-change); the script applies it. -->
+                <div class="board" id="board">
+                <section class="column" aria-label="Ideas">
+                  <header>
+                    <ty-icon name="lightbulb" size="sm" class="ty-text-"></ty-icon> Ideas
+                    <ty-tag size="sm" data-count="lane-ideas">3</ty-tag>
+                    <span class="spacer"></span>
+                    <ty-button action appearance="ghost" size="sm" aria-label="New post in Ideas" data-new-post>
+                      <ty-icon name="plus" size="sm"></ty-icon>
+                      <ty-tooltip>New post in Ideas</ty-tooltip>
+                    </ty-button>
+                  </header>
+                  <ty-scroll-container>
+                    <ty-sortable id="lane-ideas" class="lane" group="board" label="Ideas">
+                      <div class="lane-empty" data-sortable-ignore>Drop a post here</div>
+                    <article class="post" data-key="p1" data-type="social">
+                      <div class="head">
+                        <ty-tag size="sm">Social</ty-tag>
+                        <span class="spacer"></span>
+                        <ty-button action appearance="ghost" size="sm" aria-label="Actions for Behind the scenes: studio tour reel" data-card-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                      </div>
+                      <h4>Behind the scenes: studio tour reel</h4>
+                      <div class="meta"><span class="avatar avatar-sm ty-bg-success ty-text-success">MS</span></div>
+                    </article>
+                    <article class="post" data-key="p2" data-type="article">
+                      <div class="head">
+                        <ty-tag size="sm">Article</ty-tag>
+                        <span class="spacer"></span>
+                        <ty-button action appearance="ghost" size="sm" aria-label="Actions for Why we stopped A/B testing headlines" data-card-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                      </div>
+                      <h4>Why we stopped A/B testing headlines</h4>
+                      <div class="meta"><span class="avatar avatar-sm ty-bg-primary ty-text-primary">JL</span><span><ty-icon name="message-square" size="xs"></ty-icon> 2</span></div>
+                    </article>
+                    <article class="post" data-key="p3" data-type="newsletter">
+                      <div class="head">
+                        <ty-tag size="sm">Newsletter</ty-tag>
+                        <span class="spacer"></span>
+                        <ty-button action appearance="ghost" size="sm" aria-label="Actions for Reader questions, round three" data-card-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                      </div>
+                      <h4>Reader questions, round three</h4>
+                      <div class="meta"><span class="avatar avatar-sm ty-bg-warning ty-text-warning">AK</span><span><ty-icon name="message-square" size="xs"></ty-icon> 1</span></div>
+                    </article>
+                    </ty-sortable>
+                  </ty-scroll-container>
+                </section>
+                <section class="column" aria-label="Drafting">
+                  <header>
+                    <ty-icon name="pencil-line" size="sm" class="ty-text-"></ty-icon> Drafting
+                    <ty-tag size="sm" data-count="lane-drafting">2</ty-tag>
+                    <span class="spacer"></span>
+                    <ty-button action appearance="ghost" size="sm" aria-label="New post in Drafting" data-new-post>
+                      <ty-icon name="plus" size="sm"></ty-icon>
+                      <ty-tooltip>New post in Drafting</ty-tooltip>
+                    </ty-button>
+                  </header>
+                  <ty-scroll-container>
+                    <ty-sortable id="lane-drafting" class="lane" group="board" label="Drafting">
+                      <div class="lane-empty" data-sortable-ignore>Drop a post here</div>
+                    <article class="post" data-key="p4" data-type="article" data-date="2026-12-22">
+                      <div class="head">
+                        <ty-tag size="sm">Article</ty-tag>
+                        <span class="spacer"></span>
+                        <ty-button action appearance="ghost" size="sm" aria-label="Actions for A field guide to slow editing" data-card-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                      </div>
+                      <h4>A field guide to slow editing</h4>
+                      <div class="meta"><span class="avatar avatar-sm ty-bg-primary ty-text-primary">JL</span><span><ty-icon name="calendar" size="xs"></ty-icon> Dec 22</span><span><ty-icon name="message-square" size="xs"></ty-icon> 5</span></div>
+                    </article>
+                    <article class="post" data-key="p5" data-type="newsletter" data-date="2026-12-20">
+                      <div class="head">
+                        <ty-tag size="sm">Newsletter</ty-tag>
+                        <span class="spacer"></span>
+                        <ty-button action appearance="ghost" size="sm" aria-label="Actions for December digest" data-card-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                      </div>
+                      <h4>December digest</h4>
+                      <div class="meta"><span class="avatar avatar-sm ty-bg-warning ty-text-warning">AK</span><span><ty-icon name="calendar" size="xs"></ty-icon> Dec 20</span><span><ty-icon name="message-square" size="xs"></ty-icon> 1</span></div>
+                    </article>
+                    </ty-sortable>
+                  </ty-scroll-container>
+                </section>
+                <section class="column" aria-label="Review">
+                  <header>
+                    <ty-icon name="eye" size="sm" class="ty-text-"></ty-icon> Review
+                    <ty-tag size="sm" data-count="lane-review">1</ty-tag>
+                    <span class="spacer"></span>
+                    <ty-button action appearance="ghost" size="sm" aria-label="New post in Review" data-new-post>
+                      <ty-icon name="plus" size="sm"></ty-icon>
+                      <ty-tooltip>New post in Review</ty-tooltip>
+                    </ty-button>
+                  </header>
+                  <ty-scroll-container>
+                    <ty-sortable id="lane-review" class="lane" group="board" label="Review">
+                      <div class="lane-empty" data-sortable-ignore>Drop a post here</div>
+                    <article class="post" data-key="p6" data-type="article" data-date="2026-12-18">
+                      <div class="head">
+                        <ty-tag size="sm">Article</ty-tag>
+                        <span class="spacer"></span>
+                        <ty-button action appearance="ghost" size="sm" aria-label="Actions for Interview: the typesetter of Rijeka" data-card-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                      </div>
+                      <h4>Interview: the typesetter of Rijeka</h4>
+                      <div class="meta"><span class="avatar avatar-sm ty-bg-success ty-text-success">MS</span><span><ty-icon name="calendar" size="xs"></ty-icon> Dec 18</span><span><ty-icon name="message-square" size="xs"></ty-icon> 8</span></div>
+                    </article>
+                    </ty-sortable>
+                  </ty-scroll-container>
+                </section>
+                <section class="column" aria-label="Scheduled">
+                  <header>
+                    <ty-icon name="calendar-check" size="sm" class="ty-text-"></ty-icon> Scheduled
+                    <ty-tag size="sm" data-count="lane-scheduled">2</ty-tag>
+                    <span class="spacer"></span>
+                    <ty-button action appearance="ghost" size="sm" aria-label="New post in Scheduled" data-new-post>
+                      <ty-icon name="plus" size="sm"></ty-icon>
+                      <ty-tooltip>New post in Scheduled</ty-tooltip>
+                    </ty-button>
+                  </header>
+                  <ty-scroll-container>
+                    <ty-sortable id="lane-scheduled" class="lane" group="board" label="Scheduled">
+                      <div class="lane-empty" data-sortable-ignore>Drop a post here</div>
+                    <article class="post" data-key="p7" data-type="social" data-date="2026-12-28">
+                      <div class="head">
+                        <ty-tag size="sm">Social</ty-tag>
+                        <span class="spacer"></span>
+                        <ty-button action appearance="ghost" size="sm" aria-label="Actions for Year-in-review carousel" data-card-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                      </div>
+                      <h4>Year-in-review carousel</h4>
+                      <div class="meta"><span class="avatar avatar-sm ty-bg-primary ty-text-primary">JL</span><span><ty-icon name="calendar" size="xs"></ty-icon> Dec 28</span></div>
+                    </article>
+                    <article class="post" data-key="p8" data-type="article" data-date="2027-01-05">
+                      <div class="head">
+                        <ty-tag size="sm">Article</ty-tag>
+                        <span class="spacer"></span>
+                        <ty-button action appearance="ghost" size="sm" aria-label="Actions for What 2027 holds for print" data-card-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                      </div>
+                      <h4>What 2027 holds for print</h4>
+                      <div class="meta"><span class="avatar avatar-sm ty-bg-warning ty-text-warning">AK</span><span><ty-icon name="calendar" size="xs"></ty-icon> Jan 05</span><span><ty-icon name="message-square" size="xs"></ty-icon> 3</span></div>
+                    </article>
+                    </ty-sortable>
+                  </ty-scroll-container>
+                </section>
+                </div>
+              </ty-tab>
+
+              <ty-tab id="calendar" label="Calendar">
+                <div class="schedule">
+                  <ty-calendar id="pub-calendar" value="2026-12-18" size="lg"></ty-calendar>
+                  <div class="stack-sm">
+                    <h3 id="pub-day" style="font-size: 16px"></h3>
+                    <ul class="list" id="pub-list"></ul>
+                  </div>
+                </div>
+              </ty-tab>
+
+              <ty-tab id="media" label="Media">
+                <div class="media-view" id="media">
+                  <ty-file-upload id="upload" name="media" multiple accept="image/*" placeholder="Drop images here, or click to browse"></ty-file-upload>
+                  <div class="media-grid" id="media-grid">
+                    <figure class="media"><div class="thumb ty-bg-primary ty-text-primary"><ty-icon name="image" size="lg"></ty-icon></div><figcaption><strong>rijeka-press-room.jpg</strong><span class="faint">2.4 MB · Interview</span></figcaption></figure>
+                    <figure class="media"><div class="thumb ty-bg-success ty-text-success"><ty-icon name="image" size="lg"></ty-icon></div><figcaption><strong>type-cases-detail.jpg</strong><span class="faint">1.8 MB · Interview</span></figcaption></figure>
+                    <figure class="media"><div class="thumb ty-bg-warning ty-text-warning"><ty-icon name="image" size="lg"></ty-icon></div><figcaption><strong>digest-header-dec.png</strong><span class="faint">640 KB · Newsletter</span></figcaption></figure>
+                    <figure class="media"><div class="thumb ty-bg-neutral ty-text-neutral"><ty-icon name="film" size="lg"></ty-icon></div><figcaption><strong>studio-tour-cut-02.mp4</strong><span class="faint">48 MB · Social</span></figcaption></figure>
+                  </div>
+                </div>
+              </ty-tab>
+
+              <ty-tab id="list" label="List">
+                <div class="table-wrap" style="height: 100%; padding-top: 12px">
+                  <table class="table" id="post-table">
+                    <thead>
+                      <tr><th>Post</th><th>Type</th><th>Stage</th><th>Owner</th><th>Publish</th><th class="num">Words</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td class="strong">Behind the scenes: studio tour reel</td><td><ty-tag size="sm">Social</ty-tag></td><td><ty-tag size="sm">Idea</ty-tag></td><td><span class="avatar avatar-sm ty-bg-success ty-text-success">MS</span></td><td class="muted">—</td><td class="num">—</td></tr>
+                      <tr><td class="strong">Why we stopped A/B testing headlines</td><td><ty-tag size="sm">Article</ty-tag></td><td><ty-tag size="sm">Idea</ty-tag></td><td><span class="avatar avatar-sm ty-bg-primary ty-text-primary">JL</span></td><td class="muted">—</td><td class="num">—</td></tr>
+                      <tr><td class="strong">Reader questions, round three</td><td><ty-tag size="sm">Newsletter</ty-tag></td><td><ty-tag size="sm">Idea</ty-tag></td><td><span class="avatar avatar-sm ty-bg-warning ty-text-warning">AK</span></td><td class="muted">—</td><td class="num">—</td></tr>
+                      <tr><td class="strong">A field guide to slow editing</td><td><ty-tag size="sm">Article</ty-tag></td><td><ty-tag size="sm">Drafting</ty-tag></td><td><span class="avatar avatar-sm ty-bg-primary ty-text-primary">JL</span></td><td class="muted">Dec 22</td><td class="num">1,840</td></tr>
+                      <tr><td class="strong">December digest</td><td><ty-tag size="sm">Newsletter</ty-tag></td><td><ty-tag size="sm">Drafting</ty-tag></td><td><span class="avatar avatar-sm ty-bg-warning ty-text-warning">AK</span></td><td class="muted">Dec 20</td><td class="num">920</td></tr>
+                      <tr><td class="strong">Interview: the typesetter of Rijeka</td><td><ty-tag size="sm">Article</ty-tag></td><td><ty-tag size="sm" flavor="warning">In review</ty-tag></td><td><span class="avatar avatar-sm ty-bg-success ty-text-success">MS</span></td><td class="muted">Dec 18</td><td class="num">2,610</td></tr>
+                      <tr><td class="strong">Year-in-review carousel</td><td><ty-tag size="sm">Social</ty-tag></td><td><ty-tag size="sm" flavor="success">Scheduled</ty-tag></td><td><span class="avatar avatar-sm ty-bg-primary ty-text-primary">JL</span></td><td class="muted">Dec 28</td><td class="num">180</td></tr>
+                      <tr><td class="strong">What 2027 holds for print</td><td><ty-tag size="sm">Article</ty-tag></td><td><ty-tag size="sm" flavor="success">Scheduled</ty-tag></td><td><span class="avatar avatar-sm ty-bg-warning ty-text-warning">AK</span></td><td class="muted">Jan 05</td><td class="num">2,200</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </ty-tab>
+            </ty-tabs>
+          </section>
+
+          <div class="split">
+            <section class="card" id="activity" aria-label="Activity">
+              <div class="card-header"><h2>Activity</h2></div>
+              <ty-scroll-container max-height="280px">
+                <div class="card-body">
+                  <ol class="timeline" id="activity-feed">
+                    <li style="--dot: var(--ty-color-success)"><strong class="ty-text+">Miro approved "Interview: the typesetter of Rijeka"</strong><time>14 min ago</time></li>
+                    <li style="--dot: var(--ty-color-primary)"><strong class="ty-text+">Jana moved "A field guide to slow editing" to Drafting</strong><time>1 h ago</time></li>
+                    <li><strong class="ty-text+">Ana commented on "December digest"</strong><time>3 h ago · "Swap the lead story?"</time></li>
+                    <li style="--dot: var(--ty-color-primary)"><strong class="ty-text+">Jana scheduled "Year-in-review carousel"</strong><time>Yesterday · Dec 28, 10:00</time></li>
+                    <li><strong class="ty-text+">Miro uploaded 6 images to Media</strong><time>Yesterday</time></li>
+                    <li><strong class="ty-text+">Ana created "Reader questions, round three"</strong><time>Dec 14</time></li>
+                    <li style="--dot: var(--ty-color-warning)"><strong class="ty-text+">"What 2027 holds for print" missed its draft date</strong><time>Dec 12</time></li>
+                  </ol>
+                </div>
+              </ty-scroll-container>
+            </section>
+
+            <section class="card" id="style-guide" aria-label="Style guide">
+              <div class="card-header"><h2>Style guide</h2></div>
+              <div class="accordion">
+                <details name="style" open>
+                  <summary><ty-icon name="type" size="sm"></ty-icon> Headlines</summary>
+                  <div class="accordion-body">Sentence case, under 70 characters, no clickbait questions.</div>
+                </details>
+                <details name="style">
+                  <summary><ty-icon name="image" size="sm"></ty-icon> Images</summary>
+                  <div class="accordion-body">At least 1600 px wide, alt text on every image, credit the photographer in the caption.</div>
+                </details>
+                <details name="style">
+                  <summary><ty-icon name="link" size="sm"></ty-icon> Slugs</summary>
+                  <div class="accordion-body">Lowercase words joined by hyphens. Never change a slug after publishing.</div>
+                </details>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Card menu: cloned into each card's ⋯ button. "Move to" opens a submenu. -->
+    <template id="card-menu">
+      <ty-popup placement="bottom-end">
+        <div class="popover popover-menu">
+          <ty-button appearance="ghost" data-action="duplicate"><ty-icon slot="start" name="copy" size="sm"></ty-icon> Duplicate</ty-button>
+          <ty-button appearance="ghost">
+            <ty-icon slot="start" name="arrow-right-left" size="sm"></ty-icon> Move to
+            <ty-icon slot="end" name="chevron-right" size="sm"></ty-icon>
+            <ty-popup placement="right-start">
+              <div class="popover popover-menu" style="min-width: 170px">
+                <ty-button appearance="ghost" data-move="lane-ideas">Ideas</ty-button>
+                <ty-button appearance="ghost" data-move="lane-drafting">Drafting</ty-button>
+                <ty-button appearance="ghost" data-move="lane-review">Review</ty-button>
+                <ty-button appearance="ghost" data-move="lane-scheduled">Scheduled</ty-button>
+              </div>
+            </ty-popup>
+          </ty-button>
+          <hr />
+          <ty-button appearance="ghost" flavor="danger" data-action="delete"><ty-icon slot="start" name="trash-2" size="sm"></ty-icon> Delete</ty-button>
+        </div>
+      </ty-popup>
+    </template>
+
+    <!-- Publish: a wizard in a modal. Next checks the current step's fields only. -->
+    <ty-modal id="publish" label="New post" sheet>
+      <form class="modal-panel" id="publish-form" style="width: min(640px, calc(100vw - 32px))" novalidate>
+        <header>
+          <h2>New post</h2>
+          <p>Lands in Scheduled once you finish.</p>
+        </header>
+        <div class="modal-body">
+          <ty-wizard id="wizard" active="draft" orientation="horizontal">
+            <ty-step id="draft" label="Draft">
+              <div class="wizard-step">
+                <ty-input name="title" label="Title" placeholder="A field guide to slow editing" required maxlength="90" size="md"></ty-input>
+                <ty-input name="slug" label="Slug" placeholder="slow-editing" required maxlength="60" pattern="[a-z0-9]+(-[a-z0-9]+)*" pattern-message="Lowercase words joined by single hyphens" size="md">
+                  <span slot="start" class="faint">/blog/</span>
+                </ty-input>
+                <ty-radio-group name="type" label="Type" value="article" orientation="horizontal">
+                  <div class="checks">
+                    <label><ty-radio value="article"></ty-radio> Article</label>
+                    <label><ty-radio value="newsletter"></ty-radio> Newsletter</label>
+                    <label><ty-radio value="social"></ty-radio> Social</label>
+                  </div>
+                </ty-radio-group>
+                <ty-input name="words" type="number" label="Word target" value="1200" min="100" max="5000" size="md" style="max-width: 200px"></ty-input>
+              </div>
+            </ty-step>
+            <ty-step id="channels" label="Channels">
+              <div class="wizard-step">
+                <div class="stack-sm">
+                  <span class="field-label">Publish to</span>
+                  <div class="checks">
+                    <label><ty-checkbox name="channels" value="blog" checked flavor="primary"></ty-checkbox> Blog</label>
+                    <label><ty-checkbox name="channels" value="newsletter" flavor="primary"></ty-checkbox> Newsletter</label>
+                    <label><ty-checkbox name="channels" value="linkedin" flavor="primary"></ty-checkbox> LinkedIn</label>
+                    <label><ty-checkbox name="channels" value="mastodon" flavor="primary"></ty-checkbox> Mastodon</label>
+                  </div>
+                </div>
+                <!-- Tags input: multiple + allow-create mints an option on Enter -->
+                <ty-select name="tags" id="post-tags" label="Tags" multiple allow-create create-transform="slug" value="craft" size="md" placeholder="Type to add a tag">
+                  <ty-option value="craft">craft</ty-option>
+                  <ty-option value="interviews">interviews</ty-option>
+                  <ty-option value="print">print</ty-option>
+                  <ty-option value="studio">studio</ty-option>
+                </ty-select>
+                <div class="chips"><ty-selected-options for="post-tags"></ty-selected-options></div>
+                <label class="row" style="justify-content: space-between">
+                  <span><strong class="ty-text+">Feature on the home page</strong><br /><small class="muted">Pinned above the fold for a week.</small></span>
+                  <ty-switch name="featured" flavor="primary"></ty-switch>
+                </label>
+              </div>
+            </ty-step>
+            <ty-step id="schedule" label="Schedule">
+              <div class="wizard-step">
+                <!-- validate: no publishing in the past -->
+                <ty-date-picker name="publish" label="Publish at" with-time native value="2026-12-21T09:00" required size="md"></ty-date-picker>
+                <ty-textarea name="summary" label="Summary" rows="3" required minlength="40" maxlength="280" placeholder="Two sentences for the feed and the newsletter teaser."></ty-textarea>
+              </div>
+            </ty-step>
+            <ty-step id="review" label="Review">
+              <div class="wizard-step">
+                <dl class="review" id="review"></dl>
+              </div>
+            </ty-step>
+          </ty-wizard>
+        </div>
+        <footer>
+          <ty-button type="button" size="lg" appearance="ghost" id="wizard-back" disabled>Back</ty-button>
+          <span class="spacer"></span>
+          <ty-button type="button" size="lg" appearance="outlined" data-close>Cancel</ty-button>
+          <ty-button type="button" size="lg" flavor="primary" id="wizard-next">Next</ty-button>
+        </footer>
+      </form>
+    </ty-modal>
+
+    <div class="toast" id="toast" role="status" hidden><ty-icon name="circle-check" size="sm" class="ty-text-success"></ty-icon><span></span></div>
+
+    <script type="module">
+      // Theme: html.dark, remembered across visits (the <head> applies it before first paint).
+      const themeToggle = document.querySelector("[data-theme-toggle]");
+      const syncThemeIcon = () =>
+        themeToggle.querySelector("ty-icon").setAttribute("name", document.documentElement.classList.contains("dark") ? "sun" : "moon");
+      themeToggle.addEventListener("click", () => {
+        localStorage.setItem("theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
+        syncThemeIcon();
+      });
+      syncThemeIcon();
+
+      // Menus: picking an item closes every popup it sits in, like a native menu.
+      // An item that opens a submenu (has its own ty-popup) keeps the chain open.
+      document.addEventListener("click", (e) => {
+        const item = e.target.closest(".popover-menu ty-button, [data-close-popup]");
+        if (!item || item.querySelector(":scope > ty-popup")) return;
+        for (let popup = item.closest("ty-popup"); popup; popup = popup.parentElement?.closest("ty-popup")) popup.closePopup();
+      });
+
+      const toast = document.getElementById("toast");
+      let toastTimer;
+      function notify(message) {
+        toast.querySelector("span").textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toast.hidden = true), 3200);
+      }
+
+      // ---------- Board ----------
+      const board = document.getElementById("board");
+      const lanes = [...board.querySelectorAll("ty-sortable")];
+      // A clean copy before menus are added: new posts are stamped from it.
+      const blankPost = board.querySelector(".post").cloneNode(true);
+      const cardMenu = document.getElementById("card-menu");
+      const addMenu = (card) => card.querySelector("[data-card-menu]").append(cardMenu.content.cloneNode(true));
+      board.querySelectorAll(".post").forEach(addMenu);
+      const countLanes = () =>
+        lanes.forEach((lane) => (board.querySelector(`[data-count="${lane.id}"]`).textContent = lane.querySelectorAll(".post").length));
+
+      // A drop fires ty-sortable-change on the destination lane. `order` holds
+      // the new key order of every lane it touched; render it and the move holds.
+      board.addEventListener("ty-sortable-change", (e) => {
+        for (const [id, keys] of Object.entries(e.detail.value.order)) {
+          const lane = document.getElementById(id);
+          for (const key of keys) lane.append(board.querySelector(`.post[data-key="${key}"]`));
+        }
+        countLanes();
+        const { to } = e.detail.value;
+        if (to.list !== e.detail.value.from.list) notify(`Moved to ${document.getElementById(to.list).getAttribute("label")}`);
+      });
+
+      // Card menu actions; "Move to" uses the lane's move() so it goes through
+      // the same ty-sortable-change path as a drag.
+      let nextKey = 100;
+      board.addEventListener("click", (e) => {
+        const card = e.target.closest(".post");
+        const target = e.target.closest("[data-move], [data-action]");
+        if (!card || !target) return;
+        if (target.dataset.move) card.parentElement.move(card, { to: target.dataset.move, index: 0 });
+        if (target.dataset.action === "delete") card.remove();
+        if (target.dataset.action === "duplicate") {
+          const copy = card.cloneNode(true);
+          copy.dataset.key = `p${nextKey++}`;
+          copy.querySelector("ty-popup")?.remove();
+          copy.querySelector("h4").textContent += " (copy)";
+          addMenu(copy);
+          card.after(copy);
+        }
+        countLanes();
+      });
+
+      // Right-click a card: the same menu, opened from its ⋯ button.
+      board.addEventListener("contextmenu", (e) => {
+        const card = e.target.closest(".post");
+        if (!card) return;
+        e.preventDefault();
+        card.querySelector("[data-card-menu] > ty-popup").openPopup();
+      });
+
+      // Filter chips + search: hide cards that don't match.
+      let type = "all";
+      const search = document.getElementById("search");
+      function filterCards() {
+        const q = (search.value ?? "").trim().toLowerCase();
+        board.querySelectorAll(".post").forEach((card) => {
+          card.hidden = !((type === "all" || card.dataset.type === type) && card.querySelector("h4").textContent.toLowerCase().includes(q));
+        });
+      }
+      document.getElementById("type-filter").addEventListener("click", (e) => {
+        const chip = e.target.closest("ty-tag[data-type]");
+        if (!chip) return;
+        type = chip.dataset.type;
+        for (const t of e.currentTarget.querySelectorAll("ty-tag")) {
+          const on = t === chip;
+          t.setAttribute("aria-pressed", on);
+          on ? t.setAttribute("flavor", "primary") : t.removeAttribute("flavor");
+        }
+        filterCards();
+      });
+      search.addEventListener("input", filterCards);
+
+      // ---------- Calendar ----------
+      // Posts with a date show as dots; dayContentFn renders inside the
+      // calendar's shadow root, so the content is styled inline (tokens inherit).
+      const calendar = document.getElementById("pub-calendar");
+      const iso = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const postsOn = (day) => [...board.querySelectorAll(`.post[data-date="${day}"]`)];
+      calendar.dayContentFn = (ctx) => {
+        const n = ctx.otherMonth ? 0 : postsOn(iso(ctx.year, ctx.month, ctx.dayInMonth)).length;
+        const el = document.createElement("div");
+        el.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1";
+        el.innerHTML = `<span>${ctx.dayInMonth}</span><span style="display:flex;gap:2px;height:5px">${'<i style="width:5px;height:5px;border-radius:50%;background:var(--ty-color-primary)"></i>'.repeat(n)}</span>`;
+        return el;
+      };
+      function showDay(day) {
+        const date = new Date(`${day}T12:00`);
+        document.getElementById("pub-day").textContent = date.toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric" });
+        const list = document.getElementById("pub-list");
+        const posts = postsOn(day);
+        list.innerHTML = posts.length ? "" : '<li class="muted">Nothing scheduled.</li>';
+        for (const post of posts) {
+          const li = document.createElement("li");
+          li.innerHTML = `<ty-icon name="file-text" size="sm" class="ty-text-"></ty-icon><div class="list-text"><strong></strong><small></small></div>`;
+          li.querySelector("strong").textContent = post.querySelector("h4").textContent;
+          li.querySelector("small").textContent = `${post.querySelector("ty-tag").textContent} · ${post.closest("ty-sortable").getAttribute("label")}`;
+          list.append(li);
+        }
+      }
+      calendar.addEventListener("change", (e) => showDay(iso(e.detail.year, e.detail.month, e.detail.day)));
+      showDay("2026-12-18");
+
+      // ---------- Media ----------
+      // change carries detail.files: show each picked image as a card.
+      const grid = document.getElementById("media-grid");
+      document.getElementById("upload").addEventListener("change", (e) => {
+        for (const file of e.detail.files) {
+          if (grid.querySelector(`[data-name="${CSS.escape(file.name)}"]`)) continue;
+          const fig = document.createElement("figure");
+          fig.className = "media";
+          fig.dataset.name = file.name;
+          fig.innerHTML = `<div class="thumb"></div><figcaption><strong></strong><span class="faint"></span></figcaption>`;
+          fig.querySelector(".thumb").style.backgroundImage = `url(${URL.createObjectURL(file)})`;
+          fig.querySelector("strong").textContent = file.name;
+          fig.querySelector(".faint").textContent = `${Math.max(1, Math.round(file.size / 1024))} KB · just now`;
+          grid.prepend(fig);
+        }
+      });
+
+      // ---------- Publish wizard ----------
+      const modal = document.getElementById("publish");
+      const form = document.getElementById("publish-form");
+      const wizard = document.getElementById("wizard");
+      const steps = [...wizard.querySelectorAll("ty-step")].map((s) => s.id);
+      const done = new Set();
+      const back = document.getElementById("wizard-back");
+      const next = document.getElementById("wizard-next");
+      const publishAt = form.querySelector('[name="publish"]');
+      publishAt.validate = (value) => (value && new Date(value) < new Date() ? "Pick a time that hasn't passed" : null);
+
+      function goTo(id) {
+        wizard.setAttribute("active", id);
+        wizard.setAttribute("completed", [...done].join(","));
+        const i = steps.indexOf(id);
+        back.disabled = i === 0;
+        next.textContent = id === "review" ? "Schedule post" : "Next";
+        if (id === "review") renderReview();
+      }
+      function renderReview() {
+        const data = new FormData(form);
+        const rows = [
+          ["Title", data.get("title")],
+          ["Address", `/blog/${data.get("slug")}`],
+          ["Type", data.get("type")],
+          ["Channels", data.getAll("channels").join(", ") || "none"],
+          ["Tags", data.getAll("tags").join(", ") || "none"],
+          ["Publishes", new Date(data.get("publish")).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" })],
+        ];
+        const review = document.getElementById("review");
+        review.replaceChildren();
+        for (const [k, v] of rows) {
+          const dt = document.createElement("dt");
+          const dd = document.createElement("dd");
+          dt.textContent = k;
+          dd.textContent = v;
+          review.append(dt, dd);
+        }
+      }
+      next.addEventListener("click", () => {
+        const step = wizard.querySelector(`ty-step[id="${wizard.getAttribute("active")}"]`);
+        const fields = [...step.querySelectorAll("ty-input, ty-textarea, ty-select, ty-date-picker")];
+        if (!fields.every((f) => f.reportValidity())) return;
+        done.add(step.id);
+        if (step.id !== "review") return goTo(steps[steps.indexOf(step.id) + 1]);
+        addPost(new FormData(form));
+        modal.hide();
+      });
+      back.addEventListener("click", () => goTo(steps[Math.max(0, steps.indexOf(wizard.getAttribute("active")) - 1)]));
+      wizard.addEventListener("ty-wizard-step-change", (e) => done.has(e.detail.activeId) && goTo(e.detail.activeId));
+      document.querySelectorAll("[data-new-post]").forEach((b) =>
+        b.addEventListener("click", () => {
+          form.reset();
+          done.clear();
+          goTo("draft");
+          modal.show();
+        }),
+      );
+      form.querySelector("[data-close]").addEventListener("click", () => modal.hide());
+
+      function addPost(data) {
+        const card = blankPost.cloneNode(true);
+        const day = String(data.get("publish")).slice(0, 10);
+        const label = { article: "Article", newsletter: "Newsletter", social: "Social" }[data.get("type")];
+        card.dataset.key = `p${nextKey++}`;
+        card.dataset.type = data.get("type");
+        card.dataset.date = day;
+        card.hidden = false;
+        card.querySelector("ty-tag").textContent = label;
+        card.querySelector("h4").textContent = data.get("title");
+        card.querySelector(".meta").innerHTML = `<span class="avatar avatar-sm ty-bg-primary ty-text-primary">JL</span><span><ty-icon name="calendar" size="xs"></ty-icon> ${new Date(`${day}T12:00`).toLocaleDateString("en", { month: "short", day: "2-digit" })}</span>`;
+        addMenu(card);
+        document.getElementById("lane-scheduled").prepend(card);
+        countLanes();
+        calendar.refresh();
+        notify(`"${data.get("title")}" scheduled`);
+      }
+    </script>
+    <!-- Gallery link, only when the page is opened on its own (not inside the gallery viewer). Delete it in your app. -->
+    <a href="../index.html" id="gallery-link" hidden
+       style="position: fixed; left: 50%; bottom: 16px; z-index: 50; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font: 550 12px/16px system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0; text-decoration: none; color: var(--ty-text); background: var(--ty-surface-floating); border: 1px solid var(--ty-floating-border); box-shadow: var(--ty-shadow-lg)">
+      <ty-icon name="arrow-left" size="sm"></ty-icon> All starters
+    </a>
+    <script>
+      if (window === window.top) document.getElementById("gallery-link").hidden = false;
+    </script>
+  </body>
+</html>

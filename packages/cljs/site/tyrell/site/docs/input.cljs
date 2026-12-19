@@ -333,10 +333,13 @@ input.addEventListener('change', (e) => save(e.detail.value));"]
                   ["flavor" "string" "\"neutral\"" "Tints border and focus ring: primary, success, danger, warning or a custom flavor."]
                   "Numbers"
                   ["currency" "string" "\"USD\"" "ISO currency code for type=\"currency\"."]
-                  ["locale" "string" "\"en-US\"" "Number formatting locale."]
+                  ["locale" "string" "Number formatting locale. Without it, the closest lang=, then the browser language."]
                   ["precision" "number" "Fraction digits, 0–10."]
                   "Events"
-                  ["debounce" "number" "0" "Delay input and change until typing pauses, in ms (max 5000)."]]
+                  ["debounce" "number" "0" "Delay input and change until typing pauses, in ms (max 5000)."]
+                  "Text"
+                  ["show-password-label" "string" "\"Show password\"" "Name of the password reveal button."]
+                  ["hide-password-label" "string" "\"Hide password\"" "Its name while the password shows."]]
      :events [["input" "{value, formattedValue, rawValue, originalEvent}" "Every keystroke, or after the debounce."]
               ["change" "{value, formattedValue, rawValue, originalEvent}" "Committed value, on blur or Enter."]
               ["focus / blur" "{originalEvent}" "Focus moved in or out. Blur flushes pending debounced events."]]

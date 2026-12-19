@@ -11,3 +11,6 @@ export async function mount(page: Page, html: string) {
   // for connectedCallback-triggered initial render to settle.
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
 }
+
+/** ty-wizard's built-in texts in Arabic (its *-label attributes). */
+export const WIZARD_AR = 'steps-label="الخطوات" step-count-label="الخطوة {n} من {total}" untitled-step-label="الخطوة {n}" step-sr-label="، الخطوة {n} من {total}، {state}" step-completed-label="مكتملة" step-current-label="الحالية" step-pending-label="لم تبدأ" step-error-label="بها خطأ"'

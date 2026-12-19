@@ -105,6 +105,8 @@ export interface TyIconElement extends HTMLElement {
   pulse?: boolean
   /** Animation tempo */
   tempo?: IconTempo
+  /** Mirror the glyph in a right-to-left context */
+  flipRtl?: boolean
 }
 
 /** Tag component custom event detail */

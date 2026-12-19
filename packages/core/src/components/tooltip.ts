@@ -148,6 +148,8 @@ function ensureTooltipMotionStyles(): void {
 function getOrCreatePopover(el: TyTooltip): HTMLElement {
   ensureTooltipMotionStyles();
   let popover = popoverElements.get(el);
+  // A morph of <body> can drop the stray popover div: put it back.
+  if (popover && !popover.isConnected) document.body.appendChild(popover);
 
   if (!popover) {
     popover = document.createElement('div');
@@ -161,8 +163,11 @@ function getOrCreatePopover(el: TyTooltip): HTMLElement {
     popover.className = 'ty-tooltip-popover';
 
     // Apply inline styles (since popover is outside shadow DOM, we need inline styles)
+    // right/bottom auto: the UA [popover] inset would pin it to the right edge in RTL.
     const styles = `
       position: fixed;
+      right: auto;
+      bottom: auto;
       margin: 0;
       padding: 8px 12px;
       background: var(--ty-tooltip-bg, #262626);

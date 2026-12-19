@@ -108,6 +108,8 @@ export interface CalculatePlacementOptions {
   padding: number;
   scrollbarWidth: number;
   containerPadding: number;
+  /** Right-to-left target: start/end alignment of top/bottom placements mirrors. */
+  rtl?: boolean;
 }
 
 /**
@@ -317,10 +319,15 @@ function calculatePlacement(options: CalculatePlacementOptions): PositionResult 
     padding,
     scrollbarWidth,
     containerPadding,
+    rtl,
   } = options;
 
   const config = placements[placement];
-  const { vertical, horizontal, orientation } = config;
+  const { vertical, orientation } = config;
+  // start/end alignment is logical for top/bottom placements: mirrored in RTL.
+  const horizontal = rtl && orientation !== 'vertical' && config.horizontal !== 'center'
+    ? (config.horizontal === 'start' ? 'end' : 'start')
+    : config.horizontal;
   const viewport = getViewportRect();
 
   let x: number;
@@ -369,11 +376,13 @@ function calculatePlacement(options: CalculatePlacementOptions): PositionResult 
     }
   }
 
+  // Measured on the painted panel: the transparent wrap may run past the edge.
+  const p = containerPadding;
   const overflow: OverflowData = {
-    top: Math.min(0, y - padding),
-    left: Math.min(0, x - padding),
-    bottom: Math.min(0, viewport.height - (y + floatingRect.height + padding)),
-    right: Math.min(0, viewport.width - (x + floatingRect.width + padding + scrollbarWidth)),
+    top: Math.min(0, y + p - padding),
+    left: Math.min(0, x + p - padding),
+    bottom: Math.min(0, viewport.height - (y + floatingRect.height - p + padding)),
+    right: Math.min(0, viewport.width - (x + floatingRect.width - p + padding + scrollbarWidth)),
   };
 
   // Sum of absolute overflow values
@@ -408,7 +417,11 @@ export function findBestPosition(options: PositionOptions): PositionResult {
 
   const targetRect = getElementRect(targetEl);
   const floatingRect = getElementRect(floatingEl);
-  const scrollbarWidth = 15;
+  // Measured: 0 with overlay scrollbars or while the scroll lock hides it.
+  // Capped because a phone's layout viewport (innerWidth) grows with content
+  // that overflows sideways; that gap is not a scrollbar.
+  const scrollbarWidth = Math.min(20, window.innerWidth - document.documentElement.clientWidth);
+  const rtl = getComputedStyle(targetEl).direction === 'rtl';
 
   const candidates = preferences.map(placement =>
     calculatePlacement({
@@ -419,6 +432,7 @@ export function findBestPosition(options: PositionOptions): PositionResult {
       padding,
       containerPadding,
       scrollbarWidth,
+      rtl,
     })
   );
 
@@ -428,10 +442,12 @@ export function findBestPosition(options: PositionOptions): PositionResult {
       current.overflowAmount < best.overflowAmount ? current : best
     );
 
-  // Adjust for scrollbar if needed
+  // Shift back into view: off the right edge (incl. scrollbar) first, then the
+  // left edge wins when the panel is wider than the viewport.
   if (bestPosition.overflow.right < 0) {
     bestPosition.x += bestPosition.overflow.right;
   }
+  bestPosition.x = Math.max(bestPosition.x, padding - containerPadding);
 
   return bestPosition;
 }
@@ -458,6 +474,8 @@ export interface AnchoredPopupOptions {
    *  right edge ("end"), or centred on it. Either way the result is clamped
    *  into the viewport, same as before. */
   align?: "start" | "center" | "end";
+  /** Right-to-left anchor: "start" is then the trigger's right edge. */
+  rtl?: boolean;
   /** Preferred vertical side. "auto" (default) keeps the historic behaviour:
    *  below when it fits, otherwise whichever side has more room. Naming a
    *  side honours it when it fits and still flips rather than clipping. */
@@ -472,6 +490,8 @@ export interface AnchoredPopupPosition {
   /** CSS `bottom` value when above */
   bottomY: number;
   below: boolean;
+  /** Room for the popup box on the chosen side (gap and padding taken off) */
+  maxHeight: number;
 }
 
 export function computeAnchoredPosition(o: AnchoredPopupOptions): AnchoredPopupPosition {
@@ -498,11 +518,13 @@ export function computeAnchoredPosition(o: AnchoredPopupOptions): AnchoredPopupP
       : side === "top" ? (fitsAbove || !fitsBelow ? false : true)
         : fitsBelow || spaceBelow >= spaceAbove;
 
-  // Anchor to the trigger's left edge ("start"), right edge ("end"), or centre,
+  // Anchor to the trigger's inline-start edge, inline-end edge, or centre,
   // clamped into the viewport either way.
+  const a = o.align ?? "start";
+  const align = o.rtl && a !== "center" ? (a === "start" ? "end" : "start") : a;
   const rawX =
-    o.align === "end" ? o.anchorRect.right - o.popupWidth
-      : o.align === "center"
+    align === "end" ? o.anchorRect.right - o.popupWidth
+      : align === "center"
         ? o.anchorRect.left + (o.anchorRect.width - o.popupWidth) / 2
         : o.anchorRect.left;
   const x = Math.max(padding, Math.min(rawX, vw - o.popupWidth - padding));
@@ -512,6 +534,7 @@ export function computeAnchoredPosition(o: AnchoredPopupOptions): AnchoredPopupP
     topY: o.anchorRect.bottom + gap,
     bottomY: vh - o.anchorRect.top + gap,
     below,
+    maxHeight: (below ? spaceBelow : spaceAbove) - gap - padding,
   };
 }
 

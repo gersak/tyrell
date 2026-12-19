@@ -1,0 +1,2396 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>雫 Shizuku · Tyrell template</title>
+    <script>
+      // Light first: light unless the visitor picked dark before.
+      if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark");
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/dist/tyrell.js"></script>
+    <script type="module" src="icons.js"></script>
+
+    <style>
+      /* Layout and the pieces Tyrell leaves to you (nav, hero, product art,
+         drawer, tables, accordions). Colors are --ty-* tokens only: the seeds
+         below carry the washi, sumi, shu and ai of the page in light and dark. */
+      :root {
+        --ty-primary-seed: oklch(0.58 0.19 35); /* shu vermilion: the seal, used sparingly */
+        --ty-success-seed: oklch(0.52 0.1 135); /* matcha moss */
+        --ty-warning-seed: oklch(0.62 0.12 75); /* kincha gold */
+        --ty-neutral-seed: oklch(0.45 0.035 262); /* ai indigo, carries the sumi ink text */
+        --ty-surface-chroma: 0.008; /* washi: warm, barely tinted */
+        --tpl-font: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+        --tpl-display: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        --tpl-radius: 6px;
+        --tpl-radius-sm: 4px;
+        --tpl-gap: 28px;
+        --tpl-page-max: 1200px;
+        --tpl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+        --tpl-shu: var(--ty-color-primary);
+        --tpl-ai: var(--ty-color-neutral-bold);
+        --tpl-wave: color-mix(in oklab, var(--ty-color-neutral) 38%, transparent);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scrollbar-gutter: stable;
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+
+      body {
+        min-height: 100dvh;
+        font-family: var(--tpl-font);
+        font-size: 15px;
+        line-height: 1.75;
+        letter-spacing: 0.02em;
+        color: var(--ty-text);
+        /* Washi: faint fibres over the warm canvas */
+        background:
+          repeating-linear-gradient(97deg, color-mix(in oklab, var(--ty-color-neutral) 3%, transparent) 0 1px, transparent 1px 7px),
+          repeating-linear-gradient(8deg, color-mix(in oklab, var(--ty-color-warning) 3%, transparent) 0 1px, transparent 1px 11px),
+          var(--ty-surface-canvas);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-family: var(--tpl-display);
+        font-weight: 600;
+        color: var(--ty-text-strong);
+        line-height: 1.4;
+        letter-spacing: 0.06em;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--ty-color-primary);
+        outline-offset: 2px;
+      }
+
+      .muted {
+        color: var(--ty-text-soft);
+      }
+
+      .faint {
+        color: var(--ty-text-faint);
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .spacer {
+        flex: 1;
+      }
+
+      .stack-sm {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      /* ---------- Hanko: the square vermilion seal ---------- */
+
+      .hanko {
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 5px;
+        font-family: var(--tpl-display);
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--ty-solid-primary-fg);
+        background: var(--tpl-shu);
+        box-shadow: inset 0 0 0 2px var(--tpl-shu), inset 0 0 0 3.5px color-mix(in oklab, var(--ty-solid-primary-fg) 70%, transparent);
+        rotate: -4deg;
+      }
+
+      .hanko.sm {
+        width: 26px;
+        height: 26px;
+        font-size: 14px;
+        border-radius: 4px;
+      }
+
+      /* ---------- Seigaiha: overlapping wave arcs from radial-gradients ---------- */
+
+      .seigaiha {
+        --g: var(--ty-surface-canvas);
+        --w: var(--tpl-wave);
+        background-color: var(--g);
+        background-image:
+          radial-gradient(circle at 100% 150%, var(--g) 24%, var(--w) 24% 28%, var(--g) 28% 36%, var(--w) 36% 40%, transparent 40%),
+          radial-gradient(circle at 0 150%, var(--g) 24%, var(--w) 24% 28%, var(--g) 28% 36%, var(--w) 36% 40%, transparent 40%),
+          radial-gradient(circle at 50% 100%, var(--w) 10%, var(--g) 10% 23%, var(--w) 23% 30%, var(--g) 30% 43%, var(--w) 43% 50%, var(--g) 50% 63%, var(--w) 63% 71%, transparent 71%),
+          radial-gradient(circle at 100% 50%, var(--w) 5%, var(--g) 5% 15%, var(--w) 15% 20%, var(--g) 20% 29%, var(--w) 29% 34%, var(--g) 34% 44%, var(--w) 44% 49%, transparent 49%),
+          radial-gradient(circle at 0 50%, var(--w) 5%, var(--g) 5% 15%, var(--w) 15% 20%, var(--g) 20% 29%, var(--w) 29% 34%, var(--g) 34% 44%, var(--w) 44% 49%, transparent 49%);
+        background-size: 56px 28px;
+      }
+
+      /* ---------- Top nav ---------- */
+
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in oklab, var(--ty-surface-canvas) 86%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--ty-content-border);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        max-width: var(--tpl-page-max);
+        margin: 0 auto;
+        padding: 10px 28px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        line-height: 1.2;
+      }
+
+      .brand strong {
+        display: block;
+        font-family: var(--tpl-display);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        color: var(--ty-text-strong);
+      }
+
+      .brand small {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        color: var(--ty-text-soft);
+      }
+
+      .links {
+        display: flex;
+        gap: 2px;
+        margin-left: 18px;
+      }
+
+      .links a {
+        padding: 6px 12px;
+        font-size: 14px;
+        letter-spacing: 0.1em;
+        color: var(--ty-text-soft);
+        border-bottom: 1px solid transparent;
+      }
+
+      .links a:hover {
+        color: var(--ty-text-strong);
+      }
+
+      .links a[aria-current] {
+        color: var(--ty-text-strong);
+        border-bottom-color: var(--tpl-shu);
+      }
+
+      .nav ty-input {
+        width: min(240px, 26vw);
+      }
+
+      .cart-btn {
+        position: relative;
+        display: inline-flex;
+      }
+
+      .badge {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        display: grid;
+        place-items: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--ty-solid-primary-fg);
+        background: var(--tpl-shu);
+        pointer-events: none;
+      }
+
+      .badge:empty {
+        display: none;
+      }
+
+      .avatar {
+        display: inline-grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        font-family: var(--tpl-display);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      /* ---------- Page ---------- */
+
+      .page {
+        display: grid;
+        gap: 72px;
+        max-width: var(--tpl-page-max);
+        margin: 0 auto;
+        padding: 36px 28px 96px;
+      }
+
+      .page > * {
+        min-width: 0;
+      }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 12px 16px;
+        margin-bottom: 20px;
+      }
+
+      .section-head h2 {
+        font-size: 26px;
+      }
+
+      .section-head p {
+        color: var(--ty-text-soft);
+      }
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        letter-spacing: 0.3em;
+        color: var(--ty-text-soft);
+      }
+
+      /* A short vermilion stroke before every section label, like a brush mark */
+      .eyebrow::before {
+        content: "";
+        width: 18px;
+        height: 2px;
+        background: var(--tpl-shu);
+      }
+
+      /* ---------- Hero ---------- */
+
+      .hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 44px;
+        min-height: 460px;
+        padding: 52px 52px 100px;
+        overflow: hidden;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+      }
+
+      .hero > .seigaiha {
+        position: absolute;
+        inset: auto 0 0;
+        height: 64px;
+        --g: var(--ty-surface-elevated);
+        -webkit-mask: linear-gradient(transparent, black 60%);
+        mask: linear-gradient(transparent, black 60%);
+      }
+
+      /* Vertical title column: written top to bottom, right to left */
+      .tate {
+        writing-mode: vertical-rl;
+        font-family: var(--tpl-display);
+        font-size: clamp(30px, 4vw, 46px);
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 0.24em;
+        color: var(--ty-text-strong);
+        text-orientation: upright;
+      }
+
+      .tate span {
+        display: block;
+        margin-top: 2.2em;
+        font-size: 0.42em;
+        letter-spacing: 0.4em;
+        color: var(--ty-text-soft);
+      }
+
+      .hero .copy {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        align-content: end;
+        justify-items: start;
+        gap: 18px;
+      }
+
+      .hero .copy h1 {
+        font-size: clamp(22px, 2.4vw, 28px);
+        line-height: 1.6;
+      }
+
+      .hero .copy p {
+        max-width: 30em;
+        color: var(--ty-text-soft);
+      }
+
+      .meta,
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .actions {
+        gap: 12px;
+        margin-top: 6px;
+      }
+
+      /* Ensō: one brush circle, thick where the brush lands, thin where it lifts */
+      .enso-wrap {
+        position: relative;
+        display: grid;
+        place-items: center;
+      }
+
+      .enso {
+        width: min(320px, 100%);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: conic-gradient(
+          from 120deg,
+          transparent 0 3%,
+          color-mix(in oklab, var(--ty-text-strong) 85%, transparent) 6%,
+          color-mix(in oklab, var(--ty-text-strong) 70%, transparent) 40%,
+          color-mix(in oklab, var(--ty-text-strong) 45%, transparent) 78%,
+          color-mix(in oklab, var(--ty-text-strong) 12%, transparent) 90%,
+          transparent 93%
+        );
+        -webkit-mask: radial-gradient(circle, transparent 0 60%, black 61% 69%, transparent 70%);
+        mask: radial-gradient(circle, transparent 0 60%, black 61% 69%, transparent 70%);
+        rotate: -12deg;
+      }
+
+      .enso-wrap .hanko {
+        position: absolute;
+        right: 14%;
+        bottom: 12%;
+      }
+
+      .enso-wrap small {
+        position: absolute;
+        writing-mode: vertical-rl;
+        top: 6%;
+        right: 4%;
+        font-family: var(--tpl-display);
+        font-size: 13px;
+        letter-spacing: 0.4em;
+        color: var(--ty-text-soft);
+      }
+
+      @media (max-width: 860px) {
+        .hero {
+          grid-template-columns: auto minmax(0, 1fr);
+          gap: 22px;
+          min-height: 0;
+          padding: 30px 22px 84px;
+        }
+
+        .enso-wrap {
+          position: absolute;
+          top: -40px;
+          right: -60px;
+          width: 220px;
+          opacity: 0.45;
+        }
+
+        .enso-wrap .hanko,
+        .enso-wrap small {
+          display: none;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .enso-wrap {
+          display: none;
+        }
+
+        .hero .copy h1 {
+          font-size: 18px;
+          letter-spacing: 0.02em;
+        }
+      }
+
+      /* ---------- Shop: tabs + product grid ---------- */
+
+      #shop-tabs {
+        height: 360px;
+      }
+
+      .tab-panel {
+        height: 100%;
+        overflow-y: auto;
+        padding: 22px 2px 6px;
+      }
+
+      .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+        gap: 32px 20px;
+      }
+
+      @media (max-width: 560px) {
+        #shop-tabs {
+          height: 1100px;
+        }
+
+        .products {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 24px 12px;
+        }
+      }
+
+      .product {
+        display: grid;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .product[hidden] {
+        display: none;
+      }
+
+      .product-info {
+        display: grid;
+        justify-items: start;
+        gap: 4px;
+      }
+
+      .product-info h3 {
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .product-info .price {
+        font-size: 14px;
+        color: var(--ty-text);
+      }
+
+      .product .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      /* ---------- Product art: CSS vessels, no images ---------- */
+
+      .art {
+        --glaze: var(--ty-color-neutral);
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 4 / 5;
+        overflow: hidden;
+        border-radius: var(--tpl-radius);
+        cursor: pointer;
+        background:
+          radial-gradient(ellipse 60% 8% at 50% 84%, color-mix(in oklab, black 14%, transparent), transparent 70%),
+          linear-gradient(180deg, color-mix(in oklab, var(--ty-surface-canvas) 70%, var(--ty-color-warning-faint)), var(--ty-surface-canvas));
+        border: 1px solid var(--ty-elevated-border);
+        transition: translate 0.4s var(--tpl-ease);
+      }
+
+      .product:hover .art {
+        translate: 0 -3px;
+      }
+
+      .art > ty-button {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+      }
+
+      .art > ty-tag {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+      }
+
+      .vessel {
+        position: relative;
+        margin-top: 12%;
+        background:
+          radial-gradient(ellipse 40% 60% at 30% 30%, color-mix(in oklab, white 30%, transparent), transparent 70%),
+          linear-gradient(180deg, var(--glaze), color-mix(in oklab, var(--glaze) 72%, black));
+        box-shadow: inset -6px -4px 12px color-mix(in oklab, black 18%, transparent);
+      }
+
+      /* Yunomi: a tall cup, slightly uneven */
+      .vessel.cup {
+        width: 34%;
+        aspect-ratio: 3 / 4;
+        border-radius: 8% 5% 20% 22% / 4% 4% 12% 12%;
+      }
+
+      /* Chawan: wide bowl with a foot */
+      .vessel.bowl {
+        width: 62%;
+        aspect-ratio: 2 / 1.1;
+        border-radius: 4% 4% 50% 50% / 6% 6% 100% 100%;
+      }
+
+      .vessel.bowl::after {
+        content: "";
+        position: absolute;
+        left: 38%;
+        bottom: -9%;
+        width: 24%;
+        height: 10%;
+        border-radius: 0 0 4px 4px;
+        background: color-mix(in oklab, var(--ty-color-warning) 40%, var(--ty-surface-canvas));
+      }
+
+      /* Kyusu: round body, spout, side handle (yokode) */
+      .vessel.pot {
+        width: 46%;
+        aspect-ratio: 1.15;
+        border-radius: 46% 46% 44% 44% / 40% 40% 56% 56%;
+      }
+
+      .vessel.pot::before {
+        content: "";
+        position: absolute;
+        top: 30%;
+        left: -22%;
+        width: 30%;
+        height: 16%;
+        border-radius: 60% 10% 10% 60%;
+        background: var(--glaze);
+        rotate: 24deg;
+      }
+
+      .vessel.pot::after {
+        content: "";
+        position: absolute;
+        top: 34%;
+        right: -34%;
+        width: 40%;
+        height: 13%;
+        border-radius: 4px 40% 40% 4px;
+        background: color-mix(in oklab, var(--glaze) 80%, black);
+        rotate: -18deg;
+      }
+
+      /* Katakuchi: lipped bowl */
+      .vessel.lip {
+        width: 54%;
+        aspect-ratio: 1.5;
+        border-radius: 4% 4% 46% 46% / 6% 6% 90% 90%;
+      }
+
+      .vessel.lip::before {
+        content: "";
+        position: absolute;
+        top: 4%;
+        right: -12%;
+        width: 18%;
+        height: 18%;
+        border-radius: 0 50% 10% 0;
+        background: var(--glaze);
+      }
+
+      /* Tea tin with a paper label */
+      .vessel.tin {
+        width: 34%;
+        aspect-ratio: 3 / 4.4;
+        border-radius: 6px 6px 4px 4px;
+      }
+
+      .vessel.tin::before {
+        content: attr(data-label);
+        position: absolute;
+        inset: 26% 14% 22%;
+        display: grid;
+        place-items: center;
+        writing-mode: vertical-rl;
+        font-family: var(--tpl-display);
+        font-size: clamp(11px, 1.3vw, 15px);
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        color: var(--ty-text-strong);
+        background: color-mix(in oklab, var(--ty-surface-elevated) 92%, var(--ty-color-warning));
+        border-radius: 2px;
+      }
+
+      .vessel.tin::after {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 14%;
+        border-radius: 6px 6px 0 0;
+        background: color-mix(in oklab, var(--glaze) 70%, black);
+      }
+
+      /* Furoshiki: a folded square of patterned cloth */
+      .vessel.cloth {
+        width: 58%;
+        aspect-ratio: 1;
+        margin-top: 0;
+        rotate: 45deg;
+        scale: 0.8;
+        border-radius: 4px;
+        box-shadow: 0 10px 18px -10px color-mix(in oklab, black 40%, transparent);
+      }
+
+      .vessel.cloth.seigaiha {
+        --g: var(--glaze);
+        --w: color-mix(in oklab, white 70%, transparent);
+        background-size: 22px 11px;
+      }
+
+      .vessel.cloth.ichimatsu {
+        background:
+          repeating-conic-gradient(var(--glaze) 0 25%, color-mix(in oklab, var(--glaze) 55%, white) 0 50%) 0 0 / 22px 22px;
+      }
+
+      /* Glazes: each one mixes theme colors (with white/black only for light and shade) */
+      .g-haiyu { --glaze: color-mix(in oklab, var(--ty-color-success) 45%, var(--ty-color-warning)); }
+      .g-shino { --glaze: color-mix(in oklab, var(--ty-color-primary) 14%, white); }
+      .g-oribe { --glaze: color-mix(in oklab, var(--ty-color-success) 85%, black); }
+      .g-tenmoku { --glaze: color-mix(in oklab, var(--ty-color-primary) 30%, black); }
+      .g-kohiki { --glaze: color-mix(in oklab, var(--ty-color-warning) 10%, white); }
+      .g-seiji { --glaze: color-mix(in oklab, var(--ty-color-success) 35%, white); }
+      .g-sencha { --glaze: color-mix(in oklab, var(--ty-color-success) 70%, black); }
+      .g-hojicha { --glaze: color-mix(in oklab, var(--ty-color-primary) 45%, black); }
+      .g-matcha { --glaze: color-mix(in oklab, var(--ty-color-success) 80%, var(--ty-color-warning)); }
+      .g-ai { --glaze: color-mix(in oklab, var(--tpl-ai) 80%, black); }
+      .g-kaki { --glaze: color-mix(in oklab, var(--ty-color-primary) 70%, var(--ty-color-warning)); }
+
+      /* Dark glazes on a dark page: a thin rim of light keeps the silhouette */
+      html.dark .g-tenmoku,
+      html.dark .g-hojicha,
+      html.dark .g-oribe {
+        filter: drop-shadow(0 0 1px color-mix(in oklab, white 45%, transparent));
+      }
+
+      /* ---------- Filter popover ---------- */
+
+      /* The popup sits inside the ty-button: reset the text styles it would inherit */
+      .filter-pop {
+        text-align: start;
+        font-weight: 400;
+        display: grid;
+        gap: 16px;
+        width: min(320px, calc(100vw - 32px));
+        padding: 18px;
+      }
+
+      .filter-pop .label {
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        color: var(--ty-text-soft);
+      }
+
+      .fields-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .checks {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 12px;
+      }
+
+      .checks label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+
+      /* ---------- Recently viewed: horizontal rail ---------- */
+
+      .rail {
+        display: flex;
+        gap: 14px;
+        padding: 2px 2px 14px;
+      }
+
+      .rail .mini {
+        flex: none;
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+        width: 230px;
+        padding: 8px 12px 8px 8px;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+        cursor: pointer;
+      }
+
+      .rail .mini .art {
+        aspect-ratio: 1;
+        border-radius: var(--tpl-radius-sm);
+      }
+
+      .rail .mini .vessel {
+        margin-top: 8%;
+      }
+
+      .rail .mini strong {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: var(--tpl-display);
+        color: var(--ty-text-strong);
+      }
+
+      .rail .mini small {
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Journal ---------- */
+
+      .journal {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr 1fr;
+        gap: var(--tpl-gap);
+      }
+
+      @media (max-width: 860px) {
+        .journal {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .entry {
+        display: grid;
+        align-content: start;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .entry .cover {
+        aspect-ratio: 16 / 10;
+        border-radius: var(--tpl-radius);
+        border: 1px solid var(--ty-elevated-border);
+      }
+
+      .entry:first-child .cover {
+        aspect-ratio: 16 / 12;
+      }
+
+      .entry h3 {
+        font-size: 18px;
+      }
+
+      .entry p {
+        color: var(--ty-text-soft);
+      }
+
+      .entry > ty-button {
+        justify-self: start;
+      }
+
+      .cover.c-wave {
+        --g: var(--ty-surface-elevated);
+        --w: color-mix(in oklab, var(--tpl-ai) 45%, transparent);
+      }
+
+      .cover.c-kiln {
+        background:
+          radial-gradient(circle at 70% 70%, color-mix(in oklab, var(--tpl-shu) 70%, transparent) 0 14%, transparent 15%),
+          linear-gradient(180deg, var(--ty-surface-elevated), color-mix(in oklab, var(--ty-surface-elevated) 80%, var(--ty-color-warning)));
+      }
+
+      .cover.c-tea {
+        background:
+          radial-gradient(circle at 50% 55%, color-mix(in oklab, var(--ty-color-primary) 40%, black) 0 18%, color-mix(in oklab, var(--ty-color-warning) 40%, var(--ty-surface-elevated)) 19% 24%, transparent 25%),
+          var(--ty-surface-elevated);
+      }
+
+      /* ---------- Cards, tables ---------- */
+
+      .card {
+        min-width: 0;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: var(--tpl-gap);
+        align-items: start;
+      }
+
+      @media (max-width: 960px) {
+        .split {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+
+      .table th {
+        padding: 12px 16px;
+        text-align: left;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        color: var(--ty-text-faint);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .table td {
+        padding: 14px 16px;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .table .strong {
+        font-weight: 500;
+        color: var(--ty-text-strong);
+      }
+
+      .table .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .koyomi {
+        display: grid;
+        gap: 14px;
+        padding: 18px;
+      }
+
+      .koyomi ul {
+        display: grid;
+        gap: 8px;
+        font-size: 14px;
+      }
+
+      .koyomi li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .dot {
+        flex: none;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+
+      /* ---------- Accordion ---------- */
+
+      .accordion details + details {
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .accordion summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 20px;
+        list-style: none;
+        cursor: pointer;
+        font-family: var(--tpl-display);
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .accordion summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .accordion summary::before {
+        content: "問";
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 3px;
+        font-size: 12px;
+        color: var(--tpl-shu);
+        border: 1px solid var(--ty-border-primary);
+      }
+
+      .accordion summary::after {
+        content: "+";
+        margin-left: auto;
+        font-size: 20px;
+        line-height: 1;
+        color: var(--ty-text-faint);
+        transition: rotate 0.25s var(--tpl-ease);
+      }
+
+      .accordion details[open] > summary::after {
+        rotate: 45deg;
+      }
+
+      .accordion-body {
+        padding: 0 20px 18px 56px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Footer ---------- */
+
+      .footer {
+        border-top: 1px solid var(--ty-content-border);
+      }
+
+      .footer > .seigaiha {
+        height: 56px;
+        -webkit-mask: linear-gradient(black, transparent);
+        mask: linear-gradient(black, transparent);
+      }
+
+      .footer-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 28px;
+        max-width: var(--tpl-page-max);
+        margin: 0 auto;
+        padding: 12px 28px 90px;
+      }
+
+      @media (max-width: 760px) {
+        .footer-inner {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* ---------- Popups and modals ---------- */
+
+      .popover {
+        min-width: 220px;
+        padding: 6px;
+        border-radius: var(--tpl-radius);
+        color: var(--ty-text);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-lg);
+      }
+
+      .popover-menu {
+        display: grid;
+        gap: 1px;
+      }
+
+      .popover-menu ty-button {
+        width: 100%;
+        --ty-button-pad-x: 10px;
+      }
+
+      .popover-menu ty-button:not([flavor]) {
+        color: var(--ty-text);
+        --ty-button-color: var(--ty-text);
+      }
+
+      .popover-menu ty-button::part(button) {
+        justify-content: flex-start;
+      }
+
+      .popover-menu hr {
+        height: 1px;
+        margin: 6px 0;
+        border: 0;
+        background: var(--ty-floating-border);
+      }
+
+      .popover-header {
+        padding: 8px 10px 10px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--ty-floating-border);
+      }
+
+      .modal-panel {
+        width: min(760px, calc(100vw - 32px));
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+      }
+
+      .modal-panel > header {
+        display: flex;
+        align-items: start;
+        gap: 12px;
+        padding: 22px 24px 0;
+      }
+
+      .modal-panel > header h2 {
+        font-size: 22px;
+      }
+
+      .modal-panel > header p {
+        color: var(--ty-text-soft);
+        font-size: 13px;
+      }
+
+      .modal-panel > .modal-body {
+        padding: 18px 24px;
+      }
+
+      /* Checkout: header and footer stay, the steps scroll on short screens */
+      #checkout-form {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100dvh - 32px);
+      }
+
+      #checkout-form > .modal-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+      }
+
+      .modal-panel > footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 24px;
+        border-top: 1px solid var(--ty-floating-border);
+      }
+
+      /* Quick view: art + details side by side, stacked on phones */
+      .quick {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 24px;
+      }
+
+      .quick .art {
+        cursor: default;
+      }
+
+      .quick-info {
+        display: grid;
+        align-content: start;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .quick-info .price {
+        font-family: var(--tpl-display);
+        font-size: 22px;
+        color: var(--ty-text-strong);
+      }
+
+      .quick-info ty-tabs {
+        height: 210px;
+      }
+
+      .quick-info .tab-panel {
+        padding: 12px 2px 0;
+        font-size: 14px;
+        color: var(--ty-text-soft);
+      }
+
+      @media (max-width: 640px) {
+        .quick {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .quick .art {
+          aspect-ratio: 16 / 10;
+        }
+
+        .quick-info ty-tabs {
+          height: 260px;
+        }
+      }
+
+      /* Drawer: a ty-modal pinned to the right edge (a bottom sheet below 768px via `sheet`) */
+      @media (min-width: 768px) {
+        /* The dialog is centered with top/left 50% + translate; pin it right instead */
+        ty-modal.drawer::part(dialog) {
+          top: 0;
+          right: 0;
+          left: auto;
+          transform: none;
+          padding: 0;
+          height: 100dvh;
+          max-height: 100dvh;
+          max-width: 100vw;
+          animation: drawer-in 0.24s var(--tpl-ease);
+        }
+
+        @keyframes drawer-in {
+          from {
+            translate: 100% 0;
+          }
+        }
+
+        ty-modal.drawer .modal-panel {
+          height: 100dvh;
+          border-radius: 0;
+          border-width: 0 0 0 1px;
+        }
+      }
+
+      .drawer .modal-panel {
+        display: flex;
+        flex-direction: column;
+        width: min(440px, 100vw);
+      }
+
+      .drawer .modal-body {
+        flex: 1;
+        overflow-y: auto;
+        display: grid;
+        align-content: start;
+        gap: 14px;
+      }
+
+      /* Cart rows double as the gift-box order: ty-sortable with a grip handle */
+      .box {
+        display: grid;
+        border-radius: var(--tpl-radius);
+        border: 1px solid var(--ty-elevated-border);
+        overflow: hidden;
+      }
+
+      .box > div {
+        display: grid;
+        grid-template-columns: auto 22px 48px minmax(0, 1fr) 84px auto;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 8px 8px 4px;
+        background: var(--ty-surface-elevated);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .box > div:last-child {
+        border-bottom: 0;
+      }
+
+      .box [data-handle] {
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .box .no {
+        font-family: var(--tpl-display);
+        font-size: 13px;
+        text-align: center;
+        color: var(--tpl-shu);
+      }
+
+      .box .art {
+        aspect-ratio: 1;
+        border-radius: var(--tpl-radius-sm);
+        cursor: default;
+      }
+
+      .box .vessel {
+        margin-top: 8%;
+      }
+
+      .box strong {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ty-text-strong);
+      }
+
+      .box small {
+        color: var(--ty-text-soft);
+      }
+
+      .empty {
+        padding: 28px 16px;
+        text-align: center;
+        color: var(--ty-text-soft);
+      }
+
+      .sums {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 12px;
+        width: 100%;
+        margin: 0;
+        font-size: 14px;
+      }
+
+      .sums dt {
+        color: var(--ty-text-soft);
+      }
+
+      .sums dd {
+        margin: 0;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sums .total {
+        padding-top: 6px;
+        font-family: var(--tpl-display);
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--ty-text-strong);
+      }
+
+      .hint {
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Checkout wizard ---------- */
+
+      .wizard-step {
+        display: grid;
+        align-content: start;
+        gap: 16px;
+        padding: 20px 2px;
+      }
+
+      @media (max-width: 560px) {
+        .fields-2.wrap {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .times {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .times label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: var(--tpl-radius-sm);
+        border: 1px solid var(--ty-border-soft);
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .times label:has(ty-radio[checked]) {
+        border-color: var(--ty-color-primary);
+        background: var(--ty-bg-primary-soft);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .review {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 10px 20px;
+        margin: 0;
+      }
+
+      .review dt {
+        color: var(--ty-text-soft);
+        white-space: nowrap;
+      }
+
+      .review dd {
+        margin: 0;
+        font-weight: 500;
+        color: var(--ty-text-strong);
+        overflow-wrap: anywhere;
+      }
+
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: calc(100vw - 40px);
+        padding: 12px 16px;
+        border-radius: var(--tpl-radius);
+        color: var(--ty-text);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        border-left: 3px solid var(--tpl-shu);
+        box-shadow: var(--ty-shadow-lg);
+        transition:
+          opacity 0.2s,
+          translate 0.2s var(--tpl-ease);
+      }
+
+      .toast[hidden] {
+        display: flex;
+        opacity: 0;
+        translate: 0 12px;
+        pointer-events: none;
+      }
+
+      @media (max-width: 860px) {
+        .links,
+        .hide-sm {
+          display: none;
+        }
+
+        .nav-inner,
+        .page,
+        .footer-inner {
+          padding-inline: 16px;
+        }
+
+        .page {
+          gap: 56px;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .brand small {
+          display: none;
+        }
+
+        .nav-inner {
+          gap: 6px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!--
+      Patterns in this file:
+      - Top nav: search, theme toggle, cart button with a count badge, account menu (ty-popup), tooltips   .nav
+      - Hero: vertical (tategaki) title column, ensō, hanko seal, seigaiha wave band   .hero
+      - Category tabs (ty-tabs) holding product grids; cards with kiln/glaze ty-tags and a ⋯ menu   #shop
+      - Filter popover: price range (number min/max + validate), glaze checkboxes, sort select   #filter
+      - Product quick view: ty-modal with its own ty-tabs, quantity input, product code ty-copy   #quick
+      - Recently viewed: horizontal ty-scroll-container rail                 #recent
+      - Journal cards, orders table, event calendar (ty-calendar-month + dayContentFn), FAQ accordion (<details>)
+      - Cart drawer: ty-modal as a right drawer (bottom sheet on phones); the rows are a ty-sortable
+        that sets the gift-box packing order, quantity number min 1 max 10   #cart
+      - Checkout wizard (ty-wizard + ty-step) in a modal: postal code pattern + pattern-message,
+        prefecture ty-select, phone pattern, delivery date ty-date-picker with validate (3 days out,
+        no Mondays), time slot ty-radio-group, gift wrap ty-switch, noshi ty-checkbox, extras
+        ty-select multiple + chips, message ty-textarea maxlength, photo ty-file-upload   #checkout
+      - Newsletter input + coupon ty-copy in the footer; toast                #toast
+    -->
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="#">
+          <span class="hanko" aria-hidden="true">雫</span>
+          <span><strong>しずく</strong><small>陶と茶の店</small></span>
+        </a>
+        <nav class="links" aria-label="メイン">
+          <a href="#shop" aria-current="page">器とお茶</a>
+          <a href="#journal">読みもの</a>
+          <a href="#faq">ご案内</a>
+        </nav>
+        <span class="spacer"></span>
+
+        <ty-input type="search" placeholder="器やお茶を探す" size="sm" id="search" class="hide-sm" aria-label="商品を検索">
+          <ty-icon slot="start" name="search" size="sm"></ty-icon>
+        </ty-input>
+
+        <ty-button action appearance="ghost" size="md" aria-label="表示の切り替え" data-theme-toggle>
+          <ty-icon name="moon"></ty-icon>
+          <ty-tooltip placement="bottom">明るい表示 / 暗い表示</ty-tooltip>
+        </ty-button>
+
+        <span class="cart-btn">
+          <ty-button action appearance="ghost" size="md" aria-label="カートを開く" id="open-cart">
+            <ty-icon name="shopping-bag"></ty-icon>
+            <ty-tooltip placement="bottom">カート</ty-tooltip>
+          </ty-button>
+          <span class="badge" id="cart-count"></span>
+        </span>
+
+        <ty-button action pill appearance="ghost" size="md" aria-label="アカウント">
+          <span class="avatar ty-bg-neutral ty-text-neutral">柚</span>
+          <ty-popup placement="bottom-end">
+            <div class="popover">
+              <div class="popover-header">
+                <strong class="ty-text+">森野 柚子 様</strong>
+                <div class="faint" style="font-size: 12px">会員 · 320 ポイント</div>
+              </div>
+              <div class="popover-menu">
+                <ty-button appearance="ghost" data-goto="orders"><ty-icon slot="start" name="package" size="sm"></ty-icon> ご注文履歴</ty-button>
+                <ty-button appearance="ghost" data-goto="recent"><ty-icon slot="start" name="heart" size="sm"></ty-icon> お気に入り</ty-button>
+                <ty-button appearance="ghost"><ty-icon slot="start" name="settings" size="sm"></ty-icon> 登録情報</ty-button>
+                <hr />
+                <ty-button appearance="ghost" flavor="danger"><ty-icon slot="start" name="log-out" size="sm"></ty-icon> ログアウト</ty-button>
+              </div>
+            </div>
+          </ty-popup>
+        </ty-button>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- Hero: vertical title, copy, ensō -->
+      <section class="hero" aria-label="今月の特集">
+        <h2 class="tate">一服の、<br />しずけさ<span>冬の器</span></h2>
+        <div class="copy">
+          <span class="eyebrow">十二月の窯出し</span>
+          <h1>手に馴染む器と、<br />産地から届くお茶。</h1>
+          <div class="meta">
+            <ty-tag size="md">手仕事</ty-tag>
+            <ty-tag size="md">一点もの</ty-tag>
+            <ty-tag size="md" flavor="primary">￥8,000以上で送料無料</ty-tag>
+          </div>
+          <p>小さな窯で一つずつ焼いた湯呑みや抹茶碗、急須と、季節の茶葉を揃えています。毎日の一服のための、静かな道具たちです。</p>
+          <div class="actions">
+            <ty-button size="lg" flavor="primary" data-goto="shop"><ty-icon slot="start" name="arrow-down" size="sm"></ty-icon> 器を見る</ty-button>
+            <ty-button size="lg" appearance="outlined" data-goto="journal"><ty-icon slot="start" name="book-open" size="sm"></ty-icon> 読みもの</ty-button>
+          </div>
+        </div>
+        <div class="enso-wrap" aria-hidden="true">
+          <div class="enso"></div>
+          <span class="hanko">雫</span>
+          <small>一期一会</small>
+        </div>
+        <div class="seigaiha" aria-hidden="true"></div>
+      </section>
+
+      <!-- Shop: category tabs with product grids -->
+      <section id="shop" aria-label="商品">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">品揃え</span>
+            <h2>冬の器とお茶</h2>
+          </div>
+          <span class="spacer"></span>
+          <span class="faint" style="font-size: 13px" id="result-count"></span>
+          <ty-button size="md" appearance="outlined" id="filter">
+            <ty-icon slot="start" name="sliders-horizontal" size="sm"></ty-icon> 絞り込み
+            <ty-popup placement="bottom-end">
+              <div class="popover filter-pop" id="filter-form">
+                <div class="stack-sm">
+                  <span class="label">価格（円）</span>
+                  <div class="fields-2">
+                    <ty-input type="number" name="min" placeholder="下限" min="0" max="50000" step="500" size="sm" aria-label="下限価格"></ty-input>
+                    <!-- validate: the upper bound can't sit below the lower one -->
+                    <ty-input type="number" name="max" placeholder="上限" min="0" max="50000" step="500" size="sm" aria-label="上限価格"></ty-input>
+                  </div>
+                </div>
+                <div class="stack-sm">
+                  <span class="label">釉薬</span>
+                  <div class="checks">
+                    <label><ty-checkbox name="glaze" value="灰釉" flavor="primary"></ty-checkbox> 灰釉</label>
+                    <label><ty-checkbox name="glaze" value="志野" flavor="primary"></ty-checkbox> 志野</label>
+                    <label><ty-checkbox name="glaze" value="織部" flavor="primary"></ty-checkbox> 織部</label>
+                    <label><ty-checkbox name="glaze" value="天目" flavor="primary"></ty-checkbox> 天目</label>
+                    <label><ty-checkbox name="glaze" value="粉引" flavor="primary"></ty-checkbox> 粉引</label>
+                    <label><ty-checkbox name="glaze" value="青磁" flavor="primary"></ty-checkbox> 青磁</label>
+                  </div>
+                </div>
+                <ty-select name="sort" label="並び順" value="pick" size="sm" no-clear search-placeholder="検索..." loading-label="検索中…" no-options-message="該当なし" selected-label="選択済み" available-label="選択肢" clear-label="選択を解除" close-label="閉じる" remove-label="{name}を削除">
+                  <ty-option value="pick">おすすめ順</ty-option>
+                  <ty-option value="low">価格の安い順</ty-option>
+                  <ty-option value="high">価格の高い順</ty-option>
+                  <ty-option value="new">新着順</ty-option>
+                </ty-select>
+                <div class="row">
+                  <ty-button appearance="ghost" size="sm" id="filter-reset">条件をクリア</ty-button>
+                </div>
+              </div>
+            </ty-popup>
+          </ty-button>
+        </div>
+
+        <ty-tabs id="shop-tabs" active="utsuwa" more-tabs-label="タブ {n} 件">
+          <ty-tab id="utsuwa" label="器">
+            <div class="tab-panel">
+              <div class="products">
+                <article class="product" data-id="p1" data-name="横手急須「朝凪」" data-price="12100" data-glaze="灰釉" data-kind="器" data-new="3" data-desc="ふっくらとした丸い胴に、短く切った注ぎ口。茶こしは陶製で、細かな茶葉も目詰まりしにくい作りです。容量 280ml。">
+                  <div class="art"><span class="vessel pot g-haiyu"></span><ty-button action appearance="ghost" size="sm" aria-label="横手急須「朝凪」のメニュー" data-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                  <div class="product-info"><h3>横手急須「朝凪」</h3><div class="tags"><ty-tag size="sm">小石窯</ty-tag><ty-tag size="sm" flavor="success">灰釉</ty-tag></div><span class="price">￥12,100</span></div>
+                </article>
+                <article class="product" data-id="p2" data-name="湯呑み「雪間」" data-price="3300" data-glaze="志野" data-kind="器" data-new="6" data-desc="志野釉のやわらかな白に、ところどころ緋色が浮かびます。手のひらに収まる、少し背の高い形。容量 180ml。">
+                  <div class="art"><ty-tag size="sm" flavor="primary">新作</ty-tag><span class="vessel cup g-shino"></span><ty-button action appearance="ghost" size="sm" aria-label="湯呑み「雪間」のメニュー" data-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                  <div class="product-info"><h3>湯呑み「雪間」</h3><div class="tags"><ty-tag size="sm">山路窯</ty-tag><ty-tag size="sm" flavor="neutral">志野</ty-tag></div><span class="price">￥3,300</span></div>
+                </article>
+                <article class="product" data-id="p3" data-name="湯呑み「苔」" data-price="3520" data-glaze="織部" data-kind="器" data-new="2" data-desc="深い緑の織部釉。釉だまりが濃淡をつくり、ひとつとして同じ表情はありません。容量 170ml。">
+                  <div class="art"><span class="vessel cup g-oribe"></span><ty-button action appearance="ghost" size="sm" aria-label="湯呑み「苔」のメニュー" data-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                  <div class="product-info"><h3>湯呑み「苔」</h3><div class="tags"><ty-tag size="sm">山路窯</ty-tag><ty-tag size="sm" flavor="success">織部</ty-tag></div><span class="price">￥3,520</span></div>
+                </article>
+                <article class="product" data-id="p4" data-name="抹茶碗「夜長」" data-price="16500" data-glaze="天目" data-kind="器" data-new="5" data-desc="黒褐色の天目釉に、光を受けると青く浮かぶ斑紋。口縁はわずかに端反りで、茶筅が振りやすい形です。">
+                  <div class="art"><ty-tag size="sm" flavor="primary">新作</ty-tag><span class="vessel bowl g-tenmoku"></span><ty-button action appearance="ghost" size="sm" aria-label="抹茶碗「夜長」のメニュー" data-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                  <div class="product-info"><h3>抹茶碗「夜長」</h3><div class="tags"><ty-tag size="sm">朝霧窯</ty-tag><ty-tag size="sm" flavor="neutral">天目</ty-tag></div><span class="price">￥16,500</span></div>
+                </article>
+                <article class="product" data-id="p5" data-name="抹茶碗「春霞」" data-price="14300" data-glaze="粉引" data-kind="器" data-new="1" data-desc="白化粧に透明釉をかけた粉引。使うほどに貫入へお茶がしみて、景色が育っていきます。">
+                  <div class="art"><span class="vessel bowl g-kohiki"></span><ty-button action appearance="ghost" size="sm" aria-label="抹茶碗「春霞」のメニュー" data-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                  <div class="product-info"><h3>抹茶碗「春霞」</h3><div class="tags"><ty-tag size="sm">小石窯</ty-tag><ty-tag size="sm" flavor="neutral">粉引</ty-tag></div><span class="price">￥14,300</span></div>
+                </article>
+                <article class="product" data-id="p6" data-name="片口「水面」" data-price="6600" data-glaze="青磁" data-kind="器" data-new="4" data-desc="澄んだ青磁の片口。湯冷ましにも、冷酒や小鉢にも使える使い勝手のよい大きさです。容量 300ml。">
+                  <div class="art"><span class="vessel lip g-seiji"></span><ty-button action appearance="ghost" size="sm" aria-label="片口「水面」のメニュー" data-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                  <div class="product-info"><h3>片口「水面」</h3><div class="tags"><ty-tag size="sm">朝霧窯</ty-tag><ty-tag size="sm" flavor="success">青磁</ty-tag></div><span class="price">￥6,600</span></div>
+                </article>
+              </div>
+            </div>
+          </ty-tab>
+
+          <ty-tab id="ocha" label="お茶">
+            <div class="tab-panel">
+              <div class="products">
+                <article class="product" data-id="p7" data-name="煎茶「若葉」80g" data-price="1620" data-kind="お茶" data-new="2" data-desc="山あいの茶園で摘んだ一番茶。すっきりとした渋みと、あとから来る甘み。70℃のお湯で一分ほど。">
+                  <div class="art"><span class="vessel tin g-sencha" data-label="煎茶"></span><ty-button action appearance="ghost" size="sm" aria-label="煎茶「若葉」のメニュー" data-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                  <div class="product-info"><h3>煎茶「若葉」80g</h3><div class="tags"><ty-tag size="sm">一番茶</ty-tag><ty-tag size="sm" flavor="success"><ty-icon slot="start" name="leaf" size="xs"></ty-icon>有機栽培</ty-tag></div><span class="price">￥1,620</span></div>
+                </article>
+                <article class="product" data-id="p8" data-name="ほうじ茶「焙」100g" data-price="1080" data-kind="お茶" data-new="4" data-desc="茎を多めに、浅めに焙じました。香ばしさの中にやさしい甘み。熱湯でさっと淹れてください。">
+                  <div class="art"><span class="vessel tin g-hojicha" data-label="焙じ茶"></span><ty-button action appearance="ghost" size="sm" aria-label="ほうじ茶「焙」のメニュー" data-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                  <div class="product-info"><h3>ほうじ茶「焙」100g</h3><div class="tags"><ty-tag size="sm">浅煎り</ty-tag><ty-tag size="sm">茎ほうじ</ty-tag></div><span class="price">￥1,080</span></div>
+                </article>
+                <article class="product" data-id="p9" data-name="抹茶「千代の白」30g" data-price="2700" data-kind="お茶" data-new="6" data-desc="石臼で挽いた、お薄向けの抹茶。鮮やかな緑と、まろやかな旨み。開封後は冷暗所で早めにどうぞ。">
+                  <div class="art"><ty-tag size="sm" flavor="primary">季節限定</ty-tag><span class="vessel tin g-matcha" data-label="抹茶"></span><ty-button action appearance="ghost" size="sm" aria-label="抹茶「千代の白」のメニュー" data-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                  <div class="product-info"><h3>抹茶「千代の白」30g</h3><div class="tags"><ty-tag size="sm">石臼挽き</ty-tag><ty-tag size="sm">お薄向け</ty-tag></div><span class="price">￥2,700</span></div>
+                </article>
+              </div>
+            </div>
+          </ty-tab>
+
+          <ty-tab id="nuno" label="布もの">
+            <div class="tab-panel">
+              <div class="products">
+                <article class="product" data-id="p10" data-name="風呂敷「青海波」70cm" data-price="4400" data-kind="布もの" data-new="5" data-desc="藍で染めた木綿に、青海波を白く抜きました。贈りものを包むのにも、普段のお弁当包みにも。">
+                  <div class="art"><span class="vessel cloth seigaiha g-ai"></span><ty-button action appearance="ghost" size="sm" aria-label="風呂敷「青海波」のメニュー" data-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                  <div class="product-info"><h3>風呂敷「青海波」70cm</h3><div class="tags"><ty-tag size="sm">藍染</ty-tag><ty-tag size="sm">木綿</ty-tag></div><span class="price">￥4,400</span></div>
+                </article>
+                <article class="product" data-id="p11" data-name="風呂敷「市松」50cm" data-price="2860" data-kind="布もの" data-new="3" data-desc="柿渋色の市松模様。湯呑みや茶缶がちょうど包める大きさです。麻混の、さらりとした手ざわり。">
+                  <div class="art"><span class="vessel cloth ichimatsu g-kaki"></span><ty-button action appearance="ghost" size="sm" aria-label="風呂敷「市松」のメニュー" data-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                  <div class="product-info"><h3>風呂敷「市松」50cm</h3><div class="tags"><ty-tag size="sm">柿渋染</ty-tag><ty-tag size="sm">麻混</ty-tag></div><span class="price">￥2,860</span></div>
+                </article>
+              </div>
+            </div>
+          </ty-tab>
+        </ty-tabs>
+      </section>
+
+      <!-- Recently viewed: horizontal rail -->
+      <section id="recent" aria-label="最近見た商品">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">最近見た商品</span>
+            <h2>また手に取りたいもの</h2>
+          </div>
+        </div>
+        <ty-scroll-container overflow-x hide-scrollbar style="display: block">
+          <div class="rail" id="recent-rail">
+            <div class="mini" data-id="p4"><span class="art"><span class="vessel bowl g-tenmoku"></span></span><span><strong>抹茶碗「夜長」</strong><small>￥16,500</small></span></div>
+            <div class="mini" data-id="p8"><span class="art"><span class="vessel tin g-hojicha" data-label="焙じ茶"></span></span><span><strong>ほうじ茶「焙」100g</strong><small>￥1,080</small></span></div>
+            <div class="mini" data-id="p10"><span class="art"><span class="vessel cloth seigaiha g-ai"></span></span><span><strong>風呂敷「青海波」70cm</strong><small>￥4,400</small></span></div>
+          </div>
+        </ty-scroll-container>
+      </section>
+
+      <!-- Journal -->
+      <section id="journal" aria-label="読みもの">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">読みもの</span>
+            <h2>器とお茶のはなし</h2>
+          </div>
+        </div>
+        <div class="journal">
+          <article class="entry">
+            <div class="cover seigaiha c-wave"></div>
+            <div class="row"><ty-tag size="sm" flavor="neutral">お手入れ</ty-tag><span class="faint" style="font-size: 13px">12月10日</span></div>
+            <h3>急須の茶渋と、うまく付き合う</h3>
+            <p>洗剤は使わず、お湯ですすいで乾かすだけ。茶渋は急須の景色になります。気になるときの落とし方も。</p>
+            <ty-button appearance="ghost" size="sm" data-read>続きを読む <ty-icon slot="end" name="arrow-right" size="sm"></ty-icon></ty-button>
+          </article>
+          <article class="entry">
+            <div class="cover c-kiln"></div>
+            <div class="row"><ty-tag size="sm" flavor="primary">窯だより</ty-tag><span class="faint" style="font-size: 13px">12月6日</span></div>
+            <h3>窯出しの朝</h3>
+            <p>三日間焚いた窯を開ける日。灰がかかった器の表情を、ひとつずつ確かめていきます。</p>
+            <ty-button appearance="ghost" size="sm" data-read>続きを読む <ty-icon slot="end" name="arrow-right" size="sm"></ty-icon></ty-button>
+          </article>
+          <article class="entry">
+            <div class="cover c-tea"></div>
+            <div class="row"><ty-tag size="sm" flavor="success">お茶の時間</ty-tag><span class="faint" style="font-size: 13px">11月28日</span></div>
+            <h3>ほうじ茶を家で焙じる</h3>
+            <p>番茶を小さなフライパンで。部屋いっぱいに広がる香りも、冬のごちそうです。</p>
+            <ty-button appearance="ghost" size="sm" data-read>続きを読む <ty-icon slot="end" name="arrow-right" size="sm"></ty-icon></ty-button>
+          </article>
+        </div>
+      </section>
+
+      <!-- Orders + calendar -->
+      <div class="split">
+        <section id="orders" aria-label="ご注文履歴">
+          <div class="section-head"><div><span class="eyebrow">ご注文</span><h2>ご注文履歴</h2></div></div>
+          <div class="card table-wrap">
+            <table class="table">
+              <thead><tr><th>注文番号</th><th>ご注文日</th><th>内容</th><th class="num">金額</th><th>状況</th></tr></thead>
+              <tbody id="order-rows">
+                <tr><td class="strong">SZ-24117</td><td>11月30日</td><td>湯呑み「苔」ほか 2点</td><td class="num">￥7,920</td><td><ty-tag size="sm" flavor="success"><ty-icon slot="start" name="truck" size="xs"></ty-icon>発送済み</ty-tag></td></tr>
+                <tr><td class="strong">SZ-24068</td><td>10月14日</td><td>抹茶「千代の白」</td><td class="num">￥3,580</td><td><ty-tag size="sm">お届け済み</ty-tag></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section aria-label="窯出しと催しの暦">
+          <div class="section-head"><div><span class="eyebrow">暦</span><h2>窯出しと催し</h2></div></div>
+          <div class="card koyomi">
+            <!-- dayContentFn draws a dot on event days (shadow DOM: inline styles only) -->
+            <ty-calendar-month id="koyomi" display-year="2026" display-month="12" size="sm"></ty-calendar-month>
+            <ul>
+              <li><span class="dot" style="background: var(--ty-color-primary)"></span> 6日・20日　窯出し（新作の入荷）</li>
+              <li><span class="dot" style="background: var(--ty-color-success)"></span> 13日　店内のお茶会（要予約）</li>
+              <li><span class="dot" style="background: var(--ty-color-neutral)"></span> 28日〜1月4日　年末年始のお休み</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- FAQ -->
+      <section id="faq" aria-label="ご案内">
+        <div class="section-head"><div><span class="eyebrow">ご案内</span><h2>よくあるご質問</h2></div></div>
+        <div class="card accordion">
+          <details name="faq" open>
+            <summary>送料はいくらですか？</summary>
+            <div class="accordion-body">全国一律 ￥880 です。ご注文金額が ￥8,000 以上の場合は無料でお届けします。</div>
+          </details>
+          <details name="faq">
+            <summary>割れ物の梱包は大丈夫ですか？</summary>
+            <div class="accordion-body">器はひとつずつ紙で包み、箱の中で動かないよう詰めてお送りします。万一破損していた場合は、到着から七日以内にご連絡ください。</div>
+          </details>
+          <details name="faq">
+            <summary>のしやギフト包装はできますか？</summary>
+            <div class="accordion-body">ご注文手続きの「ギフト」の画面でお選びいただけます。包装は一つ ￥330、のしとメッセージカードは無料です。</div>
+          </details>
+          <details name="faq">
+            <summary>手仕事の器の色や形の違いについて</summary>
+            <div class="accordion-body">一点ずつ手で作り、窯の中の炎で色が決まるため、写真と少しずつ表情が異なります。それぞれの個性としてお楽しみください。</div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="seigaiha" aria-hidden="true"></div>
+      <div class="footer-inner">
+        <div class="stack-sm">
+          <div class="row"><span class="hanko sm" aria-hidden="true">雫</span><strong class="ty-text+" style="font-family: var(--tpl-display); letter-spacing: 0.2em">しずく 陶と茶の店</strong></div>
+          <p class="muted" style="font-size: 13px">架空のお店です。Tyrell のコンポーネントの使い方を示す見本ページです。</p>
+          <div class="stack-sm" style="max-width: 320px">
+            <span class="faint" style="font-size: 13px">はじめてのお買い物で 10% 引き</span>
+            <ty-copy value="SHIZUKU10" size="md" aria-label="クーポンコード" copy-label="コピー" copied-label="コピーしました" copy-failed-label="コピーできませんでした"></ty-copy>
+          </div>
+        </div>
+        <form class="stack-sm" id="news" novalidate>
+          <strong class="ty-text+">窯だより（メールマガジン）</strong>
+          <span class="muted" style="font-size: 13px">窯出しの日と新作を、月に一度お知らせします。</span>
+          <div class="row" style="align-items: start">
+            <ty-input type="email" name="email" placeholder="mail@example.jp" required size="md" style="flex: 1" aria-label="メールアドレス">
+              <ty-icon slot="start" name="mail" size="sm"></ty-icon>
+            </ty-input>
+            <ty-button type="submit" size="md" appearance="outlined">登録</ty-button>
+          </div>
+        </form>
+      </div>
+    </footer>
+
+    <!-- Product card menu: cloned into each card's ⋯ button -->
+    <template id="product-menu">
+      <ty-popup placement="bottom-end">
+        <div class="popover popover-menu">
+          <ty-button appearance="ghost" data-action="view"><ty-icon slot="start" name="eye" size="sm"></ty-icon> 詳しく見る</ty-button>
+          <ty-button appearance="ghost" data-action="cart"><ty-icon slot="start" name="shopping-bag" size="sm"></ty-icon> カートに入れる</ty-button>
+          <ty-button appearance="ghost" data-action="fav"><ty-icon slot="start" name="heart" size="sm"></ty-icon> お気に入りに追加</ty-button>
+          <hr />
+          <ty-button appearance="ghost" data-action="share"><ty-icon slot="start" name="link" size="sm"></ty-icon> リンクをコピー</ty-button>
+        </div>
+      </ty-popup>
+    </template>
+
+    <!-- Cart row: one per item, inside the gift-box ty-sortable -->
+    <template id="cart-row">
+      <div>
+        <ty-button action appearance="ghost" size="sm" data-handle aria-label="並べ替え"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button>
+        <span class="no"></span>
+        <span class="art"><span class="vessel"></span></span>
+        <span style="min-width: 0"><strong></strong><small></small></span>
+        <ty-input type="number" min="1" max="10" size="sm" aria-label="数量"></ty-input>
+        <ty-button action appearance="ghost" size="sm" aria-label="削除" data-remove><ty-icon name="trash-2" size="sm"></ty-icon></ty-button>
+      </div>
+    </template>
+
+    <!-- Quick view -->
+    <ty-modal id="quick" label="商品の詳細" sheet close-label="閉じる">
+      <div class="modal-panel">
+        <header>
+          <div style="min-width: 0">
+            <span class="eyebrow" id="quick-kind">器</span>
+            <h2 id="quick-name"></h2>
+          </div>
+        </header>
+        <div class="modal-body quick">
+          <div class="art" id="quick-art"><span class="vessel"></span></div>
+          <div class="quick-info">
+            <div class="row" style="flex-wrap: wrap"><span class="price" id="quick-price"></span><span class="spacer"></span><span class="faint" style="font-size: 12px">税込</span></div>
+            <div class="tags row" id="quick-tags" style="flex-wrap: wrap; gap: 4px"></div>
+            <ty-tabs active="q-desc" id="quick-tabs" more-tabs-label="タブ {n} 件">
+              <ty-tab id="q-desc" label="説明"><div class="tab-panel" id="quick-desc"></div></ty-tab>
+              <ty-tab id="q-care" label="お手入れ"><div class="tab-panel" id="quick-care"></div></ty-tab>
+              <ty-tab id="q-ship" label="配送">
+                <div class="tab-panel">
+                  <p>ご注文から3日後以降のお届けです（月曜日はお届けをお休みしています）。全国一律 ￥880、￥8,000 以上で送料無料。</p>
+                </div>
+              </ty-tab>
+            </ty-tabs>
+            <div class="row" style="flex-wrap: wrap">
+              <ty-input type="number" id="quick-qty" label="数量" value="1" min="1" max="10" size="md" style="width: 110px"></ty-input>
+              <div class="stack-sm" style="gap: 2px">
+                <span class="faint" style="font-size: 12px">商品番号</span>
+                <ty-copy id="quick-code" value="SZ-P1" size="sm" aria-label="商品番号" copy-label="コピー" copied-label="コピーしました" copy-failed-label="コピーできませんでした"></ty-copy>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer>
+          <ty-button appearance="ghost" size="lg" id="quick-fav"><ty-icon slot="start" name="heart" size="sm"></ty-icon> お気に入り</ty-button>
+          <span class="spacer"></span>
+          <ty-button flavor="primary" size="lg" id="quick-add"><ty-icon slot="start" name="shopping-bag" size="sm"></ty-icon> カートに入れる</ty-button>
+        </footer>
+      </div>
+    </ty-modal>
+
+    <!-- Cart: a drawer on desktop, a bottom sheet on phones -->
+    <ty-modal id="cart" class="drawer" label="カート" sheet close-label="閉じる">
+      <div class="modal-panel">
+        <header>
+          <div>
+            <h2>カート</h2>
+            <p id="cart-summary"></p>
+          </div>
+          <span class="spacer"></span>
+          <ty-button action appearance="ghost" size="md" aria-label="閉じる" data-close><ty-icon name="x"></ty-icon></ty-button>
+        </header>
+        <div class="modal-body">
+          <div class="row"><ty-icon name="gift" size="sm" class="ty-text-primary"></ty-icon><strong class="ty-text+">箱詰めの順番</strong></div>
+          <p class="hint">上から順に箱へ詰めます。重いものを下に入れたいときは、つまみをドラッグして並べ替えてください。</p>
+          <ty-sortable id="box" class="box" label="箱詰めの順番"></ty-sortable>
+          <div class="empty" id="cart-empty" hidden>カートは空です。<br />気になる器を探してみてください。</div>
+        </div>
+        <footer>
+          <dl class="sums">
+            <dt>小計</dt><dd id="sum-items"></dd>
+            <dt>送料</dt><dd id="sum-ship"></dd>
+            <dt class="total">合計（税込）</dt><dd class="total" id="sum-total"></dd>
+          </dl>
+          <ty-button flavor="primary" size="lg" id="to-checkout" style="width: 100%">ご注文手続きへ <ty-icon slot="end" name="arrow-right" size="sm"></ty-icon></ty-button>
+        </footer>
+      </div>
+    </ty-modal>
+
+    <!-- Checkout wizard -->
+    <ty-modal id="checkout" label="ご注文手続き" sheet close-label="閉じる">
+      <form class="modal-panel" id="checkout-form" novalidate>
+        <header>
+          <div>
+            <span class="eyebrow">ご注文手続き</span>
+            <h2>お届けの準備</h2>
+          </div>
+        </header>
+        <div class="modal-body">
+          <ty-wizard id="wizard" active="address" orientation="horizontal" steps-label="手順" step-count-label="ステップ {n}/{total}" untitled-step-label="ステップ {n}" step-sr-label="、ステップ {n}/{total}、{state}" step-completed-label="完了" step-current-label="現在" step-pending-label="未着手" step-error-label="エラーあり">
+            <ty-step id="address" label="お届け先">
+              <div class="wizard-step">
+                <ty-input name="name" label="お名前" value="森野 柚子" required maxlength="40" size="md"></ty-input>
+                <div class="fields-2 wrap">
+                  <ty-input name="postal" label="郵便番号" placeholder="123-4567" required maxlength="8" pattern="[0-9]{3}-?[0-9]{4}" pattern-message="7桁の郵便番号を入力してください（例：123-4567）" size="md">
+                    <span slot="start" class="faint">〒</span>
+                  </ty-input>
+                  <ty-select name="pref" label="都道府県" placeholder="選択してください" required size="md" search-placeholder="検索..." loading-label="検索中…" no-options-message="該当なし" selected-label="選択済み" available-label="選択肢" clear-label="選択を解除" close-label="閉じる" remove-label="{name}を削除">
+                    <ty-option value="北海道">北海道</ty-option>
+                    <ty-option value="青森県">青森県</ty-option>
+                    <ty-option value="岩手県">岩手県</ty-option>
+                    <ty-option value="宮城県">宮城県</ty-option>
+                    <ty-option value="秋田県">秋田県</ty-option>
+                    <ty-option value="山形県">山形県</ty-option>
+                    <ty-option value="福島県">福島県</ty-option>
+                    <ty-option value="茨城県">茨城県</ty-option>
+                    <ty-option value="栃木県">栃木県</ty-option>
+                    <ty-option value="群馬県">群馬県</ty-option>
+                    <ty-option value="埼玉県">埼玉県</ty-option>
+                    <ty-option value="千葉県">千葉県</ty-option>
+                    <ty-option value="東京都">東京都</ty-option>
+                    <ty-option value="神奈川県">神奈川県</ty-option>
+                    <ty-option value="新潟県">新潟県</ty-option>
+                    <ty-option value="富山県">富山県</ty-option>
+                    <ty-option value="石川県">石川県</ty-option>
+                    <ty-option value="福井県">福井県</ty-option>
+                    <ty-option value="山梨県">山梨県</ty-option>
+                    <ty-option value="長野県">長野県</ty-option>
+                    <ty-option value="岐阜県">岐阜県</ty-option>
+                    <ty-option value="静岡県">静岡県</ty-option>
+                    <ty-option value="愛知県">愛知県</ty-option>
+                    <ty-option value="三重県">三重県</ty-option>
+                    <ty-option value="滋賀県">滋賀県</ty-option>
+                    <ty-option value="京都府">京都府</ty-option>
+                    <ty-option value="大阪府">大阪府</ty-option>
+                    <ty-option value="兵庫県">兵庫県</ty-option>
+                    <ty-option value="奈良県">奈良県</ty-option>
+                    <ty-option value="和歌山県">和歌山県</ty-option>
+                    <ty-option value="鳥取県">鳥取県</ty-option>
+                    <ty-option value="島根県">島根県</ty-option>
+                    <ty-option value="岡山県">岡山県</ty-option>
+                    <ty-option value="広島県">広島県</ty-option>
+                    <ty-option value="山口県">山口県</ty-option>
+                    <ty-option value="徳島県">徳島県</ty-option>
+                    <ty-option value="香川県">香川県</ty-option>
+                    <ty-option value="愛媛県">愛媛県</ty-option>
+                    <ty-option value="高知県">高知県</ty-option>
+                    <ty-option value="福岡県">福岡県</ty-option>
+                    <ty-option value="佐賀県">佐賀県</ty-option>
+                    <ty-option value="長崎県">長崎県</ty-option>
+                    <ty-option value="熊本県">熊本県</ty-option>
+                    <ty-option value="大分県">大分県</ty-option>
+                    <ty-option value="宮崎県">宮崎県</ty-option>
+                    <ty-option value="鹿児島県">鹿児島県</ty-option>
+                    <ty-option value="沖縄県">沖縄県</ty-option>
+                  </ty-select>
+                </div>
+                <ty-input name="street" label="市区町村・番地・建物名" placeholder="青葉町 1-2-3 みずほ荘 101" required maxlength="80" size="md"></ty-input>
+                <ty-input name="phone" type="tel" label="電話番号" placeholder="090-1234-5678" required pattern="0[0-9]{1,4}-?[0-9]{1,4}-?[0-9]{3,4}" pattern-message="0から始まる電話番号を入力してください（例：090-1234-5678）" size="md"></ty-input>
+              </div>
+            </ty-step>
+            <ty-step id="when" label="日時">
+              <div class="wizard-step">
+                <!-- validate: at least 3 days out, never a Monday -->
+                <ty-date-picker name="date" label="お届け希望日" id="ship-date" required size="md" placeholder="日付を選択" prev-month-label="前の月" next-month-label="次の月" prev-year-label="前の年" next-year-label="次の年" months-view-label="年と月を選ぶ" days-view-label="日付に戻る"></ty-date-picker>
+                <ty-radio-group name="slot" label="時間帯" value="am" required>
+                  <div class="times">
+                    <label><ty-radio value="am"></ty-radio> 午前中</label>
+                    <label><ty-radio value="14"></ty-radio> 14〜16時</label>
+                    <label><ty-radio value="16"></ty-radio> 16〜18時</label>
+                    <label><ty-radio value="18"></ty-radio> 18〜20時</label>
+                    <label><ty-radio value="19"></ty-radio> 19〜21時</label>
+                  </div>
+                </ty-radio-group>
+                <p class="hint"><ty-icon name="info" size="xs"></ty-icon> 器は割れないよう丁寧に梱包するため、お届けはご注文の3日後からです。</p>
+              </div>
+            </ty-step>
+            <ty-step id="gift" label="ギフト">
+              <div class="wizard-step">
+                <label class="row" style="justify-content: space-between">
+                  <span><strong class="ty-text+">ギフト包装</strong><br /><small class="muted">和紙で包み、水引をかけます（￥330）</small></span>
+                  <ty-switch name="wrap" flavor="primary" id="wrap"></ty-switch>
+                </label>
+                <div class="fields-2 wrap" style="align-items: end">
+                  <label class="row"><ty-checkbox name="noshi" flavor="primary" id="noshi"></ty-checkbox> のしを付ける</label>
+                  <ty-select name="omote" label="表書き" value="御歳暮" size="md" no-clear id="omote" disabled search-placeholder="検索..." loading-label="検索中…" no-options-message="該当なし" selected-label="選択済み" available-label="選択肢" clear-label="選択を解除" close-label="閉じる" remove-label="{name}を削除">
+                    <ty-option value="御歳暮">御歳暮</ty-option>
+                    <ty-option value="御礼">御礼</ty-option>
+                    <ty-option value="御祝">御祝</ty-option>
+                    <ty-option value="内祝">内祝</ty-option>
+                    <ty-option value="粗品">粗品</ty-option>
+                  </ty-select>
+                </div>
+                <ty-select name="extras" id="extras" label="同梱するもの" multiple size="md" placeholder="なし" no-search search-placeholder="検索..." loading-label="検索中…" no-options-message="該当なし" selected-label="選択済み" available-label="選択肢" clear-label="選択を解除" close-label="閉じる" remove-label="{name}を削除">
+                  <ty-option value="card">和紙のメッセージカード</ty-option>
+                  <ty-option value="bag">手提げ袋</ty-option>
+                  <ty-option value="guide">お手入れのしおり</ty-option>
+                  <ty-option value="sample">お茶の試供品</ty-option>
+                </ty-select>
+                <!-- ty-selected-options is display: contents, so the wrapper lays the chips out -->
+                <div class="chips"><ty-selected-options for="extras" remove-label="{label}を削除"></ty-selected-options></div>
+                <div class="fields-2 wrap">
+                <ty-textarea name="message" label="メッセージ" placeholder="いつもありがとうございます。" maxlength="120" rows="4" size="md"></ty-textarea>
+                <ty-file-upload name="photo" accept="image/*" label="カードに載せる写真（任意）" placeholder="写真をドロップするか、クリックして選択" accepted-label="対応形式: {accept}" files-selected-label="{n} 件のファイルを選択" remove-label="{name}を削除"></ty-file-upload>
+                </div>
+              </div>
+            </ty-step>
+            <ty-step id="confirm" label="確認">
+              <div class="wizard-step">
+                <dl class="review" id="review"></dl>
+              </div>
+            </ty-step>
+          </ty-wizard>
+        </div>
+        <footer>
+          <ty-button type="button" size="lg" appearance="ghost" id="wizard-back" disabled>戻る</ty-button>
+          <span class="spacer"></span>
+          <strong class="ty-text+" id="checkout-total"></strong>
+          <ty-button type="button" size="lg" flavor="primary" id="wizard-next">次へ</ty-button>
+        </footer>
+      </form>
+    </ty-modal>
+
+    <div class="toast" id="toast" role="status" hidden><ty-icon name="check" size="sm" class="ty-text-primary"></ty-icon><span></span></div>
+
+    <script type="module">
+      // Theme: light unless dark was picked (the <head> applies it before first paint).
+      const themeToggle = document.querySelector("[data-theme-toggle]");
+      const syncThemeIcon = () =>
+        themeToggle.querySelector("ty-icon").setAttribute("name", document.documentElement.classList.contains("dark") ? "sun" : "moon");
+      themeToggle.addEventListener("click", () => {
+        localStorage.setItem("theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
+        syncThemeIcon();
+      });
+      syncThemeIcon();
+
+      // Menus: picking an item closes every popup it sits in, like a native menu.
+      document.addEventListener("click", (e) => {
+        const item = e.target.closest(".popover-menu ty-button");
+        if (!item || item.querySelector(":scope > ty-popup")) return;
+        for (let popup = item.closest("ty-popup"); popup; popup = popup.parentElement?.closest("ty-popup")) popup.closePopup();
+      });
+
+      const toast = document.getElementById("toast");
+      let toastTimer;
+      function notify(message) {
+        toast.querySelector("span").textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toast.hidden = true), 3400);
+      }
+
+      const yen = new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" });
+
+      // In-page links and buttons that scroll to a section
+      document.addEventListener("click", (e) => {
+        const id = e.target.closest("[data-goto]")?.dataset.goto;
+        if (id) document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      document.querySelectorAll("[data-read]").forEach((b) => b.addEventListener("click", () => notify("記事は近日公開です")));
+
+      // ---------- Products ----------
+      const products = [...document.querySelectorAll(".product")];
+      const byId = (id) => products.find((p) => p.dataset.id === id);
+      const artClass = (p) => p.querySelector(".vessel").className;
+      const artLabel = (p) => p.querySelector(".vessel").dataset.label ?? "";
+
+      // ⋯ menus: one template, cloned into every card
+      const productMenu = document.getElementById("product-menu");
+      document.querySelectorAll("[data-menu]").forEach((b) => b.append(productMenu.content.cloneNode(true)));
+      document.getElementById("shop-tabs").addEventListener("click", (e) => {
+        const product = e.target.closest(".product");
+        if (!product) return;
+        const action = e.target.closest("[data-action]")?.dataset.action;
+        if (action === "view") return openQuick(product.dataset.id);
+        if (action === "cart") return addToCart(product.dataset.id, 1);
+        if (action === "fav") return notify(`${product.dataset.name}をお気に入りに追加しました`);
+        if (action === "share") return notify("リンクをコピーしました");
+        // Clicking the picture or the name (not the ⋯ button) opens the quick view
+        if (!e.target.closest("ty-button, ty-popup") && e.target.closest(".art, h3")) openQuick(product.dataset.id);
+      });
+
+      // ---------- Search + filter popover ----------
+      const filter = document.getElementById("filter-form");
+      const field = (name) => filter.querySelector(`[name="${name}"]`);
+      const order = { pick: (a, b) => products.indexOf(a) - products.indexOf(b), low: (a, b) => a.dataset.price - b.dataset.price, high: (a, b) => b.dataset.price - a.dataset.price, new: (a, b) => b.dataset.new - a.dataset.new };
+      field("max").validate = (value) => (value !== "" && field("min").value !== "" && Number(value) < Number(field("min").value) ? "下限以上の金額を入力してください" : null);
+      let query = "";
+      function applyFilter() {
+        field("max").validate = field("max").validate; // re-assigning re-checks against the new lower bound
+        const min = Number(field("min").value || 0);
+        const max = Number(field("max").value || Infinity);
+        const glazes = [...filter.querySelectorAll("ty-checkbox[name=glaze]")].filter((c) => c.checked).map((c) => c.value);
+        let shown = 0;
+        for (const p of products) {
+          const price = Number(p.dataset.price);
+          // Glaze only narrows the pottery: teas and cloth have none
+          const glazeOk = !glazes.length || !p.dataset.glaze || glazes.includes(p.dataset.glaze);
+          p.hidden = !(price >= min && price <= max && glazeOk && p.dataset.name.includes(query));
+          if (!p.hidden) shown++;
+        }
+        for (const grid of document.querySelectorAll("#shop-tabs .products")) [...grid.children].sort(order[field("sort").value]).forEach((p) => grid.append(p));
+        document.getElementById("result-count").textContent = `${shown} 点`;
+      }
+      filter.addEventListener("change", applyFilter);
+      filter.addEventListener("input", applyFilter);
+      document.getElementById("filter-reset").addEventListener("click", () => {
+        field("min").value = "";
+        field("max").value = "";
+        field("sort").value = "pick";
+        filter.querySelectorAll("ty-checkbox[name=glaze]").forEach((c) => (c.checked = false));
+        applyFilter();
+      });
+      document.getElementById("search").addEventListener("input", (e) => {
+        query = (e.detail.value ?? "").trim();
+        applyFilter();
+      });
+      applyFilter();
+
+      // ---------- Quick view ----------
+      const quick = document.getElementById("quick");
+      const care = {
+        器: "使う前に一度ぬるま湯にくぐらせると、茶渋やしみが付きにくくなります。洗ったあとはよく乾かしてから仕舞ってください。電子レンジ・食洗機は避けてください。",
+        お茶: "開封後は袋の口をしっかり閉じ、湿気と光を避けて保存してください。一か月ほどで飲み切るのがおすすめです。",
+        布もの: "手洗いか、ネットに入れて弱い水流で。藍染は色が移ることがあるので、はじめの数回は単独で洗ってください。",
+      };
+      let quickId = null;
+      function openQuick(id) {
+        const p = byId(id);
+        quickId = id;
+        document.getElementById("quick-kind").textContent = p.dataset.kind;
+        document.getElementById("quick-name").textContent = p.dataset.name;
+        document.getElementById("quick-price").textContent = yen.format(p.dataset.price);
+        document.getElementById("quick-desc").textContent = p.dataset.desc;
+        document.getElementById("quick-care").textContent = care[p.dataset.kind];
+        const vessel = document.querySelector("#quick-art .vessel");
+        vessel.className = artClass(p);
+        vessel.dataset.label = artLabel(p);
+        document.getElementById("quick-tags").replaceChildren(...[...p.querySelectorAll(".tags ty-tag")].map((t) => t.cloneNode(true)));
+        document.getElementById("quick-code").setAttribute("value", `SZ-${id.slice(1).padStart(4, "0")}`);
+        document.getElementById("quick-qty").value = 1;
+        document.getElementById("quick-tabs").setAttribute("active", "q-desc");
+        addToRecent(id);
+        quick.show();
+      }
+      document.getElementById("quick-add").addEventListener("click", () => {
+        const qty = document.getElementById("quick-qty");
+        if (!qty.reportValidity()) return;
+        addToCart(quickId, Number(qty.value));
+        quick.hide();
+      });
+      document.getElementById("quick-fav").addEventListener("click", () => notify(`${byId(quickId).dataset.name}をお気に入りに追加しました`));
+
+      // ---------- Recently viewed ----------
+      const rail = document.getElementById("recent-rail");
+      function addToRecent(id) {
+        rail.querySelector(`[data-id="${id}"]`)?.remove();
+        const p = byId(id);
+        const mini = document.createElement("div");
+        mini.className = "mini";
+        mini.dataset.id = id;
+        mini.innerHTML = `<span class="art"><span></span></span><span><strong></strong><small></small></span>`;
+        mini.querySelector(".art span").className = artClass(p);
+        mini.querySelector(".art span").dataset.label = artLabel(p);
+        mini.querySelector("strong").textContent = p.dataset.name;
+        mini.querySelector("small").textContent = yen.format(p.dataset.price);
+        rail.prepend(mini);
+      }
+      rail.addEventListener("click", (e) => {
+        const id = e.target.closest(".mini")?.dataset.id;
+        if (id) openQuick(id);
+      });
+
+      // ---------- Cart drawer ----------
+      // The cart rows are the gift-box order: ty-sortable reports the new key order, the page moves the rows.
+      const cartModal = document.getElementById("cart");
+      const box = document.getElementById("box");
+      // Screen-reader announcements in Japanese: {item} {position} {total} {list}
+      box.labels = {
+        pickedUp: "{item}を持ち上げました。{list}の {total} 件中 {position} 番目。矢印キーで移動、スペースで置く、Esc で取り消し。",
+        moved: "{item}：{list}の {total} 件中 {position} 番目。",
+        blocked: "{list}には{item}を置けません。",
+        dropped: "{item}を{list}の {total} 件中 {position} 番目に移しました。",
+        rejected: "移動は保存されませんでした。{item}は{list}の {position} 番目に戻りました。",
+        reconciled: "{item}は現在{list}の {total} 件中 {position} 番目です。",
+        removed: "{item}は削除されました。",
+        unknown: "{item}の移動は保存されていない可能性があります。",
+        cancelled: "移動を取り消しました。{item}は{list}の {position} 番目に戻りました。",
+        pending: "保存中です。お待ちください。",
+      };
+      const rowTemplate = document.getElementById("cart-row");
+      const SHIP = 880;
+      const FREE_FROM = 8000;
+      const WRAP = 330;
+      const number = () => box.querySelectorAll(".no").forEach((n, i) => (n.textContent = "一二三四五六七八九十"[i] ?? i + 1));
+      box.addEventListener("ty-sortable-change", (e) => {
+        for (const key of e.detail.value.order[box.id]) box.append(box.querySelector(`[data-key="${key}"]`));
+        number();
+        notify("箱詰めの順番を変更しました");
+      });
+
+      function addToCart(id, qty, quiet = false) {
+        const p = byId(id);
+        let row = box.querySelector(`[data-key="${id}"]`);
+        if (row) {
+          const input = row.querySelector("ty-input");
+          input.value = Math.min(10, Number(input.value) + qty);
+        } else {
+          row = rowTemplate.content.firstElementChild.cloneNode(true);
+          row.dataset.key = id;
+          row.querySelector(".vessel").className = artClass(p);
+          row.querySelector(".vessel").dataset.label = artLabel(p);
+          row.querySelector("strong").textContent = p.dataset.name;
+          row.querySelector("small").textContent = yen.format(p.dataset.price);
+          row.querySelector("[data-handle]").setAttribute("aria-label", `${p.dataset.name}を移動`);
+          row.querySelector("ty-input").value = qty;
+          box.append(row);
+        }
+        number();
+        updateCart();
+        if (!quiet) notify(`${p.dataset.name}をカートに入れました`);
+      }
+      box.addEventListener("click", (e) => {
+        const remove = e.target.closest("[data-remove]");
+        if (!remove) return;
+        remove.closest("[data-key]").remove();
+        number();
+        updateCart();
+      });
+      box.addEventListener("input", updateCart);
+      box.addEventListener("change", updateCart);
+
+      function cartLines() {
+        return [...box.querySelectorAll("[data-key]")].map((row) => {
+          const input = row.querySelector("ty-input");
+          const qty = Math.min(10, Math.max(1, Number(input.value) || 1));
+          return { id: row.dataset.key, qty, price: Number(byId(row.dataset.key).dataset.price) };
+        });
+      }
+      function totals() {
+        const items = cartLines().reduce((s, l) => s + l.qty * l.price, 0);
+        const ship = items === 0 || items >= FREE_FROM ? 0 : SHIP;
+        const wrap = document.getElementById("wrap").checked ? WRAP : 0;
+        return { items, ship, wrap, total: items + ship + wrap };
+      }
+      function updateCart() {
+        const lines = cartLines();
+        const count = lines.reduce((s, l) => s + l.qty, 0);
+        const { items, ship } = totals();
+        document.getElementById("cart-count").textContent = count || "";
+        document.getElementById("cart-summary").textContent = count ? `${count} 点の商品` : "";
+        document.getElementById("cart-empty").hidden = count > 0;
+        box.hidden = count === 0;
+        document.getElementById("sum-items").textContent = yen.format(items);
+        document.getElementById("sum-ship").textContent = ship ? yen.format(ship) : items ? "無料" : "—";
+        document.getElementById("sum-total").textContent = yen.format(items + ship);
+        document.getElementById("to-checkout").disabled = count === 0;
+      }
+
+      document.getElementById("open-cart").addEventListener("click", () => cartModal.show());
+      cartModal.querySelector("[data-close]").addEventListener("click", () => cartModal.hide());
+
+      // A few things already in the cart, so the drawer shows its rows
+      for (const [id, qty] of [["p2", 2], ["p6", 1], ["p8", 1]]) addToCart(id, qty, true);
+
+      // ---------- Checkout wizard ----------
+      const checkout = document.getElementById("checkout");
+      const form = document.getElementById("checkout-form");
+      const wizard = document.getElementById("wizard");
+      const steps = [...wizard.querySelectorAll("ty-step")].map((s) => s.id);
+      const done = new Set();
+      const back = document.getElementById("wizard-back");
+      const next = document.getElementById("wizard-next");
+
+      // Delivery date: earliest is 3 days out; Mondays are off. min blocks the past, validate explains the rest.
+      const shipDate = document.getElementById("ship-date");
+      const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const earliest = new Date();
+      earliest.setHours(12, 0, 0, 0);
+      earliest.setDate(earliest.getDate() + 3);
+      const firstOk = new Date(earliest);
+      if (firstOk.getDay() === 1) firstOk.setDate(firstOk.getDate() + 1);
+      const jaDate = (d) => d.toLocaleDateString("ja-JP", { month: "long", day: "numeric", weekday: "short" });
+      shipDate.setAttribute("min", iso(new Date()));
+      // The picker's value is an ISO instant (UTC) of local midnight: let Date read it back as local.
+      const toDay = (value) => new Date(new Date(value).setHours(12, 0, 0, 0));
+      shipDate.validate = (value) => {
+        if (!value) return null;
+        const d = toDay(value);
+        if (d < earliest) return `お届けは${jaDate(earliest)}以降の日付をお選びください`;
+        if (d.getDay() === 1) return "月曜日はお届けをお休みしています。別の日をお選びください";
+        return null;
+      };
+
+      // Noshi: the inscription only matters with noshi on
+      document.getElementById("noshi").addEventListener("change", (e) => {
+        document.getElementById("omote").disabled = !e.detail.checked;
+      });
+      document.getElementById("wrap").addEventListener("change", () => {
+        updateCart();
+        showTotal();
+      });
+
+      const showTotal = () => (document.getElementById("checkout-total").textContent = yen.format(totals().total));
+
+      function goTo(id) {
+        wizard.setAttribute("active", id);
+        wizard.setAttribute("completed", [...done].join(","));
+        back.disabled = id === steps[0];
+        next.textContent = id === "confirm" ? "注文を確定する" : "次へ";
+        if (id === "confirm") renderReview();
+        showTotal();
+      }
+      const slotLabel = (v) => form.querySelector(`ty-radio[value="${v}"]`).parentElement.textContent.trim();
+      function renderReview() {
+        const data = new FormData(form);
+        const { items, ship, wrap, total } = totals();
+        const extras = data.getAll("extras").map((v) => form.querySelector(`#extras ty-option[value="${v}"]`).textContent);
+        const rows = [
+          ["お届け先", `〒${data.get("postal")} ${data.get("pref")} ${data.get("street")}　${data.get("name")} 様`],
+          ["お電話", data.get("phone")],
+          ["お届け日時", `${jaDate(toDay(data.get("date")))} ${slotLabel(data.get("slot"))}`],
+          ["箱詰め", cartLines().map((l) => `${byId(l.id).dataset.name} × ${l.qty}`).join(" → ")],
+          ["ギフト", [wrap ? "包装あり" : "包装なし", document.getElementById("noshi").checked ? `のし（${data.get("omote")}）` : null, ...extras].filter(Boolean).join("、")],
+          ["金額", `商品 ${yen.format(items)} ＋ 送料 ${ship ? yen.format(ship) : "無料"}${wrap ? ` ＋ 包装 ${yen.format(wrap)}` : ""} ＝ ${yen.format(total)}`],
+        ];
+        const review = document.getElementById("review");
+        review.replaceChildren();
+        for (const [k, v] of rows) {
+          const dt = document.createElement("dt");
+          const dd = document.createElement("dd");
+          dt.textContent = k;
+          dd.textContent = v;
+          review.append(dt, dd);
+        }
+      }
+      next.addEventListener("click", () => {
+        const step = wizard.querySelector(`ty-step[id="${wizard.getAttribute("active")}"]`);
+        const fields = [...step.querySelectorAll("ty-input, ty-select, ty-date-picker, ty-radio-group, ty-textarea")];
+        if (!fields.every((f) => f.reportValidity())) return;
+        done.add(step.id);
+        if (step.id !== "confirm") return goTo(steps[steps.indexOf(step.id) + 1]);
+        placeOrder();
+      });
+      back.addEventListener("click", () => goTo(steps[Math.max(0, steps.indexOf(wizard.getAttribute("active")) - 1)]));
+      wizard.addEventListener("ty-wizard-step-change", (e) => done.has(e.detail.activeId) && goTo(e.detail.activeId));
+
+      document.getElementById("to-checkout").addEventListener("click", () => {
+        cartModal.hide();
+        done.clear();
+        shipDate.value = iso(firstOk);
+        goTo("address");
+        checkout.show();
+      });
+
+      let orderNo = 24131;
+      function placeOrder() {
+        const lines = cartLines();
+        const { total } = totals();
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="strong"></td><td></td><td></td><td class="num"></td><td><ty-tag size="sm" flavor="primary">準備中</ty-tag></td>`;
+        tr.cells[0].textContent = `SZ-${orderNo++}`;
+        tr.cells[1].textContent = new Date().toLocaleDateString("ja-JP", { month: "long", day: "numeric" });
+        const first = byId(lines[0].id).dataset.name;
+        tr.cells[2].textContent = lines.length > 1 ? `${first}ほか ${lines.length - 1}点` : first;
+        tr.cells[3].textContent = yen.format(total);
+        document.getElementById("order-rows").prepend(tr);
+        box.replaceChildren();
+        form.reset();
+        updateCart();
+        checkout.hide();
+        notify(`ご注文ありがとうございます（合計 ${yen.format(total)}）。丁寧にお包みしてお送りします。`);
+      }
+
+      // ---------- Calendar: kiln openings and events ----------
+      // Content renders inside the calendar's shadow root: style it inline (tokens inherit).
+      const events = { 6: "primary", 13: "success", 20: "primary", 28: "neutral", 29: "neutral", 30: "neutral", 31: "neutral" };
+      document.getElementById("koyomi").dayContentFn = (ctx) => {
+        const el = document.createElement("div");
+        const flavor = !ctx.otherMonth && events[ctx.dayInMonth];
+        el.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1";
+        el.innerHTML = `<span>${ctx.dayInMonth}</span><span style="width:5px;height:5px;border-radius:50%;background:${flavor ? `var(--ty-color-${flavor})` : "transparent"}"></span>`;
+        return el;
+      };
+
+      // ---------- Newsletter ----------
+      const news = document.getElementById("news");
+      news.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = news.querySelector("ty-input");
+        if (!email.reportValidity()) return;
+        notify("ご登録ありがとうございます。次の窯だよりをお送りします。");
+        email.value = "";
+      });
+
+      // The browser words min/max messages in its own language: give number fields the page's language
+      document.querySelectorAll("ty-input[type=number][max]").forEach((input) => {
+        if (input.validate) return;
+        const { min, max } = input;
+        input.validate = (value, state) => (state.rangeUnderflow || state.rangeOverflow ? `${min}〜${max} の範囲で入力してください` : null);
+      });
+    </script>
+    <!-- Gallery link, only when the page is opened on its own (not inside the gallery viewer). Delete it in your app. -->
+    <a href="../index.html" id="gallery-link" hidden
+       style="position: fixed; left: 50%; bottom: 16px; z-index: 50; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font: 550 12px/16px system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0; text-decoration: none; color: var(--ty-text); background: var(--ty-surface-floating); border: 1px solid var(--ty-floating-border); box-shadow: var(--ty-shadow-lg)">
+      <ty-icon name="arrow-left" size="sm"></ty-icon> All starters
+    </a>
+    <script>
+      if (window === window.top) document.getElementById("gallery-link").hidden = false;
+    </script>
+  </body>
+</html>

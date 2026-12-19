@@ -96,6 +96,7 @@ describe(`React ${React.version} wrappers`, () => {
     ['TyCopy', TyCopy, 'multiline', 'multiline', 'ty-copy', { value: 'abc' }],
     ['TyFileUpload', TyFileUpload, 'multiple', 'multiple', 'ty-file-upload'],
     ['TyIcon', TyIcon, 'spin', 'spin', 'ty-icon', { name: 'check' }],
+    ['TyIcon', TyIcon, 'flipRtl', 'flip-rtl', 'ty-icon', { name: 'check' }],
     ['TyOption', TyOption, 'disabled', 'disabled', 'ty-option', { value: 'a' }],
     ['TyPopup', TyPopup, 'manual', 'manual', 'ty-popup'],
     ['TyTooltip', TyTooltip, 'disabled', 'disabled', 'ty-tooltip'],
@@ -126,6 +127,27 @@ describe(`React ${React.version} wrappers`, () => {
 
   // -------------------------------------------------------------------------
   // TyModal: real open/close through the prop, with the lifecycle callbacks.
+
+  it('built-in text props become the kebab-case attributes', async () => {
+    const cases: Array<[React.ReactElement, Record<string, string>]> = [
+      [<TyCopy value="x" copyLabel="نسخ" copiedLabel="تم" copyFailedLabel="فشل" />, { 'copy-label': 'نسخ', 'copied-label': 'تم', 'copy-failed-label': 'فشل' }],
+      [<TyModal closeLabel="إغلاق" />, { 'close-label': 'إغلاق' }],
+      [<TyInput type="password" showPasswordLabel="إظهار" hidePasswordLabel="إخفاء" />, { 'show-password-label': 'إظهار', 'hide-password-label': 'إخفاء' }],
+      [<TyTag removeLabel="إزالة" />, { 'remove-label': 'إزالة' }],
+      [<TySelect loadingLabel="…" clearLabel="مسح" closeLabel="إغلاق" removeLabel="إزالة {name}" />, { 'loading-label': '…', 'clear-label': 'مسح', 'close-label': 'إغلاق', 'remove-label': 'إزالة {name}' }],
+      [<TyFileUpload filesSelectedLabel="{n}" acceptedLabel="{accept}" removeLabel="{name}" />, { 'files-selected-label': '{n}', 'accepted-label': '{accept}', 'remove-label': '{name}' }],
+      [<TyDatePicker timeLabel="الوقت" hoursLabel="س" minutesLabel="د" noDateLabel="يوم" prevMonthLabel="السابق" />, { 'time-label': 'الوقت', 'hours-label': 'س', 'minutes-label': 'د', 'no-date-label': 'يوم', 'prev-month-label': 'السابق' }],
+      [<TyCalendar nextYearLabel="التالية" daysViewLabel="الأيام" />, { 'next-year-label': 'التالية', 'days-view-label': 'الأيام' }],
+      [<TyCalendarNavigation monthsViewLabel="الأشهر" />, { 'months-view-label': 'الأشهر' }],
+      [<TyTabs moreTabsLabel="{n}" loadErrorLabel="خطأ" retryLabel="أعد" />, { 'more-tabs-label': '{n}', 'load-error-label': 'خطأ', 'retry-label': 'أعد' }],
+      [<TyTab id="t" retryLabel="أعد" />, { 'retry-label': 'أعد' }],
+      [<TyWizard stepsLabel="الخطوات" stepCountLabel="{n}/{total}" stepSrLabel="{state}" stepCurrentLabel="الحالية" />, { 'steps-label': 'الخطوات', 'step-count-label': '{n}/{total}', 'step-sr-label': '{state}', 'step-current-label': 'الحالية' }],
+    ];
+    for (const [node, attrs] of cases) {
+      const { host } = await mount(node);
+      for (const [name, value] of Object.entries(attrs)) expect(host.getAttribute(name), `${host.localName} ${name}`).to.equal(value);
+    }
+  });
 
   it('TyModal open true → false closes the dialog and fires onOpen / onClose', async () => {
     const calls: string[] = [];

@@ -366,7 +366,7 @@
 
   - A route matches exactly: stay.
   - The path has routes, but all of them carry a hash (/welcome with only
-    #top and #event-booking): go to the best of those — highest :landing,
+    #top and #starters): go to the best of those — highest :landing,
     then tree order — instead of rendering nothing.
   - No route is on the path at all: go to the best landing route.
   - Otherwise stay: a path below a route (/users/123) is how apps read

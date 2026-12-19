@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { hostProps } from '../utils/host-props.js';
+import { textAttrs } from '../utils/text-attrs.js';
 
 export interface TyCalendarNavigationProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
   /** Display month (1-12) */
@@ -35,6 +36,18 @@ export interface TyCalendarNavigationProps extends Omit<React.HTMLAttributes<HTM
 
   /** Title clicked — detail.view is the view the parent should switch to */
   onViewToggle?: (event: CustomEvent<ViewToggleDetail>) => void;
+  /** Built-in text, default "Previous month" */
+  prevMonthLabel?: string;
+  /** Built-in text, default "Next month" */
+  nextMonthLabel?: string;
+  /** Built-in text, default "Previous year" */
+  prevYearLabel?: string;
+  /** Built-in text, default "Next year" */
+  nextYearLabel?: string;
+  /** Built-in text, default "Choose month and year" */
+  monthsViewLabel?: string;
+  /** Built-in text, default "Back to days" */
+  daysViewLabel?: string;
 }
 
 export type CalendarView = 'days' | 'months';
@@ -60,7 +73,7 @@ export const TyCalendarNavigation = React.forwardRef<HTMLElement, TyCalendarNavi
     view,
     onChange,
     onViewToggle,
-    ...props 
+    prevMonthLabel, nextMonthLabel, prevYearLabel, nextYearLabel, monthsViewLabel, daysViewLabel, ...props 
   }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
 
@@ -101,6 +114,7 @@ export const TyCalendarNavigation = React.forwardRef<HTMLElement, TyCalendarNavi
 
     const webComponentProps: Record<string, any> = {
       ...hostProps(props),
+      ...textAttrs({ prevMonthLabel, nextMonthLabel, prevYearLabel, nextYearLabel, monthsViewLabel, daysViewLabel }),
       ref: elementRef,
     };
 

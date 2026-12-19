@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { hostProps } from '../utils/host-props.js';
+import { textAttrs } from '../utils/text-attrs.js';
 import { useBooleanProperty } from '../utils/use-boolean-prop.js';
 
 type BuiltinFlavor = 'primary' | 'success' | 'danger' | 'warning' | 'neutral';
@@ -38,6 +39,12 @@ export interface TyCopyProps extends Omit<React.HTMLAttributes<HTMLElement>, 'on
 
   /** Fired when copying to the clipboard fails */
   onCopyError?: (event: CustomEvent) => void;
+  /** Built-in text, default "Copy to clipboard" */
+  copyLabel?: string;
+  /** Built-in text, default "Copied!" */
+  copiedLabel?: string;
+  /** Built-in text, default "Copy failed" */
+  copyFailedLabel?: string;
 }
 
 export const TyCopy = React.forwardRef<HTMLElement, TyCopyProps>(
@@ -53,7 +60,7 @@ export const TyCopy = React.forwardRef<HTMLElement, TyCopyProps>(
     required,
     onCopySuccess,
     onCopyError,
-    ...props
+    copyLabel, copiedLabel, copyFailedLabel, ...props
   }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
 
@@ -89,6 +96,7 @@ export const TyCopy = React.forwardRef<HTMLElement, TyCopyProps>(
 
     const webComponentProps: Record<string, any> = {
       ...hostProps(props),
+      ...textAttrs({ copyLabel, copiedLabel, copyFailedLabel }),
       ref: elementRef,
     };
 

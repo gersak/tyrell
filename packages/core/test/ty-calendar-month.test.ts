@@ -26,6 +26,22 @@ describe('ty-calendar-month ARIA grid structure', () => {
     expect(headers.length).to.equal(7);
   });
 
+  it('locales without abbreviated weekdays (ar) get narrow headers named by aria-label; en keeps short', async () => {
+    const ar = (await fixture(html`
+      <ty-calendar-month locale="ar" .displayYear=${YEAR} .displayMonth=${MONTH}></ty-calendar-month>
+    `)) as any;
+    const en = (await fixture(html`
+      <ty-calendar-month locale="en-US" .displayYear=${YEAR} .displayMonth=${MONTH}></ty-calendar-month>
+    `)) as any;
+    await nextFrame();
+    const heads = (el: any): HTMLElement[] => Array.from(el.shadowRoot.querySelectorAll('[role="columnheader"]'));
+    const arMon = heads(ar)[0];
+    expect(arMon.textContent!.length, 'narrow label').to.equal(1);
+    expect(arMon.getAttribute('aria-label')).to.equal('الاثنين');
+    expect(heads(en).map((h) => h.textContent)).to.deep.equal(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    expect(heads(en)[0].hasAttribute('aria-label')).to.equal(false);
+  });
+
   it('every day cell is a gridcell with a full-date aria-label', async () => {
     const el = (await fixture(html`
       <ty-calendar-month .displayYear=${YEAR} .displayMonth=${MONTH}></ty-calendar-month>

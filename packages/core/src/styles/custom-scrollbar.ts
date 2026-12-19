@@ -8,7 +8,7 @@ export const customScrollbarStyles = `
 .ty-scrollbar-track-y {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
   width: var(--ty-scrollbar-width, 8px);
   z-index: 3;
@@ -46,7 +46,7 @@ export const customScrollbarStyles = `
 
 .ty-scrollbar-thumb-y {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   width: 100%;
   min-height: var(--ty-scrollbar-thumb-min-height, 30px);
   background: var(--ty-scrollbar-thumb, color-mix(in oklab, var(--ty-color-neutral-bold) 40%, transparent));

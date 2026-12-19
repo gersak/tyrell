@@ -4,31 +4,97 @@
       "id": "ledger",
       "name": "Ledger",
       "path": "ledger/index.html",
-      "description": "Invoicing admin: sidebar menu, KPI cards, a filterable table with row menus, filter and column popovers, a form in a modal.",
+      "description": "Invoicing admin: a filterable table with bulk actions and row menus, a multi-select filter, tabs with a scrolling timeline, an invoice form with reorderable lines and uploads in a modal.",
       "tags": ["Admin", "Table", "Light first"],
       "author": "Tyrell",
       "authorUrl": "https://github.com/gersak/tyrell",
-      "official": true
+      "official": true,
+      "components": ["ty-button", "ty-checkbox", "ty-date-picker", "ty-file-upload", "ty-icon", "ty-input", "ty-modal", "ty-option", "ty-popup", "ty-resize-observer", "ty-scroll-container", "ty-select", "ty-selected-options", "ty-sortable", "ty-switch", "ty-tab", "ty-tabs", "ty-tag", "ty-textarea", "ty-tooltip"],
+      "patterns": ["sidebar nav", "account menu", "KPI cards", "filter bar", "multi-select filter chips", "table with row selection", "bulk actions", "row menu", "empty state", "responsive chart", "tabs", "scrolling timeline", "accordion", "form in a modal", "constrained inputs", "validate", "reorderable lines", "file upload", "toast"]
     },
     {
       "id": "atelier",
       "name": "Atelier",
       "path": "atelier/index.html",
-      "description": "Workspace settings: mega menu, quick-create menu, nested submenus, forms, billing usage, FAQ accordion, unsaved-changes bar.",
+      "description": "Workspace settings: mega and nested menus, validated forms, logo upload, reorderable pins, a permissions table, security tabs, a create-workspace wizard.",
       "tags": ["Settings", "Forms", "Warm, serif"],
       "author": "Tyrell",
       "authorUrl": "https://github.com/gersak/tyrell",
-      "official": true
+      "official": true,
+      "components": ["ty-button", "ty-checkbox", "ty-copy", "ty-file-upload", "ty-icon", "ty-input", "ty-modal", "ty-option", "ty-popup", "ty-radio", "ty-radio-group", "ty-scroll-container", "ty-select", "ty-sortable", "ty-step", "ty-switch", "ty-tab", "ty-tabs", "ty-tag", "ty-textarea", "ty-tooltip", "ty-wizard"],
+      "patterns": ["top nav", "mega menu", "quick-create menu", "settings page", "scroll-spy", "constrained inputs", "validate", "file upload", "radio cards", "reorderable list", "switch list", "member list", "role select", "row menu with submenu", "permissions table", "tooltips", "usage meters", "invoice table", "tabs", "audit log", "accordion", "confirm modal", "wizard", "unsaved-changes bar"]
     },
     {
       "id": "nightshift",
       "name": "Night shift",
       "path": "nightshift/index.html",
-      "description": "Ops monitor: icon rail with tooltips, uptime cards with submenus, incidents in tabs and accordions, live log, command palette.",
+      "description": "Ops monitor: icon rail with tooltips, uptime cards, incidents in tabs, a filterable live log, an on-call calendar, an alert-rule drawer, a command palette.",
       "tags": ["Monitoring", "Dense", "Dark first"],
       "author": "Tyrell",
       "authorUrl": "https://github.com/gersak/tyrell",
-      "official": true
+      "official": true,
+      "components": ["ty-button", "ty-calendar", "ty-calendar-month", "ty-checkbox", "ty-copy", "ty-date-picker", "ty-icon", "ty-input", "ty-modal", "ty-option", "ty-popup", "ty-scroll-container", "ty-select", "ty-selected-options", "ty-sortable", "ty-switch", "ty-tab", "ty-tabs", "ty-tag", "ty-textarea", "ty-tooltip"],
+      "patterns": ["icon rail", "tooltips", "environment picker", "skeleton loading", "alert banner", "service cards", "row menu with submenu", "tabs", "accordion", "deploys table", "live log", "date-time filter", "multi-select filter", "calendar with custom days", "month grid", "drawer form", "constrained inputs", "validate", "checkboxes", "chips", "reorderable list", "command palette", "toast"]
+    },
+    {
+      "id": "pipeline",
+      "name": "Pipeline",
+      "path": "pipeline/index.html",
+      "description": "Content board: kanban columns you drag between, a publishing calendar, media uploads, a publish wizard, breadcrumbs, context menus, an activity feed.",
+      "tags": ["Board", "Calendar", "Editorial"],
+      "author": "Tyrell",
+      "authorUrl": "https://github.com/gersak/tyrell",
+      "official": true,
+      "components": ["ty-button", "ty-calendar", "ty-checkbox", "ty-copy", "ty-date-picker", "ty-file-upload", "ty-icon", "ty-input", "ty-modal", "ty-option", "ty-popup", "ty-radio", "ty-radio-group", "ty-scroll-container", "ty-select", "ty-selected-options", "ty-sortable", "ty-step", "ty-switch", "ty-tab", "ty-tabs", "ty-tag", "ty-textarea", "ty-tooltip", "ty-wizard"],
+      "patterns": ["sidebar nav", "breadcrumbs", "share popover", "filter chips", "tabs", "kanban", "cross-list drag", "context menu", "publishing calendar", "media library", "file upload", "table", "activity feed", "accordion", "wizard", "constrained inputs", "validate", "tags input", "toast"]
+    },
+    {
+      "id": "jhilmil",
+      "name": "Jhilmil",
+      "path": "jhilmil/index.html",
+      "description": "Arts venue with Indian festival colors: a marigold-garland hero, event posters with card menus, a listening queue and shortlist you reorder, a booking wizard with a seat map, food and promo codes.",
+      "tags": ["Events", "Booking", "Dark first"],
+      "author": "Tyrell",
+      "authorUrl": "https://github.com/gersak/tyrell",
+      "official": true,
+      "components": ["ty-button", "ty-checkbox", "ty-date-picker", "ty-icon", "ty-input", "ty-modal", "ty-option", "ty-popup", "ty-radio", "ty-radio-group", "ty-scroll-container", "ty-select", "ty-selected-options", "ty-sortable", "ty-step", "ty-switch", "ty-tab", "ty-tabs", "ty-tag", "ty-tooltip", "ty-wizard"],
+      "patterns": ["top nav", "select with a button trigger", "profile menu", "tooltips", "hero", "preview modal", "tabs", "poster grid", "card menu", "table with switches", "reorderable queue", "horizontal reorderable rail", "table", "accordion", "wizard", "seat map", "constrained inputs", "validate", "multi-select chips", "toast"]
+    },
+    {
+      "id": "shizuku",
+      "name": "Shizuku",
+      "path": "shizuku/index.html",
+      "description": "A Japanese ceramics and tea shop: category tabs with product cards and card menus, a filter popover, a quick-view modal with its own tabs, a cart drawer whose rows are a sortable gift-box order, a checkout wizard (postal code pattern, prefecture select, delivery date with validate, time slots, gift wrap and noshi), a recently-viewed rail, an orders table, an event calendar and an FAQ accordion.",
+      "tags": ["Shop", "Japanese", "Light first"],
+      "author": "Tyrell",
+      "authorUrl": "https://github.com/gersak/tyrell",
+      "official": true,
+      "components": ["ty-button", "ty-calendar-month", "ty-checkbox", "ty-copy", "ty-date-picker", "ty-file-upload", "ty-icon", "ty-input", "ty-modal", "ty-option", "ty-popup", "ty-radio", "ty-radio-group", "ty-scroll-container", "ty-select", "ty-selected-options", "ty-sortable", "ty-step", "ty-switch", "ty-tab", "ty-tabs", "ty-tag", "ty-textarea", "ty-tooltip", "ty-wizard"],
+      "patterns": ["top nav with cart badge", "account menu", "vertical text hero", "category tabs", "product grid", "card menu", "filter popover", "quick view modal", "cart drawer", "sortable gift-box order", "checkout wizard", "date validation", "recently viewed rail", "journal cards", "orders table", "event calendar", "FAQ accordion", "newsletter", "coupon copy", "toast"]
+    },
+    {
+      "id": "chalou",
+      "name": "Chá Lóu",
+      "path": "chalou/index.html",
+      "description": "Teahouse in Simplified Chinese: dish cards in menu tabs with quantity steppers and card menus, a pickup order summary, a drag-to-order tea flight, a membership card with a copyable code, a tea origin table, and a reservation wizard with an availability calendar.",
+      "tags": ["Restaurant", "Chinese", "Light first"],
+      "author": "Tyrell",
+      "authorUrl": "https://github.com/gersak/tyrell",
+      "official": true,
+      "components": ["ty-button", "ty-calendar", "ty-checkbox", "ty-copy", "ty-date-picker", "ty-icon", "ty-input", "ty-modal", "ty-option", "ty-popup", "ty-radio", "ty-radio-group", "ty-resize-observer", "ty-scroll-container", "ty-select", "ty-selected-options", "ty-sortable", "ty-step", "ty-switch", "ty-tab", "ty-tabs", "ty-tag", "ty-textarea", "ty-tooltip", "ty-wizard"],
+      "patterns": ["top nav", "search", "cart badge", "language picker", "account menu", "tooltips", "hero", "menu tabs", "product cards", "quantity stepper", "card menu", "order summary", "scrolling list", "pickup time select", "switches", "reorderable list", "responsive list", "membership card", "copy field", "date picker", "upcoming list", "table", "accordion", "wizard in a modal", "calendar with custom days", "radio cards", "constrained inputs", "validate", "multi-select chips", "textarea", "toast"]
+    },
+    {
+      "id": "qamar",
+      "name": "Dar Qamar",
+      "path": "qamar/index.html",
+      "description": "Right-to-left Arabic courtyard-guesthouse booking page: nav with currency and language popup, night hero in a horseshoe arch with a check-in/check-out booking bar, tabbed stays, experiences and map list, a drag-to-order trip planner, nightly-price calendar, host chat, bookings table, FAQ and a booking wizard in a modal.",
+      "tags": ["Travel", "RTL", "Dark first"],
+      "author": "Tyrell",
+      "authorUrl": "https://github.com/gersak/tyrell",
+      "official": true,
+      "components": ["ty-button", "ty-calendar", "ty-checkbox", "ty-copy", "ty-date-picker", "ty-file-upload", "ty-icon", "ty-input", "ty-modal", "ty-option", "ty-popup", "ty-radio", "ty-radio-group", "ty-resize-observer", "ty-scroll-container", "ty-select", "ty-selected-options", "ty-sortable", "ty-step", "ty-switch", "ty-tab", "ty-tabs", "ty-tag", "ty-textarea", "ty-tooltip", "ty-wizard"],
+      "patterns": ["right-to-left layout", "top nav", "currency and language popup", "account menu", "hero booking bar", "date range validation", "self-measuring layout", "stay cards", "card menu", "favourite toggle", "tabs", "data table", "map as a list", "filter switch", "cross-list sortable", "price calendar", "chat", "copy field", "reviews list", "FAQ accordion", "booking wizard", "multi-select chips", "file upload", "toast"]
     }
   ]
 }

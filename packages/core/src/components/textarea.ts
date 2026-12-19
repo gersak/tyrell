@@ -14,7 +14,7 @@ import { textareaStyles } from '../styles/textarea.js'
 import { CustomScrollbar, isCustomScrollbarEnabled } from '../utils/custom-scrollbar.js'
 import { customScrollbarStyles } from '../styles/custom-scrollbar.js'
 import { nativeMessage, lengthValidity, toLimit, withValidator, type Validator } from '../utils/validity.js'
-import { REQUIRED_ICON_SVG } from '../utils/icons.js'
+import { fillFieldLabel } from '../utils/icons.js'
 
 /** For typing TyComponent only — actual state lives in private fields. */
 interface TextareaState {
@@ -146,7 +146,7 @@ export class TyTextarea extends TyComponent<TextareaState> implements TyTextarea
       type: 'string' as const,
       visual: true,
       default: '3',
-      coerce: (v: any) => String(v)
+      coerce: (v: any) => v == null || v === '' ? '3' : String(v)
     },
     cols: {
       type: 'string' as const,
@@ -512,12 +512,8 @@ export class TyTextarea extends TyComponent<TextareaState> implements TyTextarea
   }
 
   private applyHeightConstraints(textareaEl: HTMLTextAreaElement): void {
-    if (this.minHeight) {
-      textareaEl.style.minHeight = this.minHeight
-    }
-    if (this.maxHeight) {
-      textareaEl.style.maxHeight = this.maxHeight
-    }
+    textareaEl.style.minHeight = this.minHeight || ''
+    textareaEl.style.maxHeight = this.maxHeight || ''
   }
 
   private setupTextareaEvents(textareaEl: HTMLTextAreaElement): void {
@@ -543,7 +539,7 @@ export class TyTextarea extends TyComponent<TextareaState> implements TyTextarea
       // Update existing elements in place
       if (this.label) {
         if (existingLabel) {
-          existingLabel.innerHTML = `${this.label}${this.required ? `<span class="required-icon">${REQUIRED_ICON_SVG}</span>` : ''}`
+          fillFieldLabel(existingLabel, this.label, this.required)
           existingLabel.style.display = 'flex'
         }
       } else if (existingLabel) {
@@ -570,6 +566,7 @@ export class TyTextarea extends TyComponent<TextareaState> implements TyTextarea
 
       if (this.rows) existingTextarea.setAttribute('rows', this.rows)
       if (this.cols) existingTextarea.setAttribute('cols', this.cols)
+      else existingTextarea.removeAttribute('cols')
 
       this.applyHeightConstraints(existingTextarea)
 
@@ -597,7 +594,7 @@ export class TyTextarea extends TyComponent<TextareaState> implements TyTextarea
       const labelEl = document.createElement('label')
       labelEl.className = 'ty-field-label'
       if (this.label) {
-        labelEl.innerHTML = `${this.label}${this.required ? `<span class="required-icon">${REQUIRED_ICON_SVG}</span>` : ''}`
+        fillFieldLabel(labelEl, this.label, this.required)
         labelEl.style.display = 'flex'
       } else {
         labelEl.style.display = 'none'

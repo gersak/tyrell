@@ -6,6 +6,8 @@
  * stamped onto cloned nodes (never innerHTML).
  */
 
+import { interpolate } from '../utils/text.js'
+
 /** Minimal shape of a picker this element can drive. */
 interface Picker extends HTMLElement {
   value: string
@@ -16,14 +18,10 @@ function parseValues(raw: string): string[] {
   return raw.split(',').map(s => s.trim()).filter(Boolean)
 }
 
-/** Replace {key} placeholders from ctx; unknown keys are left as-is. */
-function interpolate(text: string, ctx: Record<string, string>): string {
-  return text.replace(/\{([\w-]+)\}/g, (match, key) => ctx[key] ?? match)
-}
-
 export class TySelectedOptions extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ['for']
+    // remove-label: the default chips' × name, {name} (= {label}, as on ty-select) filled in (unset: ty-tag's own)
+    return ['for', 'remove-label']
   }
 
   private _picker: Picker | null = null
@@ -255,6 +253,8 @@ export class TySelectedOptions extends HTMLElement {
     tag.setAttribute('value', value)
     tag.setAttribute('dismissible', 'true')
     if (ctx.flavor) tag.setAttribute('flavor', ctx.flavor)
+    const removeLabel = this.getAttribute('remove-label')
+    if (removeLabel != null) tag.setAttribute('remove-label', interpolate(removeLabel, { ...ctx, name: ctx.label }))
     if (opt && !opt.hasAttribute('label') && opt.hasChildNodes()) {
       opt.childNodes.forEach(n => tag.appendChild(n.cloneNode(true)))
     } else {

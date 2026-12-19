@@ -16,6 +16,4 @@
                   :selected-index 0}
 
          :toc {:headings []      ;; [{:id "api" :text "API Reference" :level 2}]
-               :active-id nil}   ;; Currently visible heading
-         ;; Landing examples seed their own state via tyrell.site.views.kit/init!
-         }))
+               :active-id nil}}))   ;; Currently visible heading

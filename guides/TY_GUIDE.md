@@ -52,6 +52,35 @@ Form components have built-in `label`, `error`, `placeholder`, `required`, `disa
 [:ty-input {:type "email" :label "Email" :placeholder "you@example.com" :error "Invalid email"}]
 ```
 
+### Built-in text in your language
+
+Text a component shows or announces on its own (button names, counts, status lines) is English by default. Each string has an attribute (camelCase property, React prop) that replaces it; `{n}`, `{total}`, `{name}` and the like are filled in. Dates and numbers already follow `lang`.
+
+```html
+<html lang="ar" dir="rtl">
+<ty-wizard steps-label="الخطوات" step-count-label="الخطوة {n} من {total}"
+           step-sr-label="، الخطوة {n} من {total}، {state}" step-current-label="الحالية"
+           step-completed-label="مكتملة" step-pending-label="لم تبدأ" step-error-label="بها خطأ">…</ty-wizard>
+<ty-select placeholder="اختر..." search-placeholder="ابحث..." loading-label="جارٍ البحث…"
+           clear-label="مسح الاختيار" close-label="إغلاق" remove-label="إزالة {name}">…</ty-select>
+<ty-date-picker placeholder="اختر تاريخًا" prev-month-label="الشهر السابق" next-month-label="الشهر التالي"></ty-date-picker>
+```
+
+| Component | Attributes |
+|---|---|
+| `ty-select` | `placeholder`, `search-placeholder`, `loading-label`, `clear-label`, `close-label`, `remove-label`, `no-options-message`, `selected-label`, `available-label` |
+| `ty-date-picker` | `placeholder`, `time-label`, `hours-label`, `minutes-label`, `no-date-label`, plus the calendar's six below |
+| `ty-calendar`, `ty-calendar-navigation` | `prev-month-label`, `next-month-label`, `prev-year-label`, `next-year-label`, `months-view-label`, `days-view-label` |
+| `ty-file-upload` | `placeholder`, `files-selected-label`, `accepted-label`, `remove-label` |
+| `ty-wizard` | `steps-label`, `step-count-label`, `untitled-step-label`, `step-sr-label`, `step-completed-label`, `step-current-label`, `step-pending-label`, `step-error-label` |
+| `ty-tabs` / `ty-tab` | `more-tabs-label`; `load-error-label`, `retry-label` (on ty-tabs for all tabs, or per tab) |
+| `ty-copy` | `copy-label`, `copied-label`, `copy-failed-label` |
+| `ty-input` | `show-password-label`, `hide-password-label` |
+| `ty-modal` | `close-label` |
+| `ty-tag` | `remove-label` |
+| `ty-selected-options` | `remove-label` (`{name}`, the option label) |
+| `ty-sortable` | `picked-up-label`, `moved-label`, `blocked-label`, `dropped-label`, `rejected-label`, `reconciled-label`, `removed-label`, `unknown-label`, `cancelled-label`, `pending-label` (or the `labels` property) |
+
 ---
 
 ## Slots for Icons

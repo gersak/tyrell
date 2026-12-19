@@ -1,0 +1,4 @@
+/* Template screenshots: the fixed "All starters" pill and the sticky page
+   headers would sit over a region scrolled into view. */
+#gallery-link { display: none !important; }
+header.header, header.nav, header.topbar, .settings > nav { position: static !important; }

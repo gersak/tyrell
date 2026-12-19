@@ -33,6 +33,20 @@ describe('ty-tabs', () => {
     expect(el.getAttribute('active')).to.equal('b');
   });
 
+  it('a web font loading later re-measures the marker', async () => {
+    const el = await fixture<HTMLElement>(html`<ty-tabs active="a" style="width:400px"><ty-tab id="a" label="First">One</ty-tab><ty-tab id="b" label="Second">Two</ty-tab></ty-tabs>`);
+    await nextFrame(); await nextFrame();
+    const sr = el.shadowRoot!;
+    const btn = sr.querySelector('[data-tab-id="a"]') as HTMLElement;
+    const marker = sr.querySelector('.marker-wrapper') as HTMLElement;
+    // a wider button in the same host box: what a swapped-in web font does
+    btn.style.paddingInline = '40px';
+    await nextFrame(); await nextFrame();
+    expect(parseFloat(marker.style.width), 'host did not resize, marker not yet re-measured').to.not.be.closeTo(btn.offsetWidth, 1);
+    document.fonts.dispatchEvent(new Event('loadingdone'));
+    expect(parseFloat(marker.style.width)).to.be.closeTo(btn.offsetWidth, 1);
+  });
+
   describe('resize / overflow', () => {
     // Regression: the ResizeObserver used to write its measured content-box
     // width into --tabs-width, which is what sizes :host. With
@@ -243,8 +257,8 @@ describe('ty-tabs active set right after mount (framework "mount, then apply sta
     expect(parseFloat(marker.style.width), 'marker spans the corrected tab')
       .to.be.closeTo(btnD.offsetWidth, 1);
     expect(btnD.getAttribute('aria-selected'), 'corrected tab is selected').to.equal('true');
-    expect(wrapper.style.transform, 'carousel is on the corrected panel (index 3), not index 0')
-      .to.equal('translateX(-300%)');
+    expect(wrapper.style.getPropertyValue('--ty-tabs-active-index'), 'carousel is on the corrected panel (index 3), not index 0')
+      .to.equal('3');
     expect(getComputedStyle(panelD).visibility, 'corrected panel is the visible one').to.equal('visible');
     expect(getComputedStyle(panelD).opacity, 'corrected panel snapped in, no fade').to.equal('1');
     expect(getComputedStyle(el.querySelector('#a')!).visibility, 'stale tab-0 panel is hidden')

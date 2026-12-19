@@ -101,7 +101,7 @@ Below 640px fields drop `lg` to 36 and `xl` to 40 (below 480px `xl` to 36). Butt
 
 - The payload is on `event.detail`: `.value` (`.values` for `multiple`), `.checked` for checkbox and switch. Never `event.value`. `ty-tabs` fires `ty-tab-change` with `detail.activeId`.
 - Booleans, arrays and objects are properties; strings can be attributes. React: props via `tyrell-react`. Vue: `:prop`. Svelte: `prop:`. Reagent `:>` and Helix `$` need camelCase props; UIx translates kebab-case.
-- `<ty-icon name="chevron-down">` needs registering first, and the key is the name: `registerIcons({ 'chevron-down': chevronDown })`, named imports from `tyrell-components/icons/lucide` (never `import *`). CLJS: `(tyrell.icons/register! {...})`. Server-rendered apps can slot an inline `<svg>` (`currentColor`) into `<ty-icon>` instead.
+- `<ty-icon name="chevron-down">` needs registering first, and the key is the name: `registerIcons({ 'chevron-down': chevronDown })`, named imports from `tyrell-components/icons/lucide` (never `import *`). CLJS: `(tyrell.icons/register! {...})`. Server-rendered apps can slot an inline `<svg>` (`currentColor`) into `<ty-icon>` instead. Icons that point along the text (arrows, send, log-out) take `flip-rtl` to mirror in RTL.
 - `customElements.define` needs a browser: import Tyrell only in client code (`'use client'`, `.client.ts`, `if (browser)`).
 
 ## 9. Your stack

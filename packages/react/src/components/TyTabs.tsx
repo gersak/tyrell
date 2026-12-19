@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { hostProps } from '../utils/host-props.js';
+import { textAttrs } from '../utils/text-attrs.js';
 import { coerceBool } from '../utils/use-boolean-prop.js';
 
 export interface TyTabsProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
@@ -23,6 +24,12 @@ export interface TyTabsProps extends Omit<React.HTMLAttributes<HTMLElement>, 'on
   
   /** Tabs content (TyTab components) */
   children?: React.ReactNode;
+  /** Built-in text, default "{n} tabs" */
+  moreTabsLabel?: string;
+  /** Built-in text, default "Couldn't load." */
+  loadErrorLabel?: string;
+  /** Built-in text, default "Retry" */
+  retryLabel?: string;
 }
 
 export interface TabChangeDetail {
@@ -41,7 +48,7 @@ export const TyTabs = React.forwardRef<HTMLElement, TyTabsProps>(
     placement,
     fixed,
     onChange,
-    ...props 
+    moreTabsLabel, loadErrorLabel, retryLabel, ...props 
   }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
 
@@ -74,6 +81,7 @@ export const TyTabs = React.forwardRef<HTMLElement, TyTabsProps>(
 
     const webComponentProps: Record<string, any> = {
       ...hostProps(props),
+      ...textAttrs({ moreTabsLabel, loadErrorLabel, retryLabel }),
       ref: elementRef,
     };
 

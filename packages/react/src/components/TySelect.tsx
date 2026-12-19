@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback, useSyncExternalStore } from 'react';
 import { hostProps } from '../utils/host-props.js';
+import { textAttrs } from '../utils/text-attrs.js';
 import { needsPropertyBridge } from '../utils/react-version.js';
 import { useBooleanProperty } from '../utils/use-boolean-prop.js';
 
@@ -50,6 +51,9 @@ export interface TySelectProps extends Omit<React.HTMLAttributes<HTMLElement>, '
 
   /** Placeholder shown while nothing is selected */
   placeholder?: string;
+
+  /** Placeholder of the search box (default "Search...") */
+  searchPlaceholder?: string;
 
   /** Label text above the field */
   label?: string;
@@ -156,6 +160,14 @@ export interface TySelectProps extends Omit<React.HTMLAttributes<HTMLElement>, '
 
   /** TyOption children (plus optional slot="trigger" / slot="start" / slot="end" elements). TyTag is not an option. */
   children?: React.ReactNode;
+  /** Built-in text, default "Searching…" */
+  loadingLabel?: string;
+  /** Built-in text, default "Clear selection" */
+  clearLabel?: string;
+  /** Built-in text, default "Close" */
+  closeLabel?: string;
+  /** Built-in text, default "Remove {name}" */
+  removeLabel?: string;
 }
 
 /** The underlying custom element, typed with its imperative clear() method — useful with a ref, e.g. for slot="trigger" custom triggers that call it directly instead of relying on the built-in clear button. */
@@ -169,6 +181,7 @@ export const TySelect = React.forwardRef<TySelectElement, TySelectProps>(
     multiple,
     compact,
     placeholder,
+    searchPlaceholder,
     label,
     selectedLabel,
     availableLabel,
@@ -196,7 +209,7 @@ export const TySelect = React.forwardRef<TySelectElement, TySelectProps>(
     onCreate,
     validate,
     children,
-    ...props
+    loadingLabel, clearLabel, closeLabel, removeLabel, ...props
   }, ref) => {
     const elementRef = useRef<TySelectElement>(null);
 
@@ -275,6 +288,7 @@ export const TySelect = React.forwardRef<TySelectElement, TySelectProps>(
 
     const webComponentProps: Record<string, any> = {
       ...hostProps(props),
+      ...textAttrs({ loadingLabel, clearLabel, closeLabel, removeLabel }),
       ref: elementRef,
     };
 
@@ -293,6 +307,7 @@ export const TySelect = React.forwardRef<TySelectElement, TySelectProps>(
     if (isAllowCreate) webComponentProps['allow-create'] = '';
 
     if (placeholder) webComponentProps.placeholder = placeholder;
+    if (searchPlaceholder) webComponentProps['search-placeholder'] = searchPlaceholder;
     if (label) webComponentProps.label = label;
     if (selectedLabel) webComponentProps['selected-label'] = selectedLabel;
     if (availableLabel) webComponentProps['available-label'] = availableLabel;
@@ -321,12 +336,14 @@ export interface TySelectedTagsProps extends React.HTMLAttributes<HTMLElement> {
   htmlFor?: string;
   /** Optional <template> child as chip blueprint ({value}/{label}/{flavor}/{data-*} placeholders) */
   children?: React.ReactNode;
+  /** Name of the default chips' × ({name} filled in, as on TySelect; {label} too). Default: ty-tag's "Remove tag" */
+  removeLabel?: string;
 }
 
 const noSubscribe = () => () => {};
 
 const selectedChipsComponent = (tag: 'ty-selected-options' | 'ty-selected-tags') =>
-  React.forwardRef<HTMLElement, TySelectedTagsProps>(({ htmlFor, children, ...props }, ref) => {
+  React.forwardRef<HTMLElement, TySelectedTagsProps>(({ htmlFor, children, removeLabel, ...props }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
     // The element draws its chips as its own children, which hydration would
     // find unexpected: render it on the client only. false on the server and
@@ -343,7 +360,7 @@ const selectedChipsComponent = (tag: 'ty-selected-options' | 'ty-selected-tags')
 
     if (!onClient) return null;
 
-    const webComponentProps: Record<string, any> = { ...hostProps(props), ref: elementRef };
+    const webComponentProps: Record<string, any> = { ...hostProps(props), ...textAttrs({ removeLabel }), ref: elementRef };
     if (htmlFor) webComponentProps.for = htmlFor;
 
     return React.createElement(tag, webComponentProps, children);

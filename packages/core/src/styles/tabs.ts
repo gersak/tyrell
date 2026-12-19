@@ -246,7 +246,7 @@ export const tabsStyles = `
   padding: var(--ty-spacing-2, 6px) var(--ty-spacing-3, 12px);
   border: none;
   background: transparent;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   border-radius: var(--ty-radius-md);
   color: var(--ty-text);
@@ -284,7 +284,13 @@ export const tabsStyles = `
 .panels-wrapper {
   display: flex;
   height: 100%;
+  transform: translateX(calc(var(--ty-tabs-active-index, 0) * -100%));
   transition: transform var(--ty-tabs-transition-duration, 300ms) var(--ty-tabs-transition-easing, ease-in-out);
+}
+
+/* Right-to-left, the panels run leftward, so the row slides the other way. */
+:host(:dir(rtl)) .panels-wrapper {
+  transform: translateX(calc(var(--ty-tabs-active-index, 0) * 100%));
 }
 
 @media (prefers-reduced-motion: reduce) {

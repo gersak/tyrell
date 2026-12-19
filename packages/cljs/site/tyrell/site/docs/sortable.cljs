@@ -315,6 +315,7 @@ await todo.move('m1', { to: 'done', before: 'm4' });
                   ["drop-line" "boolean" "false" "A line marks the slot and nothing moves. Without it the other items move aside while dragging. The list under the pointer decides: set it on every list of a group."]
                   ["flash" "boolean" "false" "Outline the item briefly where it lands."]
                   ["aria-busy" "\"true\"" "A request is in flight: the hold waits for it, up to 30s."]
+                  ["picked-up-label … pending-label" "string" "One attribute per announcement in labels (picked-up-label, moved-label, blocked-label, dropped-label, rejected-label, reconciled-label, removed-label, unknown-label, cancelled-label, pending-label). The labels property wins."]
                   "Items"
                   ["data-key / id" "string" "The key in value. Required when a server or morph renders the list."]
                   ["data-locked" "boolean" "Can't be dragged. Locked runs at the start or end stay put."]

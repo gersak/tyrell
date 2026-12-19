@@ -1,0 +1,2284 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>茶楼 · Tyrell template</title>
+    <script>
+      // Light first: light unless the visitor picked dark before.
+      if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark");
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/dist/tyrell.js"></script>
+    <script type="module" src="icons.js"></script>
+
+    <style>
+      /* Layout and the pieces Tyrell leaves to you (nav, hero, dish cards, order
+         summary, tables, accordion). Colors are --ty-* tokens only: lacquer red is
+         the primary seed, imperial gold the warning seed, jade the success seed. */
+      :root {
+        --ty-primary-seed: oklch(0.5 0.19 25); /* lacquer red */
+        --ty-warning-seed: oklch(0.78 0.15 85); /* imperial gold */
+        --ty-success-seed: oklch(0.6 0.12 165); /* jade */
+        --ty-neutral-hue: 40;
+        --ty-neutral-chroma: 0.012;
+        --ty-surface-chroma: 0.012;
+        --tpl-font: "Noto Serif SC", "Songti SC", "SimSun", serif;
+        --tpl-brush: "Ma Shan Zheng", "Noto Serif SC", serif;
+        --tpl-radius: 14px;
+        --tpl-radius-sm: 10px;
+        --tpl-gap: 24px;
+        --tpl-page-max: 1240px;
+        --tpl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+        /* The three colors every motif is made of */
+        --tpl-red: var(--ty-color-primary);
+        --tpl-gold: var(--ty-color-warning);
+        --tpl-jade: var(--ty-color-success);
+        /* Warm rice paper in light, deep lacquer in dark */
+        --tpl-paper: color-mix(in oklab, var(--ty-surface-canvas), var(--tpl-gold) 7%);
+        --tpl-lacquer: color-mix(in oklab, var(--tpl-red) 88%, black);
+        --tpl-hairline: color-mix(in oklab, var(--tpl-gold) 55%, transparent);
+      }
+
+      html.dark {
+        --tpl-paper: color-mix(in oklab, var(--ty-surface-canvas), var(--tpl-red) 4%);
+        --tpl-lacquer: color-mix(in oklab, var(--tpl-red) 55%, black);
+        --tpl-hairline: color-mix(in oklab, var(--tpl-gold) 38%, transparent);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scrollbar-gutter: stable;
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+
+      body {
+        min-height: 100dvh;
+        font-family: var(--tpl-font);
+        font-size: 15px;
+        line-height: 1.65;
+        color: var(--ty-text);
+        background:
+          radial-gradient(50rem 26rem at 100% -10%, color-mix(in oklab, var(--tpl-red) 9%, transparent), transparent 70%),
+          radial-gradient(40rem 24rem at -10% 30%, color-mix(in oklab, var(--tpl-gold) 9%, transparent), transparent 70%),
+          var(--tpl-paper);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+        line-height: 1.25;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--ty-color-primary);
+        outline-offset: 2px;
+      }
+
+      .muted {
+        color: var(--ty-text-soft);
+      }
+
+      .faint {
+        color: var(--ty-text-faint);
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .spacer {
+        flex: 1;
+      }
+
+      .brush {
+        font-family: var(--tpl-brush);
+        font-weight: 400;
+      }
+
+      /* Vermilion seal: a square chop with the brand in it */
+      .seal {
+        display: inline-grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 5px;
+        font-family: var(--tpl-brush);
+        font-size: 15px;
+        line-height: 1;
+        writing-mode: vertical-rl;
+        color: var(--ty-solid-primary-fg);
+        background: var(--ty-solid-primary);
+        box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ty-solid-primary-fg) 70%, transparent);
+      }
+
+      /* ---------- Lattice window (窗棂) and auspicious clouds (祥云) ---------- */
+
+      .lattice {
+        background:
+          repeating-linear-gradient(0deg, var(--tpl-hairline) 0 1.5px, transparent 1.5px 18px),
+          repeating-linear-gradient(90deg, var(--tpl-hairline) 0 1.5px, transparent 1.5px 18px),
+          repeating-linear-gradient(45deg, color-mix(in oklab, var(--tpl-gold) 22%, transparent) 0 1px, transparent 1px 25.5px),
+          var(--tpl-lacquer);
+      }
+
+      .cloud {
+        position: absolute;
+        width: 120px;
+        height: 56px;
+        pointer-events: none;
+        --c: color-mix(in oklab, var(--tpl-gold) 32%, transparent);
+        background:
+          radial-gradient(circle at 22% 66%, transparent 0 13%, var(--c) 13% 18%, transparent 18.5%),
+          radial-gradient(circle at 44% 42%, transparent 0 20%, var(--c) 20% 25%, transparent 25.5%),
+          radial-gradient(circle at 68% 58%, transparent 0 15%, var(--c) 15% 20%, transparent 20.5%),
+          radial-gradient(circle at 86% 74%, transparent 0 7%, var(--c) 7% 11%, transparent 11.5%);
+      }
+
+      /* ---------- Top nav ---------- */
+
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in oklab, var(--tpl-paper) 82%, transparent);
+        backdrop-filter: saturate(1.4) blur(14px);
+        -webkit-backdrop-filter: saturate(1.4) blur(14px);
+        border-bottom: 1px solid var(--tpl-hairline);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: var(--tpl-page-max);
+        margin: 0 auto;
+        padding: 10px 24px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--tpl-brush);
+        font-size: 32px;
+        line-height: 1;
+        color: var(--ty-text-strong);
+      }
+
+      .links {
+        display: flex;
+        gap: 2px;
+      }
+
+      .links a {
+        padding: 6px 12px;
+        border-radius: 6px;
+        color: var(--ty-text-soft);
+      }
+
+      .links a:hover {
+        color: var(--ty-text-strong);
+      }
+
+      .links a[aria-current] {
+        color: var(--ty-color-primary);
+        box-shadow: inset 0 -2px 0 var(--ty-color-primary);
+        border-radius: 0;
+      }
+
+      .nav ty-input {
+        width: min(240px, 26vw);
+      }
+
+      .cart-btn {
+        position: relative;
+      }
+
+      .badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        display: grid;
+        place-items: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        font: 600 11px/1 system-ui, sans-serif;
+        color: var(--ty-solid-primary-fg);
+        background: var(--ty-solid-primary);
+        pointer-events: none;
+      }
+
+      .badge:empty {
+        display: none;
+      }
+
+      .avatar {
+        display: inline-grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* ---------- Page ---------- */
+
+      .page {
+        display: grid;
+        gap: 48px;
+        max-width: var(--tpl-page-max);
+        margin: 0 auto;
+        padding: 28px 24px 96px;
+      }
+
+      .page > * {
+        min-width: 0;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: end;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        margin-bottom: 16px;
+      }
+
+      .section-head h2 {
+        font-family: var(--tpl-brush);
+        font-weight: 400;
+        font-size: 40px;
+        line-height: 1;
+      }
+
+      .section-head p {
+        color: var(--ty-text-soft);
+      }
+
+      .eyebrow {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        color: var(--ty-color-primary);
+      }
+
+      /* ---------- Hero: lattice frame, moon gate ---------- */
+
+      .hero {
+        padding: 10px;
+        border-radius: calc(var(--tpl-radius) + 6px);
+        box-shadow: 0 30px 70px -40px color-mix(in oklab, var(--tpl-red) 70%, transparent);
+      }
+
+      .hero-inner {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        align-items: center;
+        gap: 32px;
+        padding: 44px;
+        overflow: hidden;
+        border-radius: var(--tpl-radius);
+        background:
+          radial-gradient(30rem 20rem at 0% 100%, color-mix(in oklab, var(--tpl-gold) 14%, transparent), transparent 70%),
+          var(--tpl-paper);
+        box-shadow: inset 0 0 0 1px var(--tpl-hairline);
+      }
+
+      .hero-inner > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .hero .copy {
+        display: grid;
+        gap: 16px;
+      }
+
+      .hero h1 {
+        font-family: var(--tpl-brush);
+        font-weight: 400;
+        font-size: clamp(56px, 9vw, 108px);
+        line-height: 1;
+        color: var(--ty-text-strong);
+      }
+
+      .hero h1 em {
+        font-style: normal;
+        color: var(--ty-color-primary);
+      }
+
+      .hero p {
+        max-width: 34em;
+        font-size: 17px;
+        color: var(--ty-text-soft);
+      }
+
+      .hero .meta,
+      .hero .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .hero .actions {
+        gap: 10px;
+        margin-top: 4px;
+      }
+
+      /* Moon gate: a round opening in a lattice wall with a landscape behind it */
+      .moongate {
+        position: relative;
+        justify-self: center;
+        width: min(100%, 400px);
+        aspect-ratio: 1;
+        padding: 9%;
+        border-radius: 18px;
+      }
+
+      .moongate .view {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 3px var(--tpl-gold),
+          0 0 0 9px var(--tpl-lacquer),
+          0 0 0 10px var(--tpl-hairline),
+          inset 0 10px 30px color-mix(in oklab, black 25%, transparent);
+        background:
+          radial-gradient(circle at 70% 28%, color-mix(in oklab, var(--tpl-gold) 90%, white) 0 9%, color-mix(in oklab, var(--tpl-gold) 30%, transparent) 9.5% 15%, transparent 15.5%),
+          radial-gradient(ellipse 48% 30% at 22% 92%, color-mix(in oklab, var(--tpl-jade) 70%, black) 0 99%, transparent 100%),
+          radial-gradient(ellipse 60% 34% at 82% 100%, color-mix(in oklab, var(--tpl-jade) 55%, black) 0 99%, transparent 100%),
+          radial-gradient(ellipse 40% 26% at 46% 84%, color-mix(in oklab, var(--tpl-jade) 45%, var(--tpl-paper)) 0 99%, transparent 100%),
+          radial-gradient(ellipse 50% 30% at 75% 76%, color-mix(in oklab, var(--tpl-jade) 25%, var(--tpl-paper)) 0 99%, transparent 100%),
+          linear-gradient(180deg, color-mix(in oklab, var(--tpl-gold) 22%, var(--tpl-paper)), var(--tpl-paper) 70%);
+      }
+
+      /* Steam rising from a teacup in the foreground */
+      .moongate .cup {
+        position: absolute;
+        left: 50%;
+        bottom: 12%;
+        width: 34%;
+        height: 15%;
+        translate: -50% 0;
+        border-radius: 8px 8px 50% 50% / 8px 8px 100% 100%;
+        background: linear-gradient(180deg, color-mix(in oklab, var(--tpl-paper) 85%, white), color-mix(in oklab, var(--tpl-paper) 70%, var(--tpl-gold)));
+        box-shadow:
+          inset 0 4px 0 color-mix(in oklab, var(--tpl-jade) 60%, var(--tpl-paper)),
+          0 8px 18px -8px color-mix(in oklab, black 50%, transparent);
+      }
+
+      .moongate .cup::before {
+        content: "";
+        position: absolute;
+        left: 20%;
+        right: 20%;
+        bottom: 130%;
+        height: 120%;
+        background:
+          radial-gradient(ellipse 18% 50% at 30% 60%, transparent 0 60%, color-mix(in oklab, var(--tpl-paper) 85%, transparent) 62% 72%, transparent 74%),
+          radial-gradient(ellipse 18% 50% at 62% 40%, transparent 0 60%, color-mix(in oklab, var(--tpl-paper) 70%, transparent) 62% 72%, transparent 74%);
+        animation: steam 4s ease-in-out infinite alternate;
+      }
+
+      @keyframes steam {
+        from { translate: 0 6px; opacity: 0.5; }
+        to { translate: 0 -6px; opacity: 1; }
+      }
+
+      .moongate .cloud {
+        --c: color-mix(in oklab, var(--tpl-gold) 70%, transparent);
+      }
+
+      .hero .cloud.c1 { top: 12px; right: 30%; }
+      .hero .cloud.c2 { bottom: 20px; left: 36%; width: 90px; height: 42px; }
+
+      @media (max-width: 820px) {
+        .hero-inner {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 26px 20px;
+          gap: 24px;
+        }
+
+        .hero .cloud.c2 {
+          display: none;
+        }
+
+        .moongate {
+          width: min(100%, 280px);
+          grid-row: 1;
+        }
+      }
+
+      /* ---------- Menu: tabs of dish cards + order summary ---------- */
+
+      .menu-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: var(--tpl-gap);
+        align-items: start;
+      }
+
+      @media (max-width: 1020px) {
+        .menu-split {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .tab-panel {
+        height: 100%;
+        overflow-y: auto;
+        padding: 16px 2px 8px;
+      }
+
+      .dishes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 16px;
+      }
+
+      .dish {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        min-width: 0;
+        overflow: hidden;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+      }
+
+      .dish[hidden] {
+        display: none;
+      }
+
+      /* Dish picture: a lacquer tray with the food drawn in gradients */
+      .plate {
+        --dish: none;
+        position: relative;
+        height: 132px;
+        background:
+          radial-gradient(circle at 50% 54%, transparent 0 41px, var(--tpl-hairline) 41px 42px, transparent 43px),
+          var(--dish),
+          linear-gradient(160deg, var(--tpl-lacquer), color-mix(in oklab, var(--tpl-lacquer) 60%, black));
+        border-bottom: 1px solid var(--tpl-hairline);
+      }
+
+      /* Bamboo steamer with three dumplings */
+      .p-steam {
+        --dish:
+          radial-gradient(circle at 42% 46%, color-mix(in oklab, var(--tpl-gold) 14%, white) 0 13px, transparent 14px),
+          radial-gradient(circle at 58% 46%, color-mix(in oklab, var(--tpl-gold) 14%, white) 0 13px, transparent 14px),
+          radial-gradient(circle at 50% 64%, color-mix(in oklab, var(--tpl-gold) 14%, white) 0 13px, transparent 14px),
+          radial-gradient(circle at 50% 54%, color-mix(in oklab, var(--tpl-gold) 45%, var(--tpl-jade)) 0 30px, color-mix(in oklab, var(--tpl-gold) 70%, black) 31px 37px, transparent 38px);
+      }
+
+      /* Porcelain bowl of congee or noodles */
+      .p-bowl {
+        --dish:
+          repeating-radial-gradient(circle at 50% 54%, color-mix(in oklab, var(--tpl-gold) 55%, var(--tpl-paper)) 0 4px, color-mix(in oklab, var(--tpl-gold) 30%, white) 4px 7px),
+          radial-gradient(circle at 50% 54%, transparent 0 31px, color-mix(in oklab, var(--tpl-jade) 35%, white) 31px 37px, transparent 38px);
+        background:
+          radial-gradient(circle at 50% 54%, transparent 0 41px, var(--tpl-hairline) 41px 42px, transparent 43px),
+          radial-gradient(circle at 50% 54%, transparent 0 31px, color-mix(in oklab, var(--tpl-jade) 35%, white) 31px 37px, transparent 38px),
+          radial-gradient(circle at 50% 54%, color-mix(in oklab, var(--tpl-gold) 45%, var(--tpl-paper)) 0 31px, transparent 32px),
+          linear-gradient(160deg, var(--tpl-lacquer), color-mix(in oklab, var(--tpl-lacquer) 60%, black));
+      }
+
+      /* Celadon cup of tea, liquor color per tea */
+      .p-tea {
+        --liq: var(--tpl-gold);
+        --dish:
+          radial-gradient(circle at 50% 54%, var(--liq) 0 24px, color-mix(in oklab, var(--tpl-jade) 30%, white) 25px 34px, transparent 35px);
+      }
+
+      /* Sweet: a round plate with a golden custard tart */
+      .p-sweet {
+        --dish:
+          radial-gradient(circle at 50% 54%, color-mix(in oklab, var(--tpl-gold) 90%, white) 0 18px, color-mix(in oklab, var(--tpl-gold) 60%, black) 19px 24px, color-mix(in oklab, var(--tpl-paper) 85%, white) 25px 36px, transparent 37px);
+      }
+
+      .plate > ty-button {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        color: var(--ty-solid-primary-fg);
+        --ty-button-color: currentColor;
+      }
+
+      .dish-body {
+        display: grid;
+        grid-template-rows: auto auto 1fr auto;
+        gap: 8px;
+        padding: 12px 14px 14px;
+      }
+
+      .dish-title {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+
+      .dish-title h3 {
+        font-size: 17px;
+      }
+
+      .price {
+        margin-left: auto;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--ty-color-primary);
+      }
+
+      .dish-body p {
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: start;
+        gap: 4px;
+      }
+
+      .dish-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .stepper {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .stepper ty-input {
+        width: 56px;
+      }
+
+      .dish-actions ty-button[data-add] {
+        margin-left: auto;
+      }
+
+      /* Order summary */
+      .card {
+        min-width: 0;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+      }
+
+      .order {
+        position: sticky;
+        top: 76px;
+        overflow: hidden;
+        border-top: 3px solid var(--ty-color-primary);
+      }
+
+      .order > header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px 10px;
+      }
+
+      .order > header h3 {
+        font-size: 18px;
+      }
+
+      .order-lines li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px 8px 16px;
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .order-lines strong {
+        display: block;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .order-lines small {
+        color: var(--ty-text-soft);
+      }
+
+      .order-empty {
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        padding: 26px 16px;
+        text-align: center;
+        color: var(--ty-text-soft);
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .order-empty[hidden] {
+        display: none;
+      }
+
+      .totals {
+        display: grid;
+        gap: 4px;
+        padding: 12px 16px;
+        border-top: 1px dashed var(--tpl-hairline);
+      }
+
+      .totals > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .totals .grand {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--ty-text-strong);
+      }
+
+      .order-foot {
+        display: grid;
+        gap: 12px;
+        padding: 0 16px 16px;
+      }
+
+      /* ---------- Tea flight: vertical ty-sortable ---------- */
+
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: var(--tpl-gap);
+        align-items: start;
+      }
+
+      @media (max-width: 960px) {
+        .split {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .flight > div {
+        display: grid;
+        grid-template-columns: auto 30px 26px minmax(0, 1fr) auto auto auto;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px 10px 6px;
+        background: var(--ty-surface-elevated);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .flight > div:last-child {
+        border-bottom: 0;
+      }
+
+      .flight [data-handle] {
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .flight .no {
+        font-family: var(--tpl-brush);
+        font-size: 22px;
+        line-height: 1;
+        text-align: center;
+        color: var(--ty-color-primary);
+      }
+
+      .liquor {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, color-mix(in oklab, var(--liq) 60%, white), var(--liq) 70%);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--tpl-jade) 25%, var(--ty-surface-elevated));
+      }
+
+      .flight .tea strong {
+        display: block;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .flight .tea small {
+        color: var(--ty-text-soft);
+      }
+
+      /* Narrow card (ty-resize-observer below 480px): drop the origin column */
+      .flight.compact .origin {
+        display: none;
+      }
+
+      .flight.compact > div {
+        grid-template-columns: auto 26px 22px minmax(0, 1fr) auto auto;
+      }
+
+      .flight-empty {
+        padding: 24px;
+        text-align: center;
+        color: var(--ty-text-soft);
+      }
+
+      .guide {
+        position: relative;
+        display: grid;
+        gap: 14px;
+        padding: 22px;
+        overflow: hidden;
+      }
+
+      .guide .cloud {
+        top: 6px;
+        right: 6px;
+      }
+
+      .guide ol {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .guide ol li:not(:last-child)::after {
+        content: "→";
+        margin-left: 6px;
+        color: var(--ty-text-faint);
+      }
+
+      /* ---------- Membership ---------- */
+
+      .member-split {
+        display: grid;
+        grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+        gap: var(--tpl-gap);
+        align-items: start;
+      }
+
+      @media (max-width: 900px) {
+        .member-split {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .member-card {
+        position: relative;
+        display: grid;
+        gap: 18px;
+        padding: 22px;
+        overflow: hidden;
+        border-radius: calc(var(--tpl-radius) + 4px);
+        color: var(--ty-solid-primary-fg);
+        background:
+          radial-gradient(circle at 110% -10%, color-mix(in oklab, var(--tpl-gold) 40%, transparent) 0 30%, transparent 31%),
+          linear-gradient(135deg, var(--tpl-lacquer), color-mix(in oklab, var(--tpl-red) 45%, black));
+        box-shadow:
+          inset 0 0 0 1px var(--tpl-hairline),
+          inset 0 0 0 7px color-mix(in oklab, black 10%, transparent),
+          inset 0 0 0 8px var(--tpl-hairline),
+          0 24px 50px -30px color-mix(in oklab, var(--tpl-red) 80%, transparent);
+      }
+
+      .member-card .cloud {
+        top: 64px;
+        right: 22px;
+        --c: color-mix(in oklab, var(--tpl-gold) 45%, transparent);
+      }
+
+      .member-card .brand {
+        color: var(--tpl-gold);
+        font-size: 30px;
+      }
+
+      .member-card ty-tag {
+        --ty-tag-color: var(--tpl-gold);
+        --ty-tag-border-color: color-mix(in oklab, var(--tpl-gold) 60%, transparent);
+      }
+
+      .member-card .points {
+        font-size: 34px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .member-card ty-copy {
+        --ty-label-color: color-mix(in oklab, var(--ty-solid-primary-fg) 80%, transparent);
+      }
+
+      .member-panel {
+        display: grid;
+        gap: 16px;
+        padding: 20px;
+      }
+
+      .perks {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 10px;
+      }
+
+      .perks li {
+        display: flex;
+        align-items: start;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: var(--tpl-radius-sm);
+        background: var(--ty-bg-warning-soft);
+        border: 1px solid var(--tpl-hairline);
+      }
+
+      .perks strong {
+        display: block;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .perks small {
+        color: var(--ty-text-soft);
+      }
+
+      .visits li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .visits strong {
+        display: block;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .visits small {
+        color: var(--ty-text-soft);
+      }
+
+      .date-chip {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        line-height: 1.1;
+        font-size: 12px;
+        color: var(--ty-color-primary);
+        background: var(--ty-bg-primary);
+        border: 1px solid var(--ty-border-primary);
+      }
+
+      .date-chip b {
+        font-size: 18px;
+      }
+
+      /* ---------- Table, accordion ---------- */
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+
+      .table th {
+        padding: 10px 16px;
+        text-align: left;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ty-text-soft);
+        background: var(--ty-bg-warning-soft);
+        border-bottom: 1px solid var(--tpl-hairline);
+      }
+
+      .table td {
+        padding: 12px 16px;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .table .strong {
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .table .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .accordion details + details {
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .accordion summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 18px;
+        list-style: none;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .accordion summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .accordion summary::after {
+        content: "+";
+        margin-left: auto;
+        font-size: 20px;
+        line-height: 1;
+        color: var(--ty-color-primary);
+        transition: rotate 0.25s var(--tpl-ease);
+      }
+
+      .accordion details[open] > summary::after {
+        rotate: 45deg;
+      }
+
+      .accordion-body {
+        padding: 0 18px 16px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Popups and modals ---------- */
+
+      .popover {
+        min-width: 220px;
+        padding: 6px;
+        border-radius: var(--tpl-radius-sm);
+        color: var(--ty-text);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-lg);
+      }
+
+      .popover-menu {
+        display: grid;
+        gap: 1px;
+      }
+
+      .popover-menu ty-button {
+        width: 100%;
+        --ty-button-pad-x: 10px;
+      }
+
+      .popover-menu ty-button:not([flavor]) {
+        color: var(--ty-text);
+        --ty-button-color: var(--ty-text);
+      }
+
+      .popover-menu ty-button::part(button) {
+        justify-content: flex-start;
+      }
+
+      .popover-menu hr {
+        height: 1px;
+        margin: 6px 0;
+        border: 0;
+        background: var(--ty-floating-border);
+      }
+
+      .popover-header {
+        padding: 8px 10px 10px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--ty-floating-border);
+      }
+
+      .modal-panel {
+        width: min(720px, calc(100vw - 32px));
+        border-radius: calc(var(--tpl-radius) + 4px);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        border-top: 4px solid var(--ty-color-primary);
+      }
+
+      .modal-panel > header {
+        padding: 22px 24px 0;
+      }
+
+      .modal-panel > header h2 {
+        font-family: var(--tpl-brush);
+        font-weight: 400;
+        font-size: 36px;
+        line-height: 1.1;
+      }
+
+      .modal-panel > header p {
+        margin-top: 4px;
+        color: var(--ty-text-soft);
+      }
+
+      .modal-panel > .modal-body {
+        padding: 18px 24px;
+      }
+
+      .modal-panel > footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 24px;
+        border-top: 1px solid var(--ty-floating-border);
+      }
+
+      /* ---------- Reservation wizard ---------- */
+
+      .wizard-step {
+        display: grid;
+        align-content: start;
+        gap: 16px;
+        padding: 20px 4px;
+      }
+
+      .date-step {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      @media (max-width: 640px) {
+        .date-step {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .date-step ty-calendar {
+          justify-self: center;
+        }
+      }
+
+      .fields-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      @media (max-width: 560px) {
+        .fields-2 {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .slots,
+      .rooms {
+        display: grid;
+        gap: 8px;
+      }
+
+      .rooms {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      }
+
+      .slots label,
+      .rooms label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: var(--tpl-radius-sm);
+        border: 1px solid var(--ty-border-soft);
+        cursor: pointer;
+      }
+
+      .rooms label {
+        align-items: start;
+        padding: 12px 14px;
+      }
+
+      .rooms label small {
+        display: block;
+        color: var(--ty-text-soft);
+      }
+
+      .slots label:has(ty-radio[checked]),
+      .rooms label:has(ty-radio[checked]) {
+        border-color: var(--ty-color-primary);
+        background: var(--ty-bg-primary);
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      .dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        margin-right: 4px;
+        border-radius: 50%;
+        vertical-align: middle;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .review {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 8px 18px;
+        margin: 0;
+      }
+
+      .review dt {
+        color: var(--ty-text-soft);
+      }
+
+      .review dd {
+        margin: 0;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .error-line {
+        min-height: 20px;
+        font-size: 13px;
+        color: var(--ty-color-danger);
+      }
+
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: calc(100vw - 40px);
+        padding: 12px 16px;
+        border-radius: var(--tpl-radius);
+        color: var(--ty-text);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--tpl-hairline);
+        box-shadow: var(--ty-shadow-lg);
+        transition:
+          opacity 0.2s,
+          translate 0.2s var(--tpl-ease);
+      }
+
+      .toast[hidden] {
+        display: flex;
+        opacity: 0;
+        translate: 0 12px;
+        pointer-events: none;
+      }
+
+      @media (max-width: 820px) {
+        .links,
+        .hide-sm {
+          display: none;
+        }
+
+        .nav-inner,
+        .page {
+          padding-inline: 16px;
+        }
+
+        .nav-inner {
+          gap: 4px;
+        }
+
+        .section-head h2 {
+          font-size: 34px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .dishes {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!--
+      Patterns in this file:
+      - Top nav: search, cart button with a count badge, language picker (ty-select
+        with a button trigger), account menu (ty-popup), tooltips          .nav
+      - Hero: lattice-window frame and a moon gate drawn in gradients          .hero
+      - Menu tabs (ty-tabs): dish cards with tags, quantity steppers (number
+        input min/max), add buttons and a card menu (ty-popup)               #menu
+      - Order summary for pickup: lines in a ty-scroll-container, totals,
+        pickup-time select, switch                                           #order
+      - Tea flight: vertical ty-sortable with handles, "sort by guide" button,
+        list adapts to its own width (ty-resize-observer)                    #flight
+      - Membership card with ty-copy, birthday ty-date-picker, switches,
+        upcoming visits list                                                 #member
+      - Tea origin table + FAQ accordion (<details>)                         #origins, #faq
+      - Reservation wizard (ty-wizard + ty-step) in a modal: ty-calendar with
+        availability dots (dayContentFn), time slots (ty-radio-group), party
+        size (number 1–12), checkboxes, rooms (ty-radio-group), name maxlength,
+        mobile pattern + pattern-message, member code pattern + validate,
+        dietary needs (ty-select multiple + chips), notes (ty-textarea)      #reserve
+      - Toast                                                                #toast
+    -->
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="#"><span class="seal" aria-hidden="true">茶楼</span>茶楼</a>
+        <nav class="links" aria-label="主导航">
+          <a href="#menu" aria-current="page">点餐</a>
+          <a href="#flight">品茶</a>
+          <a href="#member">会员</a>
+          <a href="#faq">须知</a>
+        </nav>
+        <span class="spacer"></span>
+
+        <ty-input type="search" placeholder="搜索点心、茶品…" size="sm" id="search" class="hide-sm" aria-label="搜索">
+          <ty-icon slot="start" name="search" size="sm"></ty-icon>
+        </ty-input>
+
+        <ty-select value="zh-Hans" id="lang" aria-label="语言" search-placeholder="搜索..." loading-label="正在搜索…" no-options-message="没有选项" selected-label="已选" available-label="可选" clear-label="清除选择" close-label="关闭" remove-label="移除{name}">
+          <ty-button slot="trigger" size="md" appearance="ghost"><ty-icon slot="start" name="languages" size="sm"></ty-icon> <span data-label class="hide-sm">简体中文</span></ty-button>
+          <ty-option value="zh-Hans">简体中文</ty-option>
+          <ty-option value="zh-Hant">繁體中文</ty-option>
+          <ty-option value="en">English</ty-option>
+        </ty-select>
+
+        <ty-button action appearance="ghost" size="md" aria-label="切换深浅色" data-theme-toggle>
+          <ty-icon name="moon"></ty-icon>
+          <ty-tooltip placement="bottom">深色 / 浅色</ty-tooltip>
+        </ty-button>
+
+        <span class="cart-btn">
+          <ty-button action appearance="ghost" size="md" aria-label="购物车" id="cart-btn">
+            <ty-icon name="shopping-bag"></ty-icon>
+            <ty-tooltip placement="bottom">购物车</ty-tooltip>
+          </ty-button>
+          <span class="badge" id="cart-count"></span>
+        </span>
+
+        <ty-button action pill appearance="ghost" size="md" aria-label="我的账户">
+          <span class="avatar ty-bg-primary ty-text-primary">林</span>
+          <ty-popup placement="bottom-end">
+            <div class="popover">
+              <div class="popover-header">
+                <strong class="ty-text+">林小雨</strong>
+                <div class="faint" style="font-size: 13px">金卡会员 · 2,680 积分</div>
+              </div>
+              <div class="popover-menu">
+                <ty-button appearance="ghost" data-goto="#order"><ty-icon slot="start" name="receipt" size="sm"></ty-icon> 我的订单</ty-button>
+                <ty-button appearance="ghost" data-goto="#member"><ty-icon slot="start" name="calendar-check" size="sm"></ty-icon> 我的预约</ty-button>
+                <ty-button appearance="ghost" data-goto="#member"><ty-icon slot="start" name="crown" size="sm"></ty-icon> 会员权益</ty-button>
+                <ty-button appearance="ghost"><ty-icon slot="start" name="settings" size="sm"></ty-icon> 账户设置</ty-button>
+                <hr />
+                <ty-button appearance="ghost" flavor="danger"><ty-icon slot="start" name="log-out" size="sm"></ty-icon> 退出登录</ty-button>
+              </div>
+            </div>
+          </ty-popup>
+        </ty-button>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- Hero: the lattice is the frame, the moon gate the picture -->
+      <section class="hero lattice" aria-label="欢迎">
+        <div class="hero-inner">
+          <span class="cloud c1" aria-hidden="true"></span>
+          <span class="cloud c2" aria-hidden="true"></span>
+          <div class="copy">
+            <span class="eyebrow">广式早茶 · 每日 07:00 起</span>
+            <h1>一盅<em>两件</em></h1>
+            <div class="meta">
+              <ty-tag size="md" flavor="primary"><ty-icon slot="start" name="flame" size="xs"></ty-icon>现点现蒸</ty-tag>
+              <ty-tag size="md" flavor="success"><ty-icon slot="start" name="leaf" size="xs"></ty-icon>六大茶类</ty-tag>
+              <ty-tag size="md" flavor="warning"><ty-icon slot="start" name="store" size="xs"></ty-icon>到店自取</ty-tag>
+            </div>
+            <p>清晨的一壶好茶，配上刚出笼的点心。在线点餐、到店自取；也可以订一张桌子，约上家人朋友，慢慢品茶。</p>
+            <div class="actions">
+              <ty-button size="xl" flavor="primary" data-goto="#menu"><ty-icon slot="start" name="utensils" size="sm"></ty-icon> 开始点餐</ty-button>
+              <ty-button size="xl" appearance="outlined" data-reserve><ty-icon slot="start" name="calendar-days" size="sm"></ty-icon> 预约座位</ty-button>
+            </div>
+          </div>
+          <div class="moongate lattice" aria-hidden="true">
+            <div class="view"><span class="cloud" style="top: 22%; left: 8%"></span><span class="cup"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Menu tabs + order summary -->
+      <section id="menu" aria-label="菜单">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">今日菜单</span>
+            <h2>点心与茶</h2>
+          </div>
+          <span class="spacer"></span>
+          <span class="faint" style="font-size: 13px">价格含税 · 会员九五折</span>
+        </div>
+        <div class="menu-split">
+          <ty-tabs height="640px" active="dimsum" id="menu-tabs" more-tabs-label="共 {n} 个标签">
+            <ty-tab id="dimsum" label="点心">
+              <div class="tab-panel">
+                <div class="dishes">
+                  <article class="dish" data-id="hargow" data-name="虾饺皇" data-price="38" data-allergens="虾、小麦淀粉">
+                    <div class="plate p-steam"><ty-button action appearance="ghost" size="sm" aria-label="虾饺皇 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>虾饺皇</h3><span class="price"></span></div>
+                      <p>澄面薄皮，整只鲜虾，一笼四只。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="primary">招牌</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="虾饺皇 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="siumai" data-name="蟹籽烧卖" data-price="32" data-allergens="猪肉、虾、蟹籽">
+                    <div class="plate p-steam"><ty-button action appearance="ghost" size="sm" aria-label="蟹籽烧卖 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>蟹籽烧卖</h3><span class="price"></span></div>
+                      <p>猪肉鲜虾馅，顶上一点蟹籽。</p>
+                      <div class="tags"></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="蟹籽烧卖 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="charsiu" data-name="蜜汁叉烧包" data-price="28" data-allergens="猪肉、小麦">
+                    <div class="plate p-steam"><ty-button action appearance="ghost" size="sm" aria-label="蜜汁叉烧包 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>蜜汁叉烧包</h3><span class="price"></span></div>
+                      <p>开花松软，叉烧馅甜咸适中，一笼三个。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="primary">招牌</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="蜜汁叉烧包 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="fengzhao" data-name="豉汁蒸凤爪" data-price="26" data-allergens="大豆">
+                    <div class="plate p-steam"><ty-button action appearance="ghost" size="sm" aria-label="豉汁蒸凤爪 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>豉汁蒸凤爪</h3><span class="price"></span></div>
+                      <p>先炸后蒸，豆豉与红椒同焖，软糯入味。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="danger"><ty-icon slot="start" name="flame" size="xs"></ty-icon>辣</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="豉汁蒸凤爪 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="luobogao" data-name="腊味萝卜糕" data-price="24" data-allergens="猪肉、虾米">
+                    <div class="plate p-steam"><ty-button action appearance="ghost" size="sm" aria-label="腊味萝卜糕 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>腊味萝卜糕</h3><span class="price"></span></div>
+                      <p>白萝卜丝加腊肠、虾米，煎至两面金黄。</p>
+                      <div class="tags"></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="腊味萝卜糕 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="sujiao" data-name="翡翠素菜饺" data-price="22" data-allergens="小麦">
+                    <div class="plate p-steam"><ty-button action appearance="ghost" size="sm" aria-label="翡翠素菜饺 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>翡翠素菜饺</h3><span class="price"></span></div>
+                      <p>菠菜汁和面，香菇、木耳、胡萝卜做馅。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="success"><ty-icon slot="start" name="leaf" size="xs"></ty-icon>素</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="翡翠素菜饺 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </ty-tab>
+
+            <ty-tab id="noodles" label="粥面">
+              <div class="tab-panel">
+                <div class="dishes">
+                  <article class="dish" data-id="congee" data-name="皮蛋瘦肉粥" data-price="26" data-allergens="鸡蛋、猪肉">
+                    <div class="plate p-bowl"><ty-button action appearance="ghost" size="sm" aria-label="皮蛋瘦肉粥 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>皮蛋瘦肉粥</h3><span class="price"></span></div>
+                      <p>米粒熬到开花，绵滑细腻。</p>
+                      <div class="tags"></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="皮蛋瘦肉粥 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="niuhe" data-name="干炒牛河" data-price="42" data-allergens="牛肉、大豆">
+                    <div class="plate p-bowl"><ty-button action appearance="ghost" size="sm" aria-label="干炒牛河 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>干炒牛河</h3><span class="price"></span></div>
+                      <p>猛火快炒，河粉干身不油腻，带镬气。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="primary">招牌</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="干炒牛河 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="wonton" data-name="鲜虾云吞面" data-price="36" data-allergens="虾、小麦、鸡蛋">
+                    <div class="plate p-bowl"><ty-button action appearance="ghost" size="sm" aria-label="鲜虾云吞面 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>鲜虾云吞面</h3><span class="price"></span></div>
+                      <p>竹升面爽口弹牙，大地鱼汤底。</p>
+                      <div class="tags"></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="鲜虾云吞面 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="mifen" data-name="椒丝斋炒米粉" data-price="30" data-allergens="大豆">
+                    <div class="plate p-bowl"><ty-button action appearance="ghost" size="sm" aria-label="椒丝斋炒米粉 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>椒丝斋炒米粉</h3><span class="price"></span></div>
+                      <p>银芽、韭黄、辣椒丝，清爽微辣。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="success"><ty-icon slot="start" name="leaf" size="xs"></ty-icon>素</ty-tag><ty-tag size="sm" flavor="danger"><ty-icon slot="start" name="flame" size="xs"></ty-icon>辣</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="椒丝斋炒米粉 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </ty-tab>
+
+            <ty-tab id="tea" label="茶">
+              <div class="tab-panel">
+                <div class="dishes">
+                  <article class="dish" data-id="longjing" data-name="西湖龙井" data-price="58" data-tea="绿茶" data-origin="浙江杭州" data-strength="1" data-liq="color-mix(in oklab, var(--ty-color-success) 45%, var(--ty-color-warning))">
+                    <div class="plate p-tea" style="--liq: color-mix(in oklab, var(--ty-color-success) 45%, var(--ty-color-warning))"><ty-button action appearance="ghost" size="sm" aria-label="西湖龙井 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>西湖龙井</h3><span class="price"></span></div>
+                      <p>扁平挺秀，豆香清雅。每壶可续水。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="success">绿茶</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="西湖龙井 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="yinzhen" data-name="白毫银针" data-price="68" data-tea="白茶" data-origin="福建福鼎" data-strength="2" data-liq="color-mix(in oklab, var(--ty-color-warning) 55%, var(--ty-surface-elevated))">
+                    <div class="plate p-tea" style="--liq: color-mix(in oklab, var(--ty-color-warning) 55%, var(--ty-surface-elevated))"><ty-button action appearance="ghost" size="sm" aria-label="白毫银针 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>白毫银针</h3><span class="price"></span></div>
+                      <p>满披白毫，汤色杏黄，毫香蜜韵。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="neutral">白茶</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="白毫银针 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="tieguanyin" data-name="安溪铁观音" data-price="48" data-tea="乌龙茶" data-origin="福建安溪" data-strength="3" data-liq="var(--ty-color-warning)">
+                    <div class="plate p-tea" style="--liq: var(--ty-color-warning)"><ty-button action appearance="ghost" size="sm" aria-label="安溪铁观音 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>安溪铁观音</h3><span class="price"></span></div>
+                      <p>兰花香，回甘明显，配点心解腻。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="warning">乌龙茶</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="安溪铁观音 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="dancong" data-name="凤凰单丛" data-price="62" data-tea="乌龙茶" data-origin="广东潮州" data-strength="4" data-liq="color-mix(in oklab, var(--ty-color-warning) 70%, var(--ty-color-primary))">
+                    <div class="plate p-tea" style="--liq: color-mix(in oklab, var(--ty-color-warning) 70%, var(--ty-color-primary))"><ty-button action appearance="ghost" size="sm" aria-label="凤凰单丛 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>凤凰单丛</h3><span class="price"></span></div>
+                      <p>蜜兰香型，香气高扬，耐冲泡。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="warning">乌龙茶</ty-tag><ty-tag size="sm" flavor="primary">招牌</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="凤凰单丛 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="dianhong" data-name="滇红工夫" data-price="46" data-tea="红茶" data-origin="云南凤庆" data-strength="5" data-liq="color-mix(in oklab, var(--ty-color-primary) 65%, var(--ty-color-warning))">
+                    <div class="plate p-tea" style="--liq: color-mix(in oklab, var(--ty-color-primary) 65%, var(--ty-color-warning))"><ty-button action appearance="ghost" size="sm" aria-label="滇红工夫 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>滇红工夫</h3><span class="price"></span></div>
+                      <p>金毫显露，汤色红艳，甜香浓郁。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="danger">红茶</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="滇红工夫 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="puer" data-name="陈年普洱" data-price="52" data-tea="黑茶" data-origin="云南勐海" data-strength="6" data-liq="color-mix(in oklab, var(--tpl-lacquer) 75%, var(--ty-color-warning))">
+                    <div class="plate p-tea" style="--liq: color-mix(in oklab, var(--tpl-lacquer) 75%, var(--ty-color-warning))"><ty-button action appearance="ghost" size="sm" aria-label="陈年普洱 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>陈年普洱</h3><span class="price"></span></div>
+                      <p>熟茶，陈香醇厚，饮茶时的老朋友。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="neutral">黑茶</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="陈年普洱 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </ty-tab>
+
+            <ty-tab id="sweets" label="甜品">
+              <div class="tab-panel">
+                <div class="dishes">
+                  <article class="dish" data-id="dantat" data-name="酥皮蛋挞" data-price="18" data-allergens="鸡蛋、牛奶、小麦">
+                    <div class="plate p-sweet"><ty-button action appearance="ghost" size="sm" aria-label="酥皮蛋挞 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>酥皮蛋挞</h3><span class="price"></span></div>
+                      <p>层层起酥，蛋液嫩滑，每日现烤。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="primary">招牌</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="酥皮蛋挞 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="yangzhi" data-name="杨枝甘露" data-price="26" data-allergens="牛奶">
+                    <div class="plate p-sweet"><ty-button action appearance="ghost" size="sm" aria-label="杨枝甘露 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>杨枝甘露</h3><span class="price"></span></div>
+                      <p>芒果、西柚、西米与椰奶。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="success"><ty-icon slot="start" name="leaf" size="xs"></ty-icon>素</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="杨枝甘露 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="zhimahu" data-name="黑芝麻糊" data-price="16" data-allergens="芝麻">
+                    <div class="plate p-bowl"><ty-button action appearance="ghost" size="sm" aria-label="黑芝麻糊 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>黑芝麻糊</h3><span class="price"></span></div>
+                      <p>石磨现磨，香浓顺滑，温热食用。</p>
+                      <div class="tags"><ty-tag size="sm" flavor="success"><ty-icon slot="start" name="leaf" size="xs"></ty-icon>素</ty-tag></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="黑芝麻糊 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="dish" data-id="malagao" data-name="古法马拉糕" data-price="20" data-allergens="鸡蛋、小麦">
+                    <div class="plate p-steam"><ty-button action appearance="ghost" size="sm" aria-label="古法马拉糕 更多" data-dish-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button></div>
+                    <div class="dish-body">
+                      <div class="dish-title"><h3>古法马拉糕</h3><span class="price"></span></div>
+                      <p>红糖蒸制，松软有孔，甜而不腻。</p>
+                      <div class="tags"></div>
+                      <div class="dish-actions">
+                        <span class="stepper"><ty-button action appearance="ghost" size="sm" aria-label="减少" data-step="-1"><ty-icon name="minus" size="sm"></ty-icon></ty-button><ty-input type="number" value="1" min="0" max="20" size="sm" aria-label="古法马拉糕 数量"></ty-input><ty-button action appearance="ghost" size="sm" aria-label="增加" data-step="1"><ty-icon name="plus" size="sm"></ty-icon></ty-button></span>
+                        <ty-button size="sm" flavor="primary" data-add>加入</ty-button>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </ty-tab>
+          </ty-tabs>
+
+          <!-- Order summary: lines scroll inside the card -->
+          <aside class="card order" id="order" aria-label="我的订单">
+            <header>
+              <ty-icon name="shopping-bag" class="ty-text-primary"></ty-icon>
+              <h3>我的订单</h3>
+              <span class="spacer"></span>
+              <ty-tag size="sm" flavor="warning"><ty-icon slot="start" name="store" size="xs"></ty-icon>到店自取</ty-tag>
+            </header>
+            <ty-scroll-container max-height="300px">
+              <ul class="order-lines" id="order-lines"></ul>
+              <div class="order-empty" id="order-empty"><ty-icon name="utensils" class="faint"></ty-icon>还没有点菜，从左边选几样吧。</div>
+            </ty-scroll-container>
+            <div class="totals">
+              <div><span class="muted">小计</span><span id="subtotal"></span></div>
+              <div><span class="muted">会员九五折</span><span id="discount" class="ty-text-success"></span></div>
+              <div class="grand"><span>合计</span><span id="grand"></span></div>
+            </div>
+            <div class="order-foot">
+              <ty-select id="pickup" label="取餐时间" value="asap" size="md" no-clear search-placeholder="搜索..." loading-label="正在搜索…" no-options-message="没有选项" selected-label="已选" available-label="可选" clear-label="清除选择" close-label="关闭" remove-label="移除{name}">
+                <ty-option value="asap">尽快（约 20 分钟）</ty-option>
+                <ty-option value="11:30">今天 11:30</ty-option>
+                <ty-option value="12:00">今天 12:00</ty-option>
+                <ty-option value="12:30">今天 12:30</ty-option>
+              </ty-select>
+              <label class="row" style="justify-content: space-between">需要一次性餐具 <ty-switch id="cutlery" flavor="primary"></ty-switch></label>
+              <ty-button size="lg" flavor="primary" id="checkout" disabled><ty-icon slot="start" name="wallet" size="sm"></ty-icon> 去结算</ty-button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Tea flight -->
+      <section id="flight" aria-label="品茶单">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">品茶体验 · 最多五款</span>
+            <h2>自选品茶单</h2>
+          </div>
+          <span class="spacer"></span>
+          <span class="faint hide-sm" style="font-size: 13px">拖动左侧把手，调整品饮顺序</span>
+        </div>
+        <div class="split">
+          <!-- Measures its own width: below 480px the origin column is dropped -->
+          <ty-resize-observer id="flight-box" debounce="50" style="display: block; min-width: 0">
+            <div class="card" style="overflow: hidden">
+              <ty-sortable id="flight-list" class="flight" label="品茶顺序">
+                <div data-key="longjing" data-strength="1"><ty-button action appearance="ghost" size="sm" data-handle aria-label="移动 西湖龙井"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="no"></span><span class="liquor" style="--liq: color-mix(in oklab, var(--ty-color-success) 45%, var(--ty-color-warning))"></span><span class="tea"><strong>西湖龙井</strong><small>80°C · 2 分钟</small></span><span class="origin faint">浙江杭州</span><ty-tag size="sm" flavor="success">绿茶</ty-tag><ty-button action appearance="ghost" size="sm" aria-label="移除 西湖龙井" data-remove><ty-icon name="x" size="sm"></ty-icon></ty-button></div>
+                <div data-key="puer" data-strength="6"><ty-button action appearance="ghost" size="sm" data-handle aria-label="移动 陈年普洱"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="no"></span><span class="liquor" style="--liq: color-mix(in oklab, var(--tpl-lacquer) 75%, var(--ty-color-warning))"></span><span class="tea"><strong>陈年普洱</strong><small>100°C · 洗茶一次</small></span><span class="origin faint">云南勐海</span><ty-tag size="sm" flavor="neutral">黑茶</ty-tag><ty-button action appearance="ghost" size="sm" aria-label="移除 陈年普洱" data-remove><ty-icon name="x" size="sm"></ty-icon></ty-button></div>
+                <div data-key="tieguanyin" data-strength="3"><ty-button action appearance="ghost" size="sm" data-handle aria-label="移动 安溪铁观音"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="no"></span><span class="liquor" style="--liq: var(--ty-color-warning)"></span><span class="tea"><strong>安溪铁观音</strong><small>95°C · 盖碗</small></span><span class="origin faint">福建安溪</span><ty-tag size="sm" flavor="warning">乌龙茶</ty-tag><ty-button action appearance="ghost" size="sm" aria-label="移除 安溪铁观音" data-remove><ty-icon name="x" size="sm"></ty-icon></ty-button></div>
+                <div data-key="yinzhen" data-strength="2"><ty-button action appearance="ghost" size="sm" data-handle aria-label="移动 白毫银针"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="no"></span><span class="liquor" style="--liq: color-mix(in oklab, var(--ty-color-warning) 55%, var(--ty-surface-elevated))"></span><span class="tea"><strong>白毫银针</strong><small>85°C · 玻璃杯</small></span><span class="origin faint">福建福鼎</span><ty-tag size="sm" flavor="neutral">白茶</ty-tag><ty-button action appearance="ghost" size="sm" aria-label="移除 白毫银针" data-remove><ty-icon name="x" size="sm"></ty-icon></ty-button></div>
+              </ty-sortable>
+              <div class="flight-empty" id="flight-empty" hidden>品茶单是空的。在「茶」菜单里点 ⋯ 加入。</div>
+            </div>
+          </ty-resize-observer>
+          <aside class="card guide">
+            <span class="cloud" aria-hidden="true"></span>
+            <h3 class="ty-text++">由清入浓</h3>
+            <p class="muted">先淡后浓，味觉不会被浓茶盖住。茶艺师建议的顺序：</p>
+            <ol>
+              <li><ty-tag size="sm" flavor="success">绿茶</ty-tag></li>
+              <li><ty-tag size="sm" flavor="neutral">白茶</ty-tag></li>
+              <li><ty-tag size="sm" flavor="warning">乌龙茶</ty-tag></li>
+              <li><ty-tag size="sm" flavor="danger">红茶</ty-tag></li>
+              <li><ty-tag size="sm" flavor="neutral">黑茶</ty-tag></li>
+            </ol>
+            <div class="row" style="flex-wrap: wrap">
+              <ty-button appearance="outlined" id="flight-sort"><ty-icon slot="start" name="arrow-down-wide-narrow" size="sm"></ty-icon> 按建议排序</ty-button>
+              <ty-button flavor="primary" data-reserve="tasting"><ty-icon slot="start" name="calendar-days" size="sm"></ty-icon> 预约品茶</ty-button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Membership -->
+      <section id="member" aria-label="会员">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">茶楼会员</span>
+            <h2>金卡会员</h2>
+          </div>
+        </div>
+        <div class="member-split">
+          <div class="member-card">
+            <span class="cloud" aria-hidden="true"></span>
+            <div class="row">
+              <span class="brand"><span class="seal" aria-hidden="true">茶楼</span>茶楼</span>
+              <span class="spacer"></span>
+              <ty-tag size="md"><ty-icon slot="start" name="crown" size="xs"></ty-icon>金卡</ty-tag>
+            </div>
+            <div>
+              <div style="opacity: 0.8; font-size: 13px">可用积分</div>
+              <div class="points">2,680</div>
+            </div>
+            <ty-copy value="CL-8821-6630" label="会员码" format="code" size="md" copy-label="复制" copied-label="已复制" copy-failed-label="复制失败"></ty-copy>
+            <div class="row" style="font-size: 13px; opacity: 0.85"><span>林小雨</span><span class="spacer"></span><span>有效期至 2027 年 12 月</span></div>
+          </div>
+
+          <div class="card member-panel">
+            <ul class="perks">
+              <li><ty-icon name="percent" class="ty-text-warning"></ty-icon><span><strong>全单九五折</strong><small>点餐与自取均可</small></span></li>
+              <li><ty-icon name="cake" class="ty-text-warning"></ty-icon><span><strong>生日寿桃包</strong><small>生日当月到店赠送</small></span></li>
+              <li><ty-icon name="cup-soda" class="ty-text-warning"></ty-icon><span><strong>每月一次品茶</strong><small>会员价 ¥98</small></span></li>
+            </ul>
+            <div class="fields-2">
+              <ty-date-picker id="birthday" label="生日" value="1992-03-08" max="2026-12-17" min="1920-01-01" size="md" locale="zh-CN" placeholder="选择日期" prev-month-label="上个月" next-month-label="下个月" prev-year-label="上一年" next-year-label="下一年" months-view-label="选择年月" days-view-label="返回日期"></ty-date-picker>
+              <div class="stack" style="display: grid; gap: 10px; align-content: end">
+                <label class="row" style="justify-content: space-between">积分到期提醒 <ty-switch flavor="primary" checked data-pref="积分到期提醒"></ty-switch></label>
+                <label class="row" style="justify-content: space-between">新茶上市通知 <ty-switch flavor="primary" data-pref="新茶上市通知"></ty-switch></label>
+              </div>
+            </div>
+            <div>
+              <h3 class="ty-text+" style="font-size: 16px; margin-bottom: 4px">即将到访</h3>
+              <ul class="visits" id="visits">
+                <li><span class="date-chip"><span>12月</span><b>21</b></span><span><strong>大厅散座 · 2 位</strong><small>周一 08:00 · 早茶</small></span><span class="spacer"></span><ty-tag size="sm" flavor="success">已确认</ty-tag></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tea origins + FAQ -->
+      <div class="split">
+        <section id="origins" aria-label="茶叶产地">
+          <div class="section-head"><div><span class="eyebrow">茶单</span><h2>茶叶产地</h2></div></div>
+          <div class="card table-wrap">
+            <table class="table">
+              <thead><tr><th>茶名</th><th>类别</th><th>产地</th><th>水温</th><th class="num">每壶</th></tr></thead>
+              <tbody id="origin-rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <section id="faq" aria-label="常见问题">
+          <div class="section-head"><div><span class="eyebrow">须知</span><h2>常见问题</h2></div></div>
+          <div class="card accordion">
+            <details name="faq" open>
+              <summary>自取要等多久？</summary>
+              <div class="accordion-body">点心现点现蒸，一般 20 分钟左右。到店后在前台报取餐号即可。</div>
+            </details>
+            <details name="faq">
+              <summary>茶位费怎么收？</summary>
+              <div class="accordion-body">堂食每位 ¥8，含一壶茶，可免费续水。自取订单不收茶位费。</div>
+            </details>
+            <details name="faq">
+              <summary>包间有最低消费吗？</summary>
+              <div class="accordion-body">竹轩 ¥600，兰亭 ¥1,200。品茶室按品茶套餐计费，无最低消费。</div>
+            </details>
+            <details name="faq">
+              <summary>预约后可以取消吗？</summary>
+              <div class="accordion-body">到店前 2 小时可在「我的预约」中免费取消。座位保留 15 分钟，逾时未到将自动取消。</div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Dish card menu: cloned into each card's ⋯ button -->
+    <template id="dish-menu">
+      <ty-popup placement="bottom-end">
+        <div class="popover popover-menu">
+          <ty-button appearance="ghost" data-dish-action="fav"><ty-icon slot="start" name="heart" size="sm"></ty-icon> 收藏</ty-button>
+          <ty-button appearance="ghost" data-dish-action="flight"><ty-icon slot="start" name="list-plus" size="sm"></ty-icon> 加入品茶单</ty-button>
+          <ty-button appearance="ghost" data-dish-action="allergens"><ty-icon slot="start" name="info" size="sm"></ty-icon> 过敏原信息</ty-button>
+          <hr />
+          <ty-button appearance="ghost" data-dish-action="share"><ty-icon slot="start" name="share-2" size="sm"></ty-icon> 分享给朋友</ty-button>
+        </div>
+      </ty-popup>
+    </template>
+
+    <!-- Reservation wizard -->
+    <ty-modal id="reserve" label="预约座位" sheet close-label="关闭">
+      <form class="modal-panel" id="reserve-form" novalidate>
+        <header>
+          <span class="eyebrow" id="reserve-kind">预约座位</span>
+          <h2>订一张桌</h2>
+          <p>茶楼 · 每日 07:00–22:00 · 座位保留 15 分钟</p>
+        </header>
+        <div class="modal-body">
+          <ty-wizard id="wizard" active="date" orientation="horizontal" steps-label="步骤" step-count-label="第 {n} 步，共 {total} 步" untitled-step-label="第 {n} 步" step-sr-label="，第 {n} 步，共 {total} 步，{state}" step-completed-label="已完成" step-current-label="当前" step-pending-label="未开始" step-error-label="有错误">
+            <ty-step id="date" label="日期">
+              <div class="wizard-step">
+                <div class="date-step">
+                  <!-- dayContentFn draws a dot per day: jade has room, gold is filling, red is full -->
+                  <ty-calendar id="res-calendar" name="date" value="2026-12-19" min="2026-12-17" max="2027-02-28" locale="zh-CN" required size="sm" prev-month-label="上个月" next-month-label="下个月" prev-year-label="上一年" next-year-label="下一年" months-view-label="选择年月" days-view-label="返回日期"></ty-calendar>
+                  <div style="display: grid; gap: 12px; min-width: 0">
+                    <div class="legend">
+                      <span><span class="dot" style="background: var(--ty-color-success)"></span>有位</span>
+                      <span><span class="dot" style="background: var(--ty-color-warning)"></span>紧张</span>
+                      <span><span class="dot" style="background: var(--ty-color-danger)"></span>已满</span>
+                    </div>
+                    <ty-radio-group name="slot" label="时段" value="08:00" required>
+                      <div class="slots">
+                        <label><ty-radio value="08:00"></ty-radio> 08:00 · 早茶</label>
+                        <label><ty-radio value="10:00"></ty-radio> 10:00 · 早茶</label>
+                        <label><ty-radio value="12:00"></ty-radio> 12:00 · 午市</label>
+                        <label><ty-radio value="15:00"></ty-radio> 15:00 · 下午茶</label>
+                        <label><ty-radio value="18:30"></ty-radio> 18:30 · 晚市</label>
+                      </div>
+                    </ty-radio-group>
+                    <div class="error-line" id="date-error" role="alert"></div>
+                  </div>
+                </div>
+              </div>
+            </ty-step>
+            <ty-step id="party" label="人数">
+              <div class="wizard-step">
+                <ty-input name="people" type="number" label="用餐人数" value="2" min="1" max="12" required size="md" style="max-width: 200px">
+                  <span slot="end" class="faint">位</span>
+                </ty-input>
+                <p class="muted" style="font-size: 13px">超过 12 位请致电门店，我们为您安排宴会厅。</p>
+                <label class="row"><ty-checkbox name="highchair" flavor="primary"></ty-checkbox> 需要儿童座椅</label>
+                <label class="row"><ty-checkbox name="access" flavor="primary"></ty-checkbox> 需要无障碍通道</label>
+              </div>
+            </ty-step>
+            <ty-step id="room" label="包间">
+              <div class="wizard-step">
+                <ty-radio-group name="room" label="座位类型" value="hall" required>
+                  <div class="rooms">
+                    <label><ty-radio value="hall"></ty-radio><span><strong class="ty-text+">大厅散座</strong><small>1–12 位 · 无最低消费</small></span></label>
+                    <label><ty-radio value="tasting"></ty-radio><span><strong class="ty-text+">品茶室</strong><small>2–4 位 · 茶艺师陪同</small></span></label>
+                    <label><ty-radio value="bamboo"></ty-radio><span><strong class="ty-text+">竹轩</strong><small>4–6 位 · 最低消费 ¥600</small></span></label>
+                    <label><ty-radio value="orchid"></ty-radio><span><strong class="ty-text+">兰亭</strong><small>6–12 位 · 最低消费 ¥1,200</small></span></label>
+                  </div>
+                </ty-radio-group>
+                <div class="error-line" id="room-error" role="alert"></div>
+              </div>
+            </ty-step>
+            <ty-step id="contact" label="联系方式">
+              <div class="wizard-step">
+                <div class="fields-2">
+                  <ty-input name="name" label="姓名" value="林小雨" required maxlength="20" size="md"></ty-input>
+                  <ty-input name="mobile" type="tel" label="手机号" placeholder="13800000000" required maxlength="11" pattern="1[3-9][0-9]{9}" pattern-message="请输入 11 位手机号码，以 1 开头" size="md">
+                    <span slot="start" class="faint">+86</span>
+                  </ty-input>
+                </div>
+                <!-- pattern checks the shape, validate checks the card exists -->
+                <ty-input name="member" label="会员码（选填）" placeholder="CL-0000-0000" pattern="CL-[0-9]{4}-[0-9]{4}" pattern-message="格式为 CL-0000-0000" size="md" style="max-width: 280px"></ty-input>
+                <ty-select name="diet" id="diet" label="忌口" multiple size="md" placeholder="没有忌口" no-search search-placeholder="搜索..." loading-label="正在搜索…" no-options-message="没有选项" selected-label="已选" available-label="可选" clear-label="清除选择" close-label="关闭" remove-label="移除{name}">
+                  <ty-option value="peanut">花生</ty-option>
+                  <ty-option value="seafood">海鲜</ty-option>
+                  <ty-option value="gluten">麸质</ty-option>
+                  <ty-option value="dairy">乳制品</ty-option>
+                  <ty-option value="spicy">不吃辣</ty-option>
+                  <ty-option value="veg">全素</ty-option>
+                </ty-select>
+                <div class="chips"><ty-selected-options for="diet" remove-label="移除{label}"></ty-selected-options></div>
+                <ty-textarea name="notes" label="备注" rows="3" maxlength="200" placeholder="例如：为长辈庆生，想要靠窗的位置"></ty-textarea>
+              </div>
+            </ty-step>
+            <ty-step id="confirm" label="确认">
+              <div class="wizard-step">
+                <dl class="review" id="review"></dl>
+              </div>
+            </ty-step>
+          </ty-wizard>
+        </div>
+        <footer>
+          <ty-button type="button" size="lg" appearance="ghost" id="wizard-back" disabled>上一步</ty-button>
+          <span class="spacer"></span>
+          <span class="muted hide-sm" id="wiz-summary"></span>
+          <ty-button type="button" size="lg" flavor="primary" id="wizard-next">下一步</ty-button>
+        </footer>
+      </form>
+    </ty-modal>
+
+    <div class="toast" id="toast" role="status" hidden><ty-icon name="sparkles" size="sm" class="ty-text-warning"></ty-icon><span></span></div>
+
+    <script type="module">
+      const yuan = new Intl.NumberFormat("zh-CN", { style: "currency", currency: "CNY" });
+
+      // Theme: light unless dark was picked (the <head> applies it before first paint).
+      const themeToggle = document.querySelector("[data-theme-toggle]");
+      const syncThemeIcon = () =>
+        themeToggle.querySelector("ty-icon").setAttribute("name", document.documentElement.classList.contains("dark") ? "sun" : "moon");
+      themeToggle.addEventListener("click", () => {
+        localStorage.setItem("theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
+        syncThemeIcon();
+      });
+      syncThemeIcon();
+
+      // Menus: picking an item closes every popup it sits in, like a native menu.
+      document.addEventListener("click", (e) => {
+        const item = e.target.closest(".popover-menu ty-button");
+        if (!item || item.querySelector(":scope > ty-popup")) return;
+        for (let popup = item.closest("ty-popup"); popup; popup = popup.parentElement?.closest("ty-popup")) popup.closePopup();
+      });
+
+      const toast = document.getElementById("toast");
+      let toastTimer;
+      function notify(message) {
+        toast.querySelector("span").textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toast.hidden = true), 3400);
+      }
+
+      // In-page links from buttons and menu items
+      document.querySelectorAll("[data-goto]").forEach((b) =>
+        b.addEventListener("click", () => document.querySelector(b.dataset.goto).scrollIntoView({ behavior: "smooth", block: "start" })),
+      );
+
+      // Language: a select with a button trigger shows its own label (this page only ships 简体中文).
+      const lang = document.getElementById("lang");
+      lang.addEventListener("change", (e) => {
+        const label = lang.querySelector(`ty-option[value="${e.detail.value}"]`).textContent;
+        lang.querySelector("[data-label]").textContent = label;
+        notify(`界面语言：${label}（示例页面仅提供简体中文）`);
+      });
+
+      // Prices come from data-price, formatted once.
+      const dishes = [...document.querySelectorAll(".dish")];
+      for (const d of dishes) d.querySelector(".price").textContent = yuan.format(Number(d.dataset.price));
+
+      // Search filters dish cards in every tab.
+      document.getElementById("search").addEventListener("input", (e) => {
+        const q = (e.detail.value ?? "").trim();
+        dishes.forEach((d) => (d.hidden = !d.dataset.name.includes(q)));
+      });
+
+      // ---------- Order ----------
+      const cart = new Map(); // dish id → quantity
+      const lines = document.getElementById("order-lines");
+      const qtyOf = (dish) => dish.querySelector("ty-input");
+      const clampQty = (n) => Math.min(20, Math.max(0, n));
+
+      function renderOrder() {
+        lines.replaceChildren();
+        let subtotal = 0;
+        for (const [id, qty] of cart) {
+          const dish = document.querySelector(`.dish[data-id="${id}"]`);
+          const price = Number(dish.dataset.price) * qty;
+          subtotal += price;
+          const li = document.createElement("li");
+          li.innerHTML = `<span><strong></strong><small></small></span><span></span><ty-button action appearance="ghost" size="sm" data-remove-line="${id}"><ty-icon name="x" size="sm"></ty-icon></ty-button>`;
+          li.querySelector("strong").textContent = dish.dataset.name;
+          li.querySelector("small").textContent = `${yuan.format(Number(dish.dataset.price))} × ${qty}`;
+          li.children[1].textContent = yuan.format(price);
+          li.querySelector("ty-button").setAttribute("aria-label", `移除 ${dish.dataset.name}`);
+          lines.append(li);
+        }
+        const discount = Math.round(subtotal * 5) / 100;
+        document.getElementById("order-empty").hidden = cart.size > 0;
+        document.getElementById("subtotal").textContent = yuan.format(subtotal);
+        document.getElementById("discount").textContent = `−${yuan.format(discount)}`;
+        document.getElementById("grand").textContent = yuan.format(subtotal - discount);
+        const count = [...cart.values()].reduce((a, b) => a + b, 0);
+        document.getElementById("cart-count").textContent = count || "";
+        document.getElementById("checkout").disabled = count === 0;
+        return subtotal - discount;
+      }
+      renderOrder();
+
+      document.getElementById("menu").addEventListener("click", (e) => {
+        const dish = e.target.closest(".dish");
+        if (!dish) return;
+        const input = qtyOf(dish);
+        const step = e.target.closest("[data-step]");
+        if (step) input.value = String(clampQty(Number(input.value || 0) + Number(step.dataset.step)));
+        if (e.target.closest("[data-add]")) {
+          if (!input.reportValidity()) return;
+          const qty = Number(input.value || 0);
+          if (!qty) return notify("请先选择数量");
+          const total = (cart.get(dish.dataset.id) ?? 0) + qty;
+          if (total > 20) return notify(`${dish.dataset.name}每单最多 20 份`);
+          cart.set(dish.dataset.id, total);
+          renderOrder();
+          notify(`已加入：${dish.dataset.name} × ${qty}`);
+        }
+      });
+      lines.addEventListener("click", (e) => {
+        const id = e.target.closest("[data-remove-line]")?.dataset.removeLine;
+        if (id) cart.delete(id), renderOrder();
+      });
+      document.getElementById("cart-btn").addEventListener("click", () => document.getElementById("order").scrollIntoView({ behavior: "smooth", block: "center" }));
+      document.getElementById("checkout").addEventListener("click", () => {
+        const pickup = document.getElementById("pickup");
+        const when = pickup.querySelector(`ty-option[value="${pickup.value}"]`).textContent;
+        const total = renderOrder();
+        notify(`下单成功！取餐号 A0${27 + cart.size}，${when}，实付 ${yuan.format(total)}`);
+        cart.clear();
+        renderOrder();
+      });
+
+      // ---------- Dish card menus ----------
+      const dishMenu = document.getElementById("dish-menu");
+      document.querySelectorAll("[data-dish-menu]").forEach((b) => {
+        const menu = dishMenu.content.cloneNode(true);
+        if (!b.closest(".dish").dataset.tea) menu.querySelector('[data-dish-action="flight"]').remove();
+        b.append(menu);
+      });
+      document.getElementById("menu").addEventListener("click", (e) => {
+        const action = e.target.closest("[data-dish-action]")?.dataset.dishAction;
+        if (!action) return;
+        const dish = e.target.closest(".dish");
+        const name = dish.dataset.name;
+        if (action === "fav") notify(`已收藏 ${name}`);
+        if (action === "flight") addToFlight(dish);
+        if (action === "allergens") notify(dish.dataset.allergens ? `${name}含：${dish.dataset.allergens}` : `${name}：纯茶叶，无常见过敏原`);
+        if (action === "share") notify(`${name}的链接已复制`);
+      });
+
+      // ---------- Tea flight ----------
+      // ty-sortable reports the new order (ty-sortable-change); the page moves the rows.
+      const flight = document.getElementById("flight-list");
+      // Screen-reader announcements in Chinese: {item} {position} {total} {list}
+      flight.labels = {
+        pickedUp: "已拿起{item}。{list}中第 {position} 位，共 {total} 位。方向键移动，空格键放下，Esc 取消。",
+        moved: "{item}：{list}中第 {position} 位，共 {total} 位。",
+        blocked: "{list}不接受{item}。",
+        dropped: "{item}已移到{list}中第 {position} 位，共 {total} 位。",
+        rejected: "移动未保存。{item}回到{list}中第 {position} 位。",
+        reconciled: "{item}现在在{list}中第 {position} 位，共 {total} 位。",
+        removed: "{item}已移除。",
+        unknown: "{item}的移动可能未保存。",
+        cancelled: "已取消移动。{item}回到{list}中第 {position} 位。",
+        pending: "正在保存，请稍候。",
+      };
+      const numerals = "一二三四五";
+      const numberFlight = () => {
+        flight.querySelectorAll(".no").forEach((n, i) => (n.textContent = numerals[i]));
+        document.getElementById("flight-empty").hidden = flight.children.length > 0;
+      };
+      flight.addEventListener("ty-sortable-change", (e) => {
+        for (const key of e.detail.value.order[flight.id]) flight.append(flight.querySelector(`[data-key="${key}"]`));
+        numberFlight();
+      });
+      flight.addEventListener("click", (e) => {
+        const row = e.target.closest("[data-remove]")?.closest("[data-key]");
+        if (row) row.remove(), numberFlight();
+      });
+      numberFlight();
+      document.getElementById("flight-sort").addEventListener("click", () => {
+        [...flight.children].sort((a, b) => a.dataset.strength - b.dataset.strength).forEach((row) => flight.append(row));
+        numberFlight();
+        notify("已按由清入浓排序");
+      });
+      const tempOf = { 绿茶: "80°C", 白茶: "85°C", 乌龙茶: "95°C", 红茶: "90°C", 黑茶: "100°C" };
+      const flavorOf = { 绿茶: "success", 白茶: "neutral", 乌龙茶: "warning", 红茶: "danger", 黑茶: "neutral" };
+      function addToFlight(dish) {
+        const { id, name, tea, origin, strength, liq } = dish.dataset;
+        if (flight.querySelector(`[data-key="${id}"]`)) return notify(`${name}已在品茶单里`);
+        if (flight.children.length >= 5) return notify("品茶单最多五款");
+        const row = document.createElement("div");
+        row.dataset.key = id;
+        row.dataset.strength = strength;
+        row.innerHTML = `<ty-button action appearance="ghost" size="sm" data-handle><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="no"></span><span class="liquor"></span><span class="tea"><strong></strong><small></small></span><span class="origin faint"></span><ty-tag size="sm"></ty-tag><ty-button action appearance="ghost" size="sm" data-remove><ty-icon name="x" size="sm"></ty-icon></ty-button>`;
+        row.querySelector("[data-handle]").setAttribute("aria-label", `移动 ${name}`);
+        row.querySelector("[data-remove]").setAttribute("aria-label", `移除 ${name}`);
+        row.querySelector(".liquor").style.setProperty("--liq", liq);
+        row.querySelector("strong").textContent = name;
+        row.querySelector("small").textContent = tempOf[tea];
+        row.querySelector(".origin").textContent = origin;
+        row.querySelector("ty-tag").textContent = tea;
+        row.querySelector("ty-tag").setAttribute("flavor", flavorOf[tea]);
+        flight.append(row);
+        numberFlight();
+        notify(`已加入品茶单：${name}`);
+      }
+
+      // The flight card adapts to its own width, not the viewport.
+      const fitFlight = (size) => size && flight.classList.toggle("compact", size.width < 480);
+      window.tyResizeObserver.onResize("flight-box", fitFlight);
+      fitFlight(window.tyResizeObserver.getSize("flight-box"));
+
+      // ---------- Tea origin table: built from the tea cards ----------
+      const originRows = document.getElementById("origin-rows");
+      for (const d of document.querySelectorAll(".dish[data-tea]")) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="strong"></td><td><ty-tag size="sm"></ty-tag></td><td></td><td></td><td class="num"></td>`;
+        tr.cells[0].textContent = d.dataset.name;
+        tr.querySelector("ty-tag").textContent = d.dataset.tea;
+        tr.querySelector("ty-tag").setAttribute("flavor", flavorOf[d.dataset.tea]);
+        tr.cells[2].textContent = d.dataset.origin;
+        tr.cells[3].textContent = tempOf[d.dataset.tea];
+        tr.cells[4].textContent = yuan.format(Number(d.dataset.price));
+        originRows.append(tr);
+      }
+
+      // ---------- Membership ----------
+      document.querySelector("ty-copy").addEventListener("copy-success", () => notify("会员码已复制"));
+      document.getElementById("birthday").addEventListener("change", (e) => {
+        if (e.detail.value) notify(`生日已更新，${new Date(e.detail.value).getMonth() + 1} 月到店可领寿桃包`);
+      });
+      document.getElementById("member").addEventListener("change", (e) => {
+        const pref = e.target.dataset?.pref;
+        if (pref) notify(`${pref}已${e.detail.checked ? "开启" : "关闭"}`);
+      });
+
+      // ---------- Reservation wizard ----------
+      const modal = document.getElementById("reserve");
+      const form = document.getElementById("reserve-form");
+      const wizard = document.getElementById("wizard");
+      const calendar = document.getElementById("res-calendar");
+      const steps = [...wizard.querySelectorAll("ty-step")].map((s) => s.id);
+      const done = new Set();
+      const back = document.getElementById("wizard-back");
+      const next = document.getElementById("wizard-next");
+      const iso = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+      // Availability per day (made up): some days full, weekends filling up.
+      const full = new Set(["2026-12-24", "2026-12-26", "2026-12-31", "2027-01-01"]);
+      const availability = (day) => {
+        if (day < "2026-12-17" || day > "2027-02-28") return null;
+        if (full.has(day)) return "danger";
+        const dow = new Date(`${day}T12:00`).getDay();
+        return dow === 0 || dow === 6 ? "warning" : "success";
+      };
+      // dayContentFn renders inside the calendar's shadow root: style it inline (tokens inherit).
+      calendar.dayContentFn = (ctx) => {
+        const flavor = !ctx.otherMonth && availability(iso(ctx.year, ctx.month, ctx.dayInMonth));
+        const el = document.createElement("div");
+        el.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1";
+        el.innerHTML = `<span>${ctx.dayInMonth}</span><span style="width:5px;height:5px;border-radius:50%;background:${flavor ? `var(--ty-color-${flavor})` : "transparent"}"></span>`;
+        return el;
+      };
+      calendar.addEventListener("change", () => {
+        document.getElementById("date-error").textContent = "";
+        summary();
+      });
+
+      // Member code: the pattern checks the shape, validate checks the card exists.
+      const members = { "CL-8821-6630": "林小雨", "CL-1024-5566": "陈嘉怡" };
+      form.querySelector('[name="member"]').validate = (value) => (value && !(value in members) ? `找不到会员码 ${value}` : null);
+
+      const rooms = { hall: ["大厅散座", 1, 12], tasting: ["品茶室", 2, 4], bamboo: ["竹轩", 4, 6], orchid: ["兰亭", 6, 12] };
+      const dayLabel = (day) => new Date(`${day}T12:00`).toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "short" });
+      function summary() {
+        const data = new FormData(form);
+        document.getElementById("wiz-summary").textContent = data.get("date") ? `${dayLabel(data.get("date"))} · ${data.get("people") || "?"} 位` : "";
+      }
+      form.addEventListener("change", summary);
+      form.addEventListener("input", summary);
+
+      function goTo(id) {
+        wizard.setAttribute("active", id);
+        wizard.setAttribute("completed", [...done].join(","));
+        back.disabled = id === steps[0];
+        next.textContent = id === "confirm" ? "确认预约" : "下一步";
+        if (id === "confirm") renderReview();
+        summary();
+      }
+      function renderReview() {
+        const data = new FormData(form);
+        const diet = [...form.querySelectorAll("#diet ty-option")].filter((o) => data.getAll("diet").includes(o.value)).map((o) => o.textContent);
+        const extras = [data.get("highchair") && "儿童座椅", data.get("access") && "无障碍通道"].filter(Boolean);
+        const rows = [
+          ["日期", `${dayLabel(data.get("date"))} ${data.get("slot")}`],
+          ["人数", `${data.get("people")} 位${extras.length ? `（${extras.join("、")}）` : ""}`],
+          ["座位", rooms[data.get("room")][0]],
+          ["联系人", `${data.get("name")} · +86 ${data.get("mobile")}`],
+          ["会员", members[data.get("member")] ? `${data.get("member")} · 享九五折` : "非会员"],
+          ["忌口", diet.join("、") || "无"],
+          ["备注", data.get("notes") || "无"],
+        ];
+        const review = document.getElementById("review");
+        review.replaceChildren();
+        for (const [k, v] of rows) {
+          const dt = document.createElement("dt");
+          const dd = document.createElement("dd");
+          dt.textContent = k;
+          dd.textContent = v;
+          review.append(dt, dd);
+        }
+      }
+      next.addEventListener("click", () => {
+        const step = wizard.querySelector(`ty-step[id="${wizard.getAttribute("active")}"]`);
+        const fields = [...step.querySelectorAll("ty-input, ty-select, ty-textarea, ty-calendar, ty-radio-group")];
+        if (!fields.every((f) => f.reportValidity())) return;
+        const data = new FormData(form);
+        if (step.id === "date" && availability(data.get("date")) === "danger") {
+          document.getElementById("date-error").textContent = `${dayLabel(data.get("date"))}已订满，请换一天`;
+          return;
+        }
+        if (step.id === "room") {
+          const [room, min, max] = rooms[data.get("room")];
+          const people = Number(data.get("people"));
+          const ok = people >= min && people <= max;
+          document.getElementById("room-error").textContent = ok ? "" : `${room}适合 ${min}–${max} 位，您是 ${people} 位`;
+          if (!ok) return;
+        }
+        done.add(step.id);
+        if (step.id !== "confirm") return goTo(steps[steps.indexOf(step.id) + 1]);
+        reserve();
+      });
+      back.addEventListener("click", () => goTo(steps[Math.max(0, steps.indexOf(wizard.getAttribute("active")) - 1)]));
+      wizard.addEventListener("ty-wizard-step-change", (e) => done.has(e.detail.activeId) && goTo(e.detail.activeId));
+      form.addEventListener("change", (e) => e.target.getAttribute?.("name") === "room" && (document.getElementById("room-error").textContent = ""));
+
+      function openReservation(kind) {
+        form.reset();
+        calendar.value = "2026-12-19";
+        form.querySelector('[name="room"]').value = kind === "tasting" ? "tasting" : "hall";
+        document.getElementById("reserve-kind").textContent = kind === "tasting" ? "预约品茶" : "预约座位";
+        document.getElementById("date-error").textContent = "";
+        document.getElementById("room-error").textContent = "";
+        done.clear();
+        goTo("date");
+        modal.show();
+      }
+      document.querySelectorAll("[data-reserve]").forEach((b) => b.addEventListener("click", () => openReservation(b.dataset.reserve)));
+
+      function reserve() {
+        const data = new FormData(form);
+        const [y, m, d] = data.get("date").split("-");
+        const li = document.createElement("li");
+        li.innerHTML = `<span class="date-chip"><span></span><b></b></span><span><strong></strong><small></small></span><span class="spacer"></span><ty-tag size="sm" flavor="warning">待确认</ty-tag>`;
+        li.querySelector(".date-chip span").textContent = `${Number(m)}月`;
+        li.querySelector(".date-chip b").textContent = Number(d);
+        li.querySelector("strong").textContent = `${rooms[data.get("room")][0]} · ${data.get("people")} 位`;
+        li.querySelector("small").textContent = `${new Date(`${data.get("date")}T12:00`).toLocaleDateString("zh-CN", { weekday: "short" })} ${data.get("slot")}`;
+        document.getElementById("visits").prepend(li);
+        modal.hide();
+        notify(`预约已提交：${dayLabel(data.get("date"))} ${data.get("slot")}，${data.get("people")} 位。确认短信稍后发到您的手机。`);
+      }
+
+      // The browser words min/max messages in its own language: give number fields the page's language
+      document.querySelectorAll("ty-input[type=number][max]").forEach((input) => {
+        if (input.validate) return;
+        const { min, max } = input;
+        input.validate = (value, state) => (state.rangeUnderflow || state.rangeOverflow ? `请输入 ${min}–${max} 之间的数字` : null);
+      });
+    </script>
+    <!-- Gallery link, only when the page is opened on its own (not inside the gallery viewer). Delete it in your app. -->
+    <a href="../index.html" id="gallery-link" hidden
+       style="position: fixed; left: 50%; bottom: 16px; z-index: 50; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font: 550 12px/16px system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0; text-decoration: none; color: var(--ty-text); background: var(--ty-surface-floating); border: 1px solid var(--ty-floating-border); box-shadow: var(--ty-shadow-lg)">
+      <ty-icon name="arrow-left" size="sm"></ty-icon> 全部模板
+    </a>
+    <script>
+      if (window === window.top) document.getElementById("gallery-link").hidden = false;
+    </script>
+  </body>
+</html>

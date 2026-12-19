@@ -17,12 +17,15 @@ export interface TyIconProps extends React.HTMLAttributes<HTMLElement> {
   /** Animation tempo/speed */
   tempo?: 'slow' | 'fast';
 
+  /** Mirror the glyph in a right-to-left context (arrows, send, log-out) */
+  flipRtl?: boolean;
+
   /** Additional CSS classes */
   className?: string;
 }
 
 export const TyIcon = React.forwardRef<HTMLElement, TyIconProps>(
-  ({ name, size, spin, pulse, tempo, className, ...props }, ref) => {
+  ({ name, size, spin, pulse, tempo, flipRtl, className, ...props }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
@@ -37,6 +40,7 @@ export const TyIcon = React.forwardRef<HTMLElement, TyIconProps>(
 
     const isSpin = useBooleanProperty(elementRef, 'spin', spin);
     const isPulse = useBooleanProperty(elementRef, 'pulse', pulse);
+    const isFlipRtl = useBooleanProperty(elementRef, 'flipRtl', flipRtl);
 
     const webComponentProps: Record<string, any> = {
       ...props,
@@ -50,6 +54,7 @@ export const TyIcon = React.forwardRef<HTMLElement, TyIconProps>(
 
     if (isSpin) webComponentProps.spin = '';
     if (isPulse) webComponentProps.pulse = '';
+    if (isFlipRtl) webComponentProps['flip-rtl'] = '';
 
     if (tempo) {
       webComponentProps.tempo = tempo;

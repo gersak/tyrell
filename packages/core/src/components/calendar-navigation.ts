@@ -10,6 +10,18 @@ import { getMonthName, parseDateDay } from '../utils/calendar-utils.js';
 import { getEffectiveLocale, observeLocaleChanges } from '../utils/locale.js';
 import { TyComponent } from '../base/ty-component.js';
 import type { PropertyChange } from '../utils/property-manager.js';
+import { text, textConfig, textProperties } from '../utils/text.js';
+
+/** Built-in text; each key is an attribute that replaces it. ty-calendar and
+ *  ty-date-picker take the same attributes and pass them on. */
+export const NAV_TEXTS = {
+  'prev-month-label': 'Previous month',
+  'next-month-label': 'Next month',
+  'prev-year-label': 'Previous year',
+  'next-year-label': 'Next year',
+  'months-view-label': 'Choose month and year',
+  'days-view-label': 'Back to days',
+};
 
 /**
  * Navigation change event detail
@@ -135,8 +147,16 @@ export class TyCalendarNavigation extends TyComponent<NavigationState> {
       type: 'string' as const,
       visual: true,
       default: ''
-    }
+    },
+    ...textConfig(NAV_TEXTS),
   };
+
+  declare prevMonthLabel: string;
+  declare nextMonthLabel: string;
+  declare prevYearLabel: string;
+  declare nextYearLabel: string;
+  declare monthsViewLabel: string;
+  declare daysViewLabel: string;
   
   private _state: NavigationState;
   private _localeObserver?: () => void; // Cleanup function for locale observer
@@ -391,7 +411,7 @@ export class TyCalendarNavigation extends TyComponent<NavigationState> {
     title.type = 'button';
     title.className = 'nav-title';
     title.setAttribute('aria-expanded', String(months));
-    title.setAttribute('aria-label', months ? 'Back to days' : 'Choose month and year');
+    title.setAttribute('aria-label', text(this, NAV_TEXTS, months ? 'days-view-label' : 'months-view-label'));
 
     if (!months) {
       const month = document.createElement('span');
@@ -422,14 +442,14 @@ export class TyCalendarNavigation extends TyComponent<NavigationState> {
     arrows.className = 'nav-group nav-arrows';
     const prev = this.createButton(
       `nav-btn nav-${unit}-prev`,
-      `Previous ${unit}`,
+      text(this, NAV_TEXTS, `prev-${unit}-label`),
       CHEVRON_LEFT_SVG,
       () => this.navigateBy(-step),
       this.isNavDisabled(-step)
     );
     const next = this.createButton(
       `nav-btn nav-${unit}-next`,
-      `Next ${unit}`,
+      text(this, NAV_TEXTS, `next-${unit}-label`),
       CHEVRON_RIGHT_SVG,
       () => this.navigateBy(step),
       this.isNavDisabled(step)
@@ -449,6 +469,8 @@ export class TyCalendarNavigation extends TyComponent<NavigationState> {
     }
   }
 }
+
+textProperties(TyCalendarNavigation, NAV_TEXTS);
 
 if (!customElements.get('ty-calendar-navigation')) {
   customElements.define('ty-calendar-navigation', TyCalendarNavigation);

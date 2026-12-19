@@ -14,9 +14,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.24/css/tyrell.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.24/css/tyrell-theme.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.24/dist/tyrell.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/dist/tyrell.js"></script>
     <script type="module" src="icons.js"></script>
 
     <style>
@@ -900,7 +900,7 @@
       /* ty-modal is transparent: the panel inside carries surface + radius. */
 
       .modal-panel {
-        width: min(560px, calc(100vw - 32px));
+        width: min(640px, calc(100vw - 32px));
         border-radius: calc(var(--tpl-radius) + 4px);
         background: var(--ty-surface-floating);
         border: 1px solid var(--ty-floating-border);
@@ -1117,10 +1117,165 @@
           gap: 4px;
         }
       }
+
+      /* ---------- Accordion: <div class="accordion"><details><summary>… ---------- */
+
+      .accordion details + details {
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .accordion summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px var(--tpl-pad);
+        list-style: none;
+        cursor: pointer;
+        font-weight: 550;
+        color: var(--ty-text-strong);
+      }
+
+      .accordion summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .accordion summary::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        margin-left: auto;
+        border-right: 1.5px solid var(--ty-text-soft);
+        border-bottom: 1.5px solid var(--ty-text-soft);
+        transform: translateY(-2px) rotate(45deg);
+        transition: transform 0.25s var(--tpl-ease);
+      }
+
+      .accordion details[open] > summary::after {
+        transform: translateY(2px) rotate(225deg);
+      }
+
+      .accordion summary:hover {
+        background: var(--ty-bg-neutral-soft);
+      }
+
+      .accordion-body {
+        padding: 0 var(--tpl-pad) 14px;
+        color: var(--ty-text-soft);
+      }
+
+      /* Tabs inside a card: the panel fills the height ty-tabs gives it. */
+      .tab-panel {
+        height: 100%;
+        overflow-y: auto;
+      }
+
+      /* Picked customers (ty-selected-options) under the filter bar */
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .chips:not(:has(ty-tag)) {
+        display: none;
+      }
+
+      /* Invoice lines: ty-sortable items, a grip handle + three fields */
+      .lines {
+        display: grid;
+        gap: 8px;
+      }
+
+      .line {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) 72px 120px auto;
+        align-items: start;
+        gap: 8px;
+        padding: 6px;
+        border-radius: var(--tpl-radius-sm);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+      }
+
+      /* The grip starts a drag at once on touch, so the page mustn't pan from it */
+      .line [data-handle] {
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .lines-total {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 6px 0;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      @media (max-width: 640px) {
+        .line {
+          grid-template-columns: auto minmax(0, 1fr) auto;
+        }
+
+        .line > :nth-child(3),
+        .line > :nth-child(4) {
+          grid-column: 2;
+        }
+      }
+
+      /* Narrow chart (ty-resize-observer below 420px): every other month label */
+      .bars.compact > div:nth-child(even) {
+        color: transparent;
+      }
+
+      /* Toast: a status message pinned to the bottom corner */
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: calc(100vw - 40px);
+        padding: 10px 14px;
+        border-radius: var(--tpl-radius);
+        color: var(--ty-text);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-lg);
+        transition:
+          opacity 0.2s,
+          translate 0.2s var(--tpl-ease);
+      }
+
+      .toast[hidden] {
+        display: flex;
+        opacity: 0;
+        translate: 0 12px;
+        pointer-events: none;
+      }
     </style>
   </head>
 
   <body>
+    <!--
+      Patterns in this file:
+      - Sidebar nav + account menu (ty-popup)  .sidebar
+      - Search field with icon + shortcut      .topbar ty-input
+      - Icon buttons with ty-tooltip           .topbar (notifications, theme), #invoices columns button
+      - KPI cards                              section.stats
+      - Filter bar: text, status select with a ty-button trigger, popover form,
+        multi-select (ty-select multiple) + chips (ty-selected-options)   #invoices .filters, #customer-chips
+      - Table: row checkboxes, select-all, bulk-action bar, row menus, empty state   #invoices
+      - Chart that adapts to its own width (ty-resize-observer)          #revenue-chart
+      - Tabs (ty-tabs) with a scrolling timeline (ty-scroll-container)
+        and an accordion (<details>)            #activity-tabs
+      - Form in a modal: required fields, currency/percent/number limits, pattern +
+        pattern-message, maxlength, validate (due after issue), reorderable lines
+        (ty-sortable), attachments (ty-file-upload)   #new-invoice
+      - Toast after an action                   #toast
+    -->
     <div class="app">
       <!-- Sidebar ------------------------------------------------------------>
       <aside class="sidebar">
@@ -1192,6 +1347,7 @@
 
           <ty-button action appearance="ghost" size="md" aria-label="Notifications">
             <ty-icon name="bell"></ty-icon>
+            <ty-tooltip placement="bottom">Notifications</ty-tooltip>
             <ty-popup placement="bottom-end">
               <div class="popover" style="width: 340px; padding: 0">
                 <div class="card-header">
@@ -1218,6 +1374,7 @@
 
           <ty-button action appearance="ghost" size="md" aria-label="Toggle theme" data-theme-toggle>
             <ty-icon name="moon"></ty-icon>
+            <ty-tooltip placement="bottom-end">Light or dark</ty-tooltip>
           </ty-button>
         </header>
 
@@ -1236,7 +1393,7 @@
           <!-- KPI cards -->
           <section class="stats" aria-label="Summary">
             <div class="card stat">
-              <div class="stat-label"><ty-icon name="wallet" size="sm"></ty-icon> Outstanding</div>
+              <div class="stat-label"><ty-icon name="wallet" size="12"></ty-icon> Outstanding</div>
               <div class="stat-value">€48,290</div>
               <div class="stat-meta"><span class="ty-text-success">↑ 12.4%</span> vs. last month</div>
               <svg class="spark ty-text-primary" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
@@ -1245,7 +1402,7 @@
               </svg>
             </div>
             <div class="card stat">
-              <div class="stat-label"><ty-icon name="triangle-alert" size="sm"></ty-icon> Overdue</div>
+              <div class="stat-label"><ty-icon name="triangle-alert" size="12"></ty-icon> Overdue</div>
               <div class="stat-value">€9,814</div>
               <div class="stat-meta"><span class="ty-text-danger">7 invoices</span> past due date</div>
               <svg class="spark ty-text-danger" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
@@ -1254,7 +1411,7 @@
               </svg>
             </div>
             <div class="card stat">
-              <div class="stat-label"><ty-icon name="circle-check" size="sm"></ty-icon> Paid this month</div>
+              <div class="stat-label"><ty-icon name="circle-check" size="12"></ty-icon> Paid this month</div>
               <div class="stat-value">€126,402</div>
               <div class="stat-meta"><span class="ty-text-success">↑ 8.1%</span> vs. last month</div>
               <svg class="spark ty-text-success" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
@@ -1263,7 +1420,7 @@
               </svg>
             </div>
             <div class="card stat">
-              <div class="stat-label"><ty-icon name="timer" size="sm"></ty-icon> Avg. days to pay</div>
+              <div class="stat-label"><ty-icon name="timer" size="12"></ty-icon> Avg. days to pay</div>
               <div class="stat-value">18.6</div>
               <div class="stat-meta"><span class="ty-text-success">↓ 2.1 days</span> faster</div>
               <svg class="spark ty-text-primary" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
@@ -1307,6 +1464,21 @@
                       <div class="popover-body">
                         <ty-date-picker name="due" native placeholder="Due before…" size="md" aria-label="Due before"></ty-date-picker>
                       </div>
+                      <div class="popover-label">Customers</div>
+                      <div class="popover-body">
+                        <!-- Applies as you pick; the chips under the filter bar mirror it (ty-selected-options) -->
+                        <ty-select id="filter-customers" multiple placeholder="Any customer" size="md" aria-label="Customers">
+                          <ty-option value="Copperleaf Studio">Copperleaf Studio</ty-option>
+                          <ty-option value="Fjord Analytics">Fjord Analytics</ty-option>
+                          <ty-option value="Halcyon Labs">Halcyon Labs</ty-option>
+                          <ty-option value="Orbit Robotics">Orbit Robotics</ty-option>
+                          <ty-option value="Meridian Wholesale">Meridian Wholesale</ty-option>
+                          <ty-option value="Bluenote Coffee">Bluenote Coffee</ty-option>
+                          <ty-option value="Solvent Ventures">Solvent Ventures</ty-option>
+                          <ty-option value="Pinegrove Health">Pinegrove Health</ty-option>
+                          <ty-option value="Kite &amp; Thread">Kite &amp; Thread</ty-option>
+                        </ty-select>
+                      </div>
                       <div class="popover-footer">
                         <ty-button type="reset" size="md" appearance="ghost">Reset</ty-button>
                         <span class="spacer"></span>
@@ -1319,6 +1491,7 @@
                 <!-- Popover with checkboxes: show / hide columns -->
                 <ty-button size="lg" appearance="outlined" action aria-label="Columns" class="hide-sm">
                   <ty-icon name="columns-3" size="sm"></ty-icon>
+                  <ty-tooltip>Columns</ty-tooltip>
                   <ty-popup placement="bottom-end">
                     <div class="popover" id="columns" style="min-width: 200px">
                       <div class="popover-label">Columns</div>
@@ -1331,6 +1504,8 @@
                 <span class="spacer"></span>
                 <span class="faint hide-sm" id="row-count">10 invoices</span>
               </div>
+              <!-- ty-selected-options is display: contents, so the wrapper lays the chips out -->
+              <div class="chips" id="customer-chips"><ty-selected-options for="filter-customers"></ty-selected-options></div>
 
               <div class="bulkbar" role="toolbar" aria-label="Selected invoices">
                 <strong class="ty-text+" id="selected-count">0 selected</strong>
@@ -1495,6 +1670,8 @@
                   <span class="stat-value">€1.24M</span>
                   <span class="ty-text-success" style="font-size: 13px">↑ 21% year over year</span>
                 </div>
+                <!-- Measures its own width: below 420px the chart drops every other month label -->
+                <ty-resize-observer id="revenue-chart" debounce="50">
                 <div class="bars" role="img" aria-label="Monthly revenue bar chart, rising from €62k in January to €126k in December">
                   <div><span style="--h: 42%"></span>J</div>
                   <div><span style="--h: 48%"></span>F</div>
@@ -1509,34 +1686,72 @@
                   <div><span style="--h: 81%"></span>N</div>
                   <div><span style="--h: 94%"></span>D</div>
                 </div>
+                </ty-resize-observer>
               </div>
             </section>
 
-            <section class="card">
-              <div class="card-header">
-                <h2>Activity</h2>
-                <div class="card-actions"><a class="link" href="#" style="font-size: 13px">View all</a></div>
-              </div>
-              <div class="card-body">
-                <ol class="timeline">
-                  <li style="--dot: var(--ty-color-success)">
-                    <strong class="ty-text+">Fjord Analytics paid INV-2047</strong>
-                    <time>12 minutes ago · €4,200.00 via SEPA</time>
-                  </li>
-                  <li style="--dot: var(--ty-color-primary)">
-                    <strong class="ty-text+">Copperleaf opened INV-2049</strong>
-                    <time>3 hours ago</time>
-                  </li>
-                  <li style="--dot: var(--ty-color-danger)">
-                    <strong class="ty-text+">Reminder sent for INV-2031</strong>
-                    <time>Yesterday · 14 days overdue</time>
-                  </li>
-                  <li>
-                    <strong class="ty-text+">Maya created INV-2051 as draft</strong>
-                    <time>Dec 14</time>
-                  </li>
-                </ol>
-              </div>
+            <section class="card" aria-label="Activity and payment terms">
+              <ty-tabs id="activity-tabs" height="372px" active="activity" fixed>
+                <ty-tab id="activity" label="Activity">
+                  <!-- A long feed scrolls inside the card; the shadows show there's more -->
+                  <ty-scroll-container max-height="100%" style="height: 100%">
+                    <div class="card-body"><ol class="timeline" id="timeline">
+                      <li style="--dot: var(--ty-color-success)">
+                        <strong class="ty-text+">Fjord Analytics paid INV-2047</strong>
+                        <time>12 minutes ago · €4,200.00 via SEPA</time>
+                      </li>
+                      <li style="--dot: var(--ty-color-primary)">
+                        <strong class="ty-text+">Copperleaf opened INV-2049</strong>
+                        <time>3 hours ago</time>
+                      </li>
+                      <li style="--dot: var(--ty-color-danger)">
+                        <strong class="ty-text+">Reminder sent for INV-2031</strong>
+                        <time>Yesterday · 14 days overdue</time>
+                      </li>
+                      <li>
+                        <strong class="ty-text+">Maya created INV-2051 as draft</strong>
+                        <time>Dec 14</time>
+                      </li>
+                      <li style="--dot: var(--ty-color-success)">
+                        <strong class="ty-text+">Meridian Wholesale paid INV-2045</strong>
+                        <time>Dec 11 · €840.00 by card</time>
+                      </li>
+                      <li style="--dot: var(--ty-color-warning)">
+                        <strong class="ty-text+">INV-2043 is due in 3 days</strong>
+                        <time>Dec 16 · Kite &amp; Thread</time>
+                      </li>
+                      <li style="--dot: var(--ty-color-primary)">
+                        <strong class="ty-text+">Orbit Robotics opened INV-2046</strong>
+                        <time>Dec 03</time>
+                      </li>
+                      <li style="--dot: var(--ty-color-success)">
+                        <strong class="ty-text+">Fjord Analytics paid INV-2042</strong>
+                        <time>Dec 02 · €4,200.00 via SEPA</time>
+                      </li>
+                    </ol></div>
+                  </ty-scroll-container>
+                </ty-tab>
+                <ty-tab id="terms" label="Payment terms">
+                  <div class="tab-panel accordion">
+                    <details name="terms" open>
+                      <summary><ty-icon name="calendar-clock" size="sm"></ty-icon> Net 14 by default</summary>
+                      <div class="accordion-body">New invoices are due 14 days after the issue date. Change it per customer or per invoice.</div>
+                    </details>
+                    <details name="terms">
+                      <summary><ty-icon name="bell-ring" size="sm"></ty-icon> Reminders</summary>
+                      <div class="accordion-body">Customers get a reminder 3 days before the due date and every 7 days once overdue.</div>
+                    </details>
+                    <details name="terms">
+                      <summary><ty-icon name="percent" size="sm"></ty-icon> Late fees</summary>
+                      <div class="accordion-body">Off. When on, 1.5% is added each month an invoice stays unpaid.</div>
+                    </details>
+                    <details name="terms">
+                      <summary><ty-icon name="landmark" size="sm"></ty-icon> Bank details on invoices</summary>
+                      <div class="accordion-body">The IBAN from the invoice form is printed in the footer of the PDF.</div>
+                    </details>
+                  </div>
+                </ty-tab>
+              </ty-tabs>
             </section>
           </div>
         </main>
@@ -1556,6 +1771,17 @@
       </ty-popup>
     </template>
 
+    <!-- One invoice line, stamped into #lines -->
+    <template id="line-template">
+      <div class="line">
+        <ty-button type="button" action appearance="ghost" size="md" data-handle aria-label="Move line"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button>
+        <ty-input name="desc" placeholder="Description" aria-label="Description" required maxlength="80"></ty-input>
+        <ty-input name="qty" type="number" value="1" min="1" max="999" aria-label="Quantity" required></ty-input>
+        <ty-input name="price" type="currency" currency="EUR" placeholder="0.00" min="0" aria-label="Unit price" required></ty-input>
+        <ty-button type="button" action appearance="ghost" size="md" aria-label="Remove line" data-remove-line><ty-icon name="x" size="sm"></ty-icon></ty-button>
+      </div>
+    </template>
+
     <!-- New invoice -->
     <ty-modal id="new-invoice" label="New invoice" sheet>
       <form class="modal-panel" id="new-invoice-form">
@@ -1571,15 +1797,39 @@
             <ty-option value="Orbit Robotics">Orbit Robotics</ty-option>
             <ty-option value="Pinegrove Health">Pinegrove Health</ty-option>
           </ty-select>
-          <ty-date-picker name="issued" label="Issue date" native value="2026-12-16"></ty-date-picker>
-          <ty-date-picker name="due" label="Due date" native value="2026-12-30"></ty-date-picker>
-          <ty-input name="amount" type="currency" currency="EUR" label="Amount" placeholder="0.00" required min="1" max="1000000"></ty-input>
+          <ty-date-picker name="issued" label="Issue date" native value="2026-12-16" required></ty-date-picker>
+          <!-- validate: a rule the attributes can't express (due after issue), set in the script -->
+          <ty-date-picker name="due" label="Due date" native value="2026-12-30" required></ty-date-picker>
+
+          <div class="span-2 stack-sm">
+            <div class="row" style="justify-content: space-between">
+              <strong class="ty-text+">Lines</strong>
+              <ty-button type="button" size="md" appearance="ghost" id="add-line"><ty-icon slot="start" name="plus" size="sm"></ty-icon> Add line</ty-button>
+            </div>
+            <!-- Drag the grip (or focus it and use the arrow keys) to reorder; the script applies the new order -->
+            <ty-sortable id="lines" class="lines" label="Invoice lines"></ty-sortable>
+            <div class="lines-total"><span>Total before VAT</span><span class="num" id="lines-total">€0.00</span></div>
+          </div>
+
+          <ty-input name="vat" type="percent" label="VAT" value="25" min="0" max="100" required></ty-input>
           <ty-select name="terms" label="Payment terms" value="14" no-clear>
             <ty-option value="7">Net 7</ty-option>
             <ty-option value="14">Net 14</ty-option>
             <ty-option value="30">Net 30</ty-option>
           </ty-select>
-          <ty-textarea name="note" label="Note to customer" placeholder="Thanks for your business!" class="span-2" rows="3"></ty-textarea>
+          <ty-input
+            name="iban"
+            label="Pay to (IBAN)"
+            class="span-2"
+            value="HR12 1001 0051 8630 0016 0"
+            pattern="[A-Z]{2}[0-9]{2}( ?[A-Z0-9]{1,4}){3,8}"
+            pattern-message="Two letters, two digits, then the account number, e.g. HR12 1001 0051 8630 0016 0."
+            required
+          ></ty-input>
+          <ty-input name="po" label="PO number" placeholder="Optional" minlength="4" maxlength="20"></ty-input>
+          <ty-input name="copies" type="number" label="Printed copies" value="0" min="0" max="5"></ty-input>
+          <ty-textarea name="note" label="Note to customer" placeholder="Thanks for your business!" class="span-2" rows="3" maxlength="300"></ty-textarea>
+          <ty-file-upload name="attachments" label="Attachments" class="span-2" multiple accept=".pdf,image/*" placeholder="Drop receipts or timesheets, or click to browse"></ty-file-upload>
           <label class="row span-2" style="justify-content: space-between">
             <span><strong class="ty-text+">Send right away</strong><br /><small class="muted">Email the invoice as soon as it's created.</small></span>
             <ty-switch name="send" flavor="primary"></ty-switch>
@@ -1633,13 +1883,23 @@
       const status = document.getElementById("filter-status");
       const text = document.getElementById("filter-text");
       let range = {};
+
+      // Customers multi-select: detail.values is the picked values in pick order.
+      // Dismissing a chip in ty-selected-options fires the same change.
+      const customers = document.getElementById("filter-customers");
+      let pickedCustomers = [];
+      customers.addEventListener("change", (e) => {
+        pickedCustomers = e.detail.values;
+        applyFilter();
+      });
       function inRange(row) {
         const amount = Number(row.querySelector(".num").textContent.replace(/[^\d.]/g, ""));
         const due = new Date(`${row.cells[5].textContent} 2026`);
         return (
           (range.min == null || amount >= range.min) &&
           (range.max == null || amount <= range.max) &&
-          (range.due == null || due <= new Date(range.due))
+          (range.due == null || due <= new Date(range.due)) &&
+          (!pickedCustomers.length || pickedCustomers.includes(row.querySelector(".list-text strong").textContent))
         );
       }
       function applyFilter() {
@@ -1677,7 +1937,27 @@
         setRange(new FormData(filtersForm));
         filtersForm.closest("ty-popup").closePopup();
       });
-      filtersForm.addEventListener("reset", () => setRange(null));
+      filtersForm.addEventListener("reset", () => {
+        customers.clear();
+        setRange(null);
+      });
+
+      // Toast: one live region, reused for every message.
+      const toast = document.getElementById("toast");
+      let toastTimer;
+      function notify(message) {
+        toast.querySelector("span").textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toast.hidden = true), 3200);
+      }
+
+      // Revenue chart: ty-resize-observer reports the element's own width, so the
+      // chart adapts to its card, not the viewport.
+      const bars = document.querySelector("#revenue-chart .bars");
+      const fitChart = (size) => size && bars.classList.toggle("compact", size.width < 420);
+      window.tyResizeObserver.onResize("revenue-chart", fitChart);
+      fitChart(window.tyResizeObserver.getSize("revenue-chart"));
 
       // Columns popover
       document.getElementById("columns").addEventListener("change", (e) => {
@@ -1732,6 +2012,7 @@
         const action = e.target.closest("[data-bulk]")?.dataset.bulk;
         if (!action) return;
         const picked = rows().filter((r) => r.querySelector("ty-checkbox").checked);
+        notify(`${picked.length} invoice${picked.length === 1 ? "" : "s"}: ${{ remind: "reminder sent", paid: "marked paid", delete: "deleted" }[action]}`);
         if (action === "paid") picked.forEach((r) => setStatus(r, "paid"));
         if (action === "delete") picked.forEach((r) => r.remove());
         picked.forEach((r) => r.isConnected && (r.querySelector("ty-checkbox").checked = false));
@@ -1744,10 +2025,60 @@
       const form = document.getElementById("new-invoice-form");
       document.getElementById("open-new-invoice").addEventListener("click", () => modal.show());
       form.querySelector("[data-close]").addEventListener("click", () => modal.hide());
+
+      // Due date: `validate` returns a message (invalid) or null. Re-assigning it
+      // re-checks the field, so a new issue date re-validates the due date.
+      const issued = form.querySelector('[name="issued"]');
+      const due = form.querySelector('[name="due"]');
+      const dueAfterIssue = (value) => (value && issued.value && value <= issued.value ? "Pick a date after the issue date." : null);
+      due.validate = dueAfterIssue;
+      issued.addEventListener("change", () => (due.validate = dueAfterIssue));
+
+      // Lines: ty-sortable never moves nodes itself. On a drop it fires
+      // ty-sortable-change with the new key order; the page applies it.
+      const lines = document.getElementById("lines");
+      const lineTemplate = document.getElementById("line-template");
+      let lineKey = 0;
+      function addLine(desc = "", price = "") {
+        const line = lineTemplate.content.firstElementChild.cloneNode(true);
+        line.dataset.key = `line-${++lineKey}`;
+        line.querySelector('[name="desc"]').setAttribute("value", desc);
+        if (price) line.querySelector('[name="price"]').setAttribute("value", price);
+        lines.append(line);
+        updateTotal();
+      }
+      function lineTotal() {
+        return [...lines.children].reduce(
+          (sum, line) => sum + Number(line.querySelector('[name="qty"]').value || 0) * Number(line.querySelector('[name="price"]').value || 0),
+          0,
+        );
+      }
+      function updateTotal() {
+        document.getElementById("lines-total").textContent = money.format(lineTotal());
+      }
+      lines.addEventListener("ty-sortable-change", (e) => {
+        for (const key of e.detail.value.order[lines.id]) lines.append(lines.querySelector(`[data-key="${key}"]`));
+      });
+      lines.addEventListener("input", updateTotal);
+      lines.addEventListener("change", updateTotal);
+      lines.addEventListener("click", (e) => {
+        if (!e.target.closest("[data-remove-line]") || lines.children.length === 1) return;
+        e.target.closest(".line").remove();
+        updateTotal();
+      });
+      document.getElementById("add-line").addEventListener("click", () => addLine());
+      const resetLines = () => {
+        lines.replaceChildren();
+        addLine("Design retainer, December", "4800");
+        addLine("Usability study", "1200");
+      };
+      resetLines();
+
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const data = new FormData(form);
         const customer = data.get("customer");
+        const amount = lineTotal() * (1 + Number(data.get("vat") || 0) / 100);
         const row = tbody.rows[0].cloneNode(true);
         const number = `INV-${2052 + tbody.querySelectorAll("[data-new]").length}`;
         row.dataset.new = "";
@@ -1756,18 +2087,23 @@
         row.querySelector(".list-text strong").textContent = customer;
         row.querySelector(".list-text small").textContent = "New customer contact";
         row.querySelector(".avatar").textContent = customer.split(" ").map((w) => w[0]).join("").slice(0, 2);
-        row.querySelector(".num").textContent = money.format(Number(data.get("amount")));
+        row.querySelector(".num").textContent = money.format(amount);
         row.cells[4].textContent = "Dec 16";
         row.cells[5].textContent = new Date(data.get("due")).toLocaleDateString("en", { month: "short", day: "2-digit" });
         row.querySelector("ty-checkbox").checked = false;
         setStatus(row, data.get("send") ? "sent" : "draft");
         addMenu(row.querySelector("[data-row-menu]"));
         tbody.prepend(row);
+        const files = data.getAll("attachments").filter((f) => f.size).length;
         form.reset();
+        resetLines();
         modal.hide();
         applyFilter();
+        notify(`${number} created${files ? ` with ${files} attachment${files === 1 ? "" : "s"}` : ""}`);
       });
     </script>
+    <div class="toast" id="toast" role="status" hidden><ty-icon name="circle-check" size="sm" class="ty-text-success"></ty-icon><span></span></div>
+
     <!-- Gallery link, only when the page is opened on its own (not inside the gallery viewer). Delete it in your app. -->
     <a href="../index.html" id="gallery-link" hidden
        style="position: fixed; left: 50%; bottom: 16px; z-index: 50; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font: 550 12px/16px system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0; text-decoration: none; color: var(--ty-text); background: var(--ty-surface-floating); border: 1px solid var(--ty-floating-border); box-shadow: var(--ty-shadow-lg)">

@@ -11,7 +11,8 @@ import { calendarStyles } from '../styles/calendar.js';
 import './calendar-month.js';
 import './calendar-navigation.js';
 import type { DayContentFn, DayClickDetail, CalendarSize } from './calendar-month.js';
-import type { NavigationChangeDetail, CalendarView } from './calendar-navigation.js';
+import { NAV_TEXTS, type NavigationChangeDetail, type CalendarView } from './calendar-navigation.js';
+import { copyAttributes, textProperties } from '../utils/text.js';
 import { parseDateDay, formatISODay, toISODay, getMonthName, localMidnight, utcMidnight, type DayContext } from '../utils/calendar-utils.js';
 import { getEffectiveLocale, observeLocaleChanges } from '../utils/locale.js';
 import { ValidityController, nativeMessage } from '../utils/validity.js';
@@ -132,7 +133,7 @@ export class TyCalendar extends HTMLElement {
   static formAssociated = true;
 
   static get observedAttributes(): string[] {
-    return ['value', 'year', 'month', 'day', 'hide-navigation', 'stateless', 'locale', 'name', 'size', 'width', 'min', 'max', 'flavor', 'required'];
+    return ['value', 'year', 'month', 'day', 'hide-navigation', 'stateless', 'locale', 'name', 'size', 'width', 'min', 'max', 'flavor', 'required', ...Object.keys(NAV_TEXTS)];
   }
 
   constructor() {
@@ -265,6 +266,9 @@ export class TyCalendar extends HTMLElement {
         this._flavor = newValue || 'primary';
         this.syncChildComponents();
         break;
+
+      default:
+        if (name in NAV_TEXTS) this.syncChildComponents();
     }
   }
 
@@ -375,6 +379,13 @@ export class TyCalendar extends HTMLElement {
     this.syncChildComponents();
     this.updateFormValue();
   }
+
+  declare prevMonthLabel: string;
+  declare nextMonthLabel: string;
+  declare prevYearLabel: string;
+  declare nextYearLabel: string;
+  declare monthsViewLabel: string;
+  declare daysViewLabel: string;
 
   get locale(): string {
     return getEffectiveLocale(this, this.getAttribute('locale'));
@@ -622,6 +633,7 @@ export class TyCalendar extends HTMLElement {
       // Always sync width (set or clear)
       (this._navigation as any).width = this._width;
       (this._navigation as any).view = this._view;
+      copyAttributes(this, this._navigation, Object.keys(NAV_TEXTS));
     }
 
     if (this._monthGrid) {
@@ -837,6 +849,7 @@ export class TyCalendar extends HTMLElement {
     }
 
     (nav as any).view = this._view;
+    copyAttributes(this, nav, Object.keys(NAV_TEXTS));
 
     nav.addEventListener('change', (e) => this.handleNavigationChange(e as CustomEvent<NavigationChangeDetail>));
     nav.addEventListener('view-toggle', (e) => {
@@ -1029,9 +1042,10 @@ export class TyCalendar extends HTMLElement {
 
     // Arrows move within the 3-column grid
     grid.addEventListener('keydown', (e: KeyboardEvent) => {
+      const inline = getComputedStyle(this).direction === 'rtl' ? -1 : 1;
       const delta =
-        e.key === 'ArrowLeft' ? -1 :
-        e.key === 'ArrowRight' ? 1 :
+        e.key === 'ArrowLeft' ? -inline :
+        e.key === 'ArrowRight' ? inline :
         e.key === 'ArrowUp' ? -3 :
         e.key === 'ArrowDown' ? 3 :
         0;
@@ -1139,6 +1153,8 @@ export class TyCalendar extends HTMLElement {
     });
   }
 }
+
+textProperties(TyCalendar, NAV_TEXTS);
 
 if (!customElements.get('ty-calendar')) {
   customElements.define('ty-calendar', TyCalendar);

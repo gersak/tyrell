@@ -428,11 +428,14 @@ export class TyRadioGroup
     const active = document.activeElement;
     const current = radios.find((r) => r === active || r.contains(active));
     let nextIndex = -1;
+    // RTL: Left/Right follow the screen, like native radios
+    const fwd = getComputedStyle(this).direction === "rtl" ? "ArrowLeft" : "ArrowRight";
+    const back = fwd === "ArrowLeft" ? "ArrowRight" : "ArrowLeft";
 
-    if (["ArrowDown", "ArrowRight"].includes(e.key)) {
+    if (["ArrowDown", fwd].includes(e.key)) {
       e.preventDefault();
       nextIndex = current ? (radios.indexOf(current) + 1) % radios.length : 0;
-    } else if (["ArrowUp", "ArrowLeft"].includes(e.key)) {
+    } else if (["ArrowUp", back].includes(e.key)) {
       e.preventDefault();
       nextIndex = current
         ? (radios.indexOf(current) - 1 + radios.length) % radios.length

@@ -87,24 +87,12 @@
     :landing 20
     :view landing/view}
 
-   ;; Landing page fragments for examples
-   {:id ::landing-user-profile
+   ;; The starters section of the landing page
+   {:id ::landing-starters
     :segment "welcome"
-    :hash "user-profile"
-    :name "User Profile"
-    :icon "user"
-    :view landing/view}
-   {:id ::landing-event-booking
-    :segment "welcome"
-    :hash "event-booking"
-    :name "Event Booking"
-    :icon "calendar"
-    :view landing/view}
-   {:id ::landing-contact-form
-    :segment "welcome"
-    :hash "contact-form"
-    :name "Contact Form"
-    :icon "mail"
+    :hash "starters"
+    :name "App starters"
+    :icon "grid"
     :view landing/view}
 
    ;; Components browse page (contact sheet of all components)
@@ -219,9 +207,7 @@
   "The welcome page renders full-width, without the docs sidebars."
   []
   (or (router/rendered? ::landing true)
-      (router/rendered? ::landing-user-profile true)
-      (router/rendered? ::landing-event-booking true)
-      (router/rendered? ::landing-contact-form true)))
+      (router/rendered? ::landing-starters true)))
 
 (def ^:private theming-route-id :tyrell.site.docs/theming)
 
@@ -230,11 +216,9 @@
   []
   (cond
     (landing-page?)
-    {:title "Check out examples"
+    {:title "On this page"
      :items [{:anchor "top" :label "Overview" :route-id ::landing}
-             {:anchor "user-profile" :label "User Profile" :route-id ::landing-user-profile}
-             {:anchor "event-booking" :label "Event Booking" :route-id ::landing-event-booking}
-             {:anchor "contact-form" :label "Contact Form" :route-id ::landing-contact-form}]}
+             {:anchor "starters" :label "App starters" :route-id ::landing-starters}]}
 
     ;; Component pages (and guides on the v2 template): sections of the
     ;; current page. The component list itself lives in the left sidebar
@@ -850,7 +834,7 @@
     (for [[label route-id] [["Components" ::components]
                             ["Getting started" :tyrell.site.docs/getting-started]
                             ["Theming" :tyrell.site.docs/theming]
-                            ["Examples" ::landing-user-profile]]]
+                            ["Starters" ::landing-starters]]]
       [:button.text-sm.font-medium.ty-text.hover:ty-text-primary.transition-colors.cursor-pointer
        {:replicant/key label
         :on {:click #(router/navigate! route-id)}}
@@ -1019,6 +1003,10 @@
   ;; Inject site-chrome styles (inline-code pills, etc.) into <head>.
   ;; Idempotent + hot-reloadable via tyrell.css/ensure-document-styles!
   (styles/install!)
+
+  ;; Dev: templates load Tyrell from the CDN; serve them this checkout's build.
+  (when (and (not PRODUCTION) (.-serviceWorker js/navigator))
+    (.register (.-serviceWorker js/navigator) "/dev-local-tyrell.js"))
 
   (let [stored-theme (.getItem js/localStorage "theme")
         system-theme (if (and (.-matchMedia js/window)

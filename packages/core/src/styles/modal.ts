@@ -15,7 +15,7 @@ export const modalStyles = `
 .close-button {
   position: absolute;
   top: -8px;
-  right: -8px;
+  inset-inline-end: -8px;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -79,6 +79,10 @@ export const modalStyles = `
   position: fixed;
   top: 50%;
   left: 50%;
+  /* The UA dialog rule sets inset-inline-end: 0, which is right: 0 in RTL
+     and would win over left. Position from top/left only. */
+  right: auto;
+  bottom: auto;
   transform: translate(-50%, -50%);
 
   z-index: 1000;
@@ -163,7 +167,7 @@ export const modalStyles = `
   /* On the panel, not out on the backdrop */
   .ty-modal-dialog[data-sheet] .close-button {
     top: calc(env(safe-area-inset-top) + 8px);
-    right: calc(env(safe-area-inset-right) + 8px);
+    inset-inline-end: calc(env(safe-area-inset-right) + 8px);
     color: var(--ty-text-soft);
   }
 

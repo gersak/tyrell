@@ -27,10 +27,14 @@ Templates here are references: pages people and coding agents read to see how a 
      "tags": ["Up to", "three tags"],
      "author": "Your name",
      "authorUrl": "https://github.com/you",
-     "official": false
+     "official": false,
+     "components": ["ty-button", "ty-icon", "…"],
+     "patterns": ["kanban", "row menu", "…"]
    }
    ```
 
+   `components` is every `ty-*` tag the page uses, `patterns` the screen pieces it shows. Agents use both to find the page that shows what they need.
+
 3. Check it in the gallery: `npm run dev:site` in `packages/cljs`, then open `http://localhost:8010/templates/index.html`.
-4. Run `npm run test:templates` in `packages/core`. It loads every template in `templates.json` on desktop and at 390px and fails on page errors, unknown `ty-*` tags, unregistered icons and sideways scroll.
+4. Run `npm run test:templates` in `packages/core`. It loads every template in `templates.json` on desktop and at 390px and fails on page errors, unknown `ty-*` tags, unregistered icons and sideways scroll. For official templates it also checks that `components` matches the markup, that each one shows the everyday set (button, icon, tag, input, popup, tooltip, modal, tabs, scroll container, sortable) and that together they show every public component.
 5. Open a pull request with a screenshot in light and dark.

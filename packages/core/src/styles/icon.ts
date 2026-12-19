@@ -149,6 +149,10 @@ export const iconStyles = `
   height: 96px;
 }
 
+:host([flip-rtl]:dir(rtl)) {
+  scale: -1 1;
+}
+
 :host(.icon-spin) {
   animation: icon-spin 1s linear infinite;
 }

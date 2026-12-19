@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useImperativeHandle } from 'react';
 import { hostProps } from '../utils/host-props.js';
+import { textAttrs } from '../utils/text-attrs.js';
 import { useBooleanProperty, coerceBool } from '../utils/use-boolean-prop.js';
 import { needsPropertyBridge } from '../utils/react-version.js';
 
@@ -58,6 +59,8 @@ export interface TyModalProps extends React.HTMLAttributes<HTMLElement> {
 
   /** Modal content */
   children?: React.ReactNode;
+  /** Built-in text, default "Close modal" */
+  closeLabel?: string;
 }
 
 export interface TyModalRef {
@@ -84,7 +87,7 @@ export const TyModal = React.forwardRef<TyModalRef, TyModalProps>(
     onClose,
     onBeforeClose,
     children,
-    ...props
+    closeLabel, ...props
   }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
 
@@ -176,6 +179,7 @@ export const TyModal = React.forwardRef<TyModalRef, TyModalProps>(
 
     const webComponentProps: Record<string, any> = {
       ...hostProps(props),
+      ...textAttrs({ closeLabel }),
       ref: elementRef,
     };
 

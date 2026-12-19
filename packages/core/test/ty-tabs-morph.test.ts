@@ -44,7 +44,7 @@ function visiblePanels(el: HTMLElement): string[] {
 }
 
 function carousel(el: HTMLElement): string {
-  return (el.shadowRoot!.querySelector('.panels-wrapper') as HTMLElement).style.transform;
+  return (el.shadowRoot!.querySelector('.panels-wrapper') as HTMLElement).style.getPropertyValue('--ty-tabs-active-index');
 }
 
 /** The tabpanel inside a ty-tab's shadow root. */
@@ -89,7 +89,7 @@ describe('ty-tabs survives server morphs', () => {
     expect(el.getAttribute('style'), 'host style attribute').to.equal(null);
     expect(el.getBoundingClientRect().height).to.be.closeTo(300, 1);
     const wrapper = el.shadowRoot!.querySelector('.panels-wrapper') as HTMLElement;
-    expect(wrapper.style.transform).to.equal('translateX(-200%)');
+    expect(wrapper.style.getPropertyValue('--ty-tabs-active-index')).to.equal('2');
     expect(visiblePanels(el)).to.deep.equal(['c']);
     // Children keep exactly the server's attributes (+ the best-effort data-active hint).
     const attrs = Array.from(el.querySelector('#c')!.attributes).map((a) => a.name).sort();
@@ -126,8 +126,8 @@ describe('ty-tabs survives server morphs', () => {
     expect(events.map((d) => `${d.previousId}->${d.activeId}`)).to.deep.equal(['a->d']);
     expect(selectedButton(el)).to.equal('d');
     expect(visiblePanels(el)).to.deep.equal(['d']);
-    expect((el.shadowRoot!.querySelector('.panels-wrapper') as HTMLElement).style.transform)
-      .to.equal('translateX(-300%)');
+    expect((el.shadowRoot!.querySelector('.panels-wrapper') as HTMLElement).style.getPropertyValue('--ty-tabs-active-index'))
+      .to.equal('3');
   });
 
   it('removing the shown tab falls back to the first one, with no stale panel', async () => {
@@ -157,7 +157,7 @@ describe('ty-tabs survives server morphs', () => {
     await settle();
 
     expect(el.activeTab).to.equal('b');
-    expect(carousel(el)).to.equal('translateX(-200%)');
+    expect(carousel(el)).to.equal('2');
     expect(visiblePanels(el)).to.deep.equal(['b']);
     expect(events).to.have.length(0);
   });
@@ -168,7 +168,7 @@ describe('ty-tabs survives server morphs', () => {
 
     morph(el, SERVER.replace(/<ty-tab id="a"[^]*?<\/ty-tab>/, ''));
     await settle();
-    expect(carousel(el), 'a removed').to.equal('translateX(-100%)');
+    expect(carousel(el), 'a removed').to.equal('1');
 
     morph(el, `
       <ty-tabs height="300px">
@@ -176,7 +176,7 @@ describe('ty-tabs survives server morphs', () => {
         <ty-tab id="b" label="B">Panel B</ty-tab>
       </ty-tabs>`);
     await settle();
-    expect(carousel(el), 'reordered').to.equal('translateX(0%)');
+    expect(carousel(el), 'reordered').to.equal('0');
     expect(visiblePanels(el)).to.deep.equal(['c']);
   });
 
@@ -256,8 +256,8 @@ describe('ty-tabs change events', () => {
     await settle();
 
     expect(events.map((d) => `${d.previousId}->${d.activeId}`)).to.deep.equal(['a->c']);
-    expect((el.shadowRoot!.querySelector('.panels-wrapper') as HTMLElement).style.transform)
-      .to.equal('translateX(-200%)');
+    expect((el.shadowRoot!.querySelector('.panels-wrapper') as HTMLElement).style.getPropertyValue('--ty-tabs-active-index'))
+      .to.equal('2');
     expect(getComputedStyle(el.querySelector('#c')!).opacity, 'snapped, not fading in').to.equal('1');
   });
 

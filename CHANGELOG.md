@@ -5,6 +5,80 @@ All notable changes to the Tyrell web components library will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.0.0-rc.25] - 2026-12-19
+
+### Added
+
+- Built-in text has attributes: every string a component shows or announces on its own can be replaced, for pages in other languages. English stays the default. `{n}`, `{total}`, `{name}`, `{accept}` and `{state}` are filled in. Each has a camelCase property and React prop.
+  - `ty-select`: `loading-label`, `clear-label`, `close-label`, `remove-label`.
+  - `ty-date-picker`: `time-label`, `hours-label`, `minutes-label`, `no-date-label`, and the calendar's labels below, passed on.
+  - `ty-calendar`, `ty-calendar-navigation`: `prev-month-label`, `next-month-label`, `prev-year-label`, `next-year-label`, `months-view-label`, `days-view-label`.
+  - `ty-file-upload`: `files-selected-label`, `accepted-label`, `remove-label`.
+  - `ty-wizard`: `steps-label`, `step-count-label`, `untitled-step-label`, `step-sr-label`, `step-completed-label`, `step-current-label`, `step-pending-label`, `step-error-label`.
+  - `ty-tabs`: `more-tabs-label`; `load-error-label` and `retry-label` on `ty-tabs` (all tabs) or a `ty-tab`.
+  - `ty-copy`: `copy-label`, `copied-label`, `copy-failed-label`. `ty-input`: `show-password-label`, `hide-password-label`. `ty-modal`: `close-label`. `ty-tag`: `remove-label`. `ty-selected-options`: `remove-label` for its chips.
+  - `ty-sortable`: one attribute per announcement (`picked-up-label` … `pending-label`), next to the `labels` property.
+- Templates Dar Qamar, Chá Lóu and Shizuku set them, so no English is left in their Arabic, Chinese and Japanese pages.
+- `ty-icon`: `flip-rtl` mirrors the glyph in a right-to-left context, for icons that point along the text (arrows, send, log out). Property `flipRtl`, React prop `flipRtl`. Dar Qamar uses it instead of its own `.flip-rtl` class.
+
+### Fixed
+
+- `ty-tabs`: the active-tab marker takes the tab's width once a web font has loaded. It kept the fallback font's width when the font arrived after the first render.
+- `ty-file-upload`: a disabled upload no longer lets the user remove selected files.
+- `ty-file-upload`: after being moved in the page (removed and added again), the drop zone still opens the file picker and takes dropped files.
+- `ty-sortable`: a request that outlives `hold-timeout` (`aria-busy`, `htmx-request`) now settles as `rejected` or `accepted` when it ends. It settled `unknown`.
+- Right-to-left pages: a horizontal `ty-sortable` drops the item where the pointer is, the neighbours make room on the correct side, and ArrowLeft moves an item toward the end. All were mirrored.
+- Right-to-left pages: `ty-file-upload` shows "2 files selected" and "2.3 MB" in reading order.
+- `ty-sortable`: a component used as the handle (`<ty-button data-handle>`) now starts a drag. A press inside its shadow root wasn't recognized as the handle, so nothing moved. Likewise a `ty-button` inside an item without handles no longer starts a drag, the same as a native `<button>`.
+- Right-to-left pages (`dir="rtl"`): `ty-popup`, `ty-tooltip` and the `ty-select` and `ty-date-picker` dropdowns now open at their anchor. Before, they stuck to the right edge of the window.
+- Right-to-left pages, the rest: `ty-tabs` and `ty-wizard` show the active panel (it was blank), the `ty-date-picker` icons no longer sit on the value, the `ty-select` chevron and clear button move to the left edge, the calendar's previous/next arrows are mirrored, and the `ty-modal` close button sits on the left. Left/right spacing in the component styles now follows the text direction. Left-to-right pages are unchanged.
+- `ty-input`: a `value`, `placeholder` or `name` with a double quote (`Say "hi"`) is no longer cut off at the first render.
+- `ty-input`, `ty-textarea`, `ty-copy`, `ty-select`, `ty-date-picker`: `label` and `error` are shown as text. Markup in them was parsed as HTML.
+- `ty-date-picker`: with an `*-end` placement the calendar lines up with the trigger's end edge. It was 16px off, in both directions; a centred placement was 8px off.
+- `ty-sortable`: an item that is a custom element with its own button or label inside its shadow root can be dragged from there again.
+- `ty-select` `allow-create`: typing "a,b" selects an existing "ab" instead of adding a second option with that value. A `create` listener that sets an empty or existing `detail.value` adds nothing.
+- Right-to-left pages: the calendar's today and current-month dots are centred, and `ty-wizard` switches to its compact header before step labels are cut off.
+- `ty-input`: without `locale`, numbers now format in the language of the closest `lang=` (then `<html lang>`, then the browser), like `ty-date-picker`. Before, they were always `en-US`.
+- `ty-input`: switching `type` to or from `password` after the first render adds or removes the reveal toggle.
+- `ty-input`: the `change` and `input` events carry `detail.formattedValue` for numeric types. It was always `null` after a user edit.
+- `ty-textarea`: removing `rows` goes back to 3 rows (it wrote `rows="null"`), and clearing `cols`, `min-height` or `max-height` clears them on the field.
+- Right-to-left pages: `ty-input` keeps emails, URLs, phone numbers and formatted numbers in reading order (`ada@example.com`, not `@ada…`; `1.234,50 €`, not `€ 1.234,50`), aligned to the right.
+- Right-to-left pages: the custom scrollbar of `ty-textarea`, `ty-select` and `ty-tabs` sits on the left edge.
+- Right-to-left pages: the `ty-select` dropdown lines up with the field's right edge. It opened from the left edge, so a narrow field's dropdown hung off to the right.
+- `ty-select`: arrowing onto the already-selected option now shows the highlight. It stayed blank there.
+- `ty-select`: multiple selected labels are joined with the Arabic comma (`، `) on Arabic, Persian and Urdu pages.
+- `ty-select`: new `search-placeholder` attribute (`searchPlaceholder` in React) sets the search box placeholder, which was always "Search...".
+- `ty-select` with `allow-create`: a typed label with a comma (`Paris, France`) creates one option, value `Paris France`. It made two values, `Paris` and `France`.
+- `ty-tag`: a `value` with a double quote is kept whole in `data-value`. It was cut off at the quote.
+- Right-to-left pages: in `ty-calendar` and `ty-date-picker`, ArrowLeft and ArrowRight move to the day or month on that side. They were reversed.
+- Right-to-left pages: the `ty-date-picker` calendar lines up with the field's right edge. It opened from the left edge.
+- Right-to-left pages: `ty-modal` is centered. It sat off-center, and on phones part of it was off the left edge of the screen.
+- Right-to-left pages: `ty-popup` and `ty-tooltip` `-start`/`-end` placements are mirrored, so `bottom-start` lines up with the trigger's right edge.
+- `ty-popup`, `ty-tooltip`: an `-end` or centered popup on a trigger near the right edge opens below it instead of flipping to the side. The fit check reserved 15px for a scrollbar that may not be there; it now measures it.
+- `ty-tooltip`: keeps working after a morph of `<body>` removes its popover element.
+- Right-to-left pages: the `ty-date-picker` time fields read `14 : 30`, not `30 : 14`.
+- Calendar weekday headers use one-letter names in locales that have no short names (Arabic, Persian, Urdu, Swahili), so they no longer run together. The full name stays as the header's `aria-label`.
+- Right-to-left pages: the default `ty-date-picker` placeholder keeps its ellipsis at the end (`Select date...`, not `...Select date`).
+- Right-to-left pages: a checked `ty-switch` moves its thumb to the left. It stayed on the right.
+- Right-to-left pages: in `ty-radio-group`, ArrowLeft moves to the radio on the left and ArrowRight to the one on the right, like native radios. They were reversed.
+- Right-to-left pages: `ty-tabs` notices when the tabs don't fit. It shows the "…" menu and scrolls the strip, instead of letting the tabs spill out of the component. The edge fade is on the side where tabs are hidden, and ArrowLeft moves to the next tab.
+- `ty-tabs`: the active panel stays in view when the page direction changes after the first render.
+- `ty-tabs`, `ty-wizard`: tab and step `label` and `description` are shown as text. Markup in them was parsed as HTML.
+- `ty-wizard`: arrow keys, Home and End move between steps on the step rail and request that step, like a click. Focus stays on the rail when it re-renders.
+- `ty-wizard`: content changing inside a step no longer rebuilds the step rail.
+- `ty-wizard`: crossing the compact width no longer logs "ResizeObserver loop completed with undelivered notifications".
+- `ty-step`: keeps its custom scrollbar after it is moved in the page.
+- Right-to-left pages: the horizontal custom scrollbar starts on the right, and clicking its track scrolls to that spot. The vertical one sits on the left edge.
+- Right-to-left pages: `ty-scroll-container` with `overflow-x` shows the edge shadow on the side where content is hidden. `scrollToLeft()` and `scrollToRight()` go to the left and right edges.
+- `ty-resize-observer`: `onResize` subscribers keep getting sizes after the element is moved in the page.
+- Right-to-left pages: `.ty-divide-x` draws the line between items. It was missing between the first two and dangled after the last.
+- Right-to-left pages: the `ty-tabs` "…" menu items and `ty-wizard` step labels align to the right.
+- `ty-popup` on a narrow screen: a menu wider than the room beside its trigger is moved into view. It was painted past the left edge.
+- `ty-select` and `ty-date-picker`: when the dropdown fits neither above nor below the field, it takes the roomier side and its list or calendar scrolls. The top of the list, or the time row, was cut off the screen.
+- `ty-date-picker` shrinks to fit a container narrower than 200px, and its value ellipsizes before the clear button instead of running under it.
+
 ## [1.0.0-rc.24] - 2026-12-16
 
 API names fixed for 1.0. Old names keep working until 2.0, except the CSS variables.

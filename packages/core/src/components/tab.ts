@@ -4,6 +4,7 @@ import { ensureStyles } from '../utils/styles.js';
 import { tabStyles } from '../styles/tab.js';
 import { CustomScrollbar, isCustomScrollbarEnabled } from '../utils/custom-scrollbar.js';
 import { getLoaderSvg } from '../utils/loader-registry.js';
+import { textProperties } from '../utils/text.js';
 
 export interface TabAttributes {
   id: string | null;
@@ -29,6 +30,13 @@ export interface TabLoadDetail {
  */
 type LoadState = 'idle' | 'empty' | 'loading' | 'failed';
 
+/** Built-in text of a lazy tab's status; each key is an attribute that
+ *  replaces it, on the ty-tab or on its ty-tabs. */
+export const TAB_TEXTS = {
+  'load-error-label': "Couldn't load.",
+  'retry-label': 'Retry',
+};
+
 /** Children that are status placeholders, not content. */
 const STATUS_SLOTS = new Set(['loading', 'error']);
 
@@ -44,7 +52,7 @@ export class TyTab extends HTMLElement {
   private _contentChanged = false
 
   static get observedAttributes() {
-    return ['id', 'label', 'disabled', 'lazy'];
+    return ['id', 'label', 'disabled', 'lazy', ...Object.keys(TAB_TEXTS)];
   }
 
   constructor() {
@@ -100,8 +108,15 @@ export class TyTab extends HTMLElement {
     if (this._load === 'loading' || this._load === 'empty') this._setLoad('failed');
   }
 
+  declare loadErrorLabel: string;
+  declare retryLabel: string;
+
   attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
     this._render();
+    if (name in TAB_TEXTS) {
+      this._syncTexts();
+      return;
+    }
     if (name === 'lazy') {
       if (this.isConnected) this._watchContent();
       return;
@@ -205,15 +220,26 @@ export class TyTab extends HTMLElement {
         <slot name="loading"><span class="tab-spinner" part="spinner" aria-hidden="true"></span></slot>
       </div>
       <div class="tab-error" part="error" role="alert">
-        <slot name="error">Couldn't load.</slot>
-        <button type="button" class="tab-retry" part="retry">Retry</button>
+        <slot name="error"><span class="tab-error-text"></span></slot>
+        <button type="button" class="tab-retry" part="retry"></button>
       </div>
     `);
+    this._syncTexts();
     panel.querySelector('.tab-retry')!.addEventListener('click', () => {
       // Retry hides itself; keep focus in the tab instead of dropping to <body>.
       panel.focus({ preventScroll: true });
       this._fireLoad();
     });
+  }
+
+  /** @internal Status text: this tab's attribute, else the parent ty-tabs', else English. */
+  _syncTexts(): void {
+    const panel = this.shadowRoot?.querySelector('.tab-panel');
+    if (!panel?.querySelector('.tab-loading')) return;
+    const tabs = this.parentElement?.localName === 'ty-tabs' ? this.parentElement : null;
+    const textFor = (name: keyof typeof TAB_TEXTS) => this.getAttribute(name) ?? tabs?.getAttribute(name) ?? TAB_TEXTS[name];
+    panel.querySelector('.tab-error-text')!.textContent = textFor('load-error-label');
+    panel.querySelector('.tab-retry')!.textContent = textFor('retry-label');
   }
 
   private _setLoad(state: LoadState): void {
@@ -285,6 +311,8 @@ export class TyTab extends HTMLElement {
     this._scrollbar?.scrollToTop(false);
   }
 }
+
+textProperties(TyTab, TAB_TEXTS);
 
 if (!customElements.get('ty-tab')) {
   customElements.define('ty-tab', TyTab);

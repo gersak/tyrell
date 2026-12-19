@@ -6,6 +6,13 @@
 
 import { ensureStyles } from '../utils/styles.js';
 import { tabsStyles } from '../styles/tabs.js';
+import { escapeHtml } from '../utils/escape.js';
+import { text, textProperties } from '../utils/text.js';
+import { TAB_TEXTS, type TyTab } from './tab.js';
+
+/** Built-in text; each key is an attribute that replaces it. {n}: tab count.
+ *  ty-tabs also takes TAB_TEXTS (load-error-label, retry-label) for its tabs. */
+const TEXTS = { 'more-tabs-label': '{n} tabs' };
 
 /**
  * Tabs container attributes configuration
@@ -43,6 +50,7 @@ const eventHandlers = new WeakMap<TyTabs, {
 }>();
 
 const resizeObservers = new WeakMap<TyTabs, ResizeObserver>();
+const fontListeners = new WeakMap<TyTabs, () => void>();
 
 // The tab actually on screen. Kept here, not in the `active` attribute: a
 // server morph (Datastar, idiomorph) rewrites or drops attributes, and the
@@ -98,7 +106,7 @@ function getTabId(tab: HTMLElement): string | null {
  * detected but never rendered, blanking the button.
  */
 function getSlotLabel(tabsEl: TyTabs, tabId: string): Element | null {
-  return tabsEl.querySelector(`:scope > [slot='label-${tabId}']`);
+  return tabsEl.querySelector(`:scope > [slot="label-${CSS.escape(tabId)}"]`);
 }
 
 function hasSlotLabel(tabsEl: TyTabs, tabId: string): boolean {
@@ -200,13 +208,13 @@ function cleanupEventListeners(el: TyTabs): void {
   if (!shadowRoot) return;
   
   handlers.tabClickHandlers.forEach((handler, tabId) => {
-    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-tab-id='${tabId}']`);
+    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-tab-id="${CSS.escape(tabId)}"]`);
     if (button) {
       button.removeEventListener('click', handler);
     }
   });
   handlers.tabKeydownHandlers.forEach((handler, tabId) => {
-    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-tab-id='${tabId}']`);
+    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-tab-id="${CSS.escape(tabId)}"]`);
     if (button) {
       button.removeEventListener('keydown', handler);
     }
@@ -224,15 +232,17 @@ function handleTabKeydown(el: TyTabs, shadowRoot: ShadowRoot, tabId: string, e: 
   const i = ids.indexOf(tabId);
   if (i < 0 || ids.length === 0) return;
   e.preventDefault();
+  // Arrows follow the visual order: right-to-left, the next tab is on the left.
+  const forward = getComputedStyle(el).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
   const next =
     e.key === 'Home' ? ids[0]
     : e.key === 'End' ? ids[ids.length - 1]
-    : e.key === 'ArrowRight' ? ids[(i + 1) % ids.length]
+    : e.key === forward ? ids[(i + 1) % ids.length]
     : ids[(i - 1 + ids.length) % ids.length];
   if (next === tabId) return;
   handleTabClick(el, next, e);
   requestAnimationFrame(() => {
-    shadowRoot.querySelector<HTMLButtonElement>(`.tab-buttons [data-tab-id='${next}']`)?.focus();
+    shadowRoot.querySelector<HTMLButtonElement>(`.tab-buttons [data-tab-id="${CSS.escape(next)}"]`)?.focus();
   });
 }
 
@@ -248,7 +258,7 @@ function setupEventListeners(el: TyTabs, shadowRoot: ShadowRoot, tabs: HTMLEleme
     const tabId = getTabId(tab);
     if (!tabId) return;
 
-    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-tab-id='${tabId}']`);
+    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-tab-id="${CSS.escape(tabId)}"]`);
     if (button) {
       // 'click', not pointerdown: the browser fires click only for a tap or
       // mouse click, never for a finger drag, so swiping the strip to scroll
@@ -272,13 +282,12 @@ function setupEventListeners(el: TyTabs, shadowRoot: ShadowRoot, tabs: HTMLEleme
 }
 
 /**
- * Carousel position. A percentage of the wrapper's own width — one panel —
- * so it needs no measuring and stays aligned through resizes.
+ * Carousel position: the stylesheet turns --ty-tabs-active-index into a
+ * translateX of whole panels, mirrored by :host(:dir(rtl)), so a runtime
+ * direction flip needs no JS.
  */
-function carouselTransform(activeIndex: number): string {
-  // `* -100`, not `-${…}`: index 0 must read back as the browser stores it
-  // ("translateX(0%)"), or the realign check in syncShownTab never matches.
-  return `translateX(${activeIndex * -100}%)`;
+function setCarouselIndex(wrapper: HTMLElement, activeIndex: number): void {
+  wrapper.style.setProperty('--ty-tabs-active-index', String(activeIndex));
 }
 
 /**
@@ -299,7 +308,7 @@ function snapNextChange(container: HTMLElement | null): void {
 
 function updateTransform(el: TyTabs, activeIndex: number): void {
   const panelsWrapper = el.shadowRoot?.querySelector<HTMLElement>('.panels-wrapper');
-  if (panelsWrapper) panelsWrapper.style.transform = carouselTransform(activeIndex);
+  if (panelsWrapper) setCarouselIndex(panelsWrapper, activeIndex);
 }
 
 /** Write an attribute on a light-DOM child only when it differs — no mutation churn for observers (or morphers) watching it. */
@@ -355,7 +364,7 @@ function updateAriaAttributes(el: TyTabs, shadowRoot: ShadowRoot, activeId: stri
     const tabId = getTabId(tab);
     if (!tabId) return;
     
-    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-tab-id='${tabId}']`);
+    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-tab-id="${CSS.escape(tabId)}"]`);
     const isActive = tabId === activeId;
     
     if (button) {
@@ -396,7 +405,7 @@ function calculateMarkerPosition(
   shadowRoot: ShadowRoot,
   activeId: string
 ): MarkerPosition | null {
-  const button = shadowRoot.querySelector<HTMLElement>(`[data-tab-id='${activeId}']`);
+  const button = shadowRoot.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(activeId)}"]`);
   const buttonsContainer = shadowRoot.querySelector<HTMLElement>('.tab-buttons');
   
   if (!button || !buttonsContainer) return null;
@@ -471,9 +480,9 @@ function syncShownTab(el: TyTabs, user = false): void {
     // Same tab, but tabs added, removed or reordered before it moved its
     // slot: realign the carousel. Not a navigation — snap, no event.
     const wrapper = shadowRoot.querySelector<HTMLElement>('.panels-wrapper');
-    if (wrapper && wrapper.style.transform !== carouselTransform(newIndex)) {
+    if (wrapper && wrapper.style.getPropertyValue('--ty-tabs-active-index') !== String(newIndex)) {
       snapNextChange(container);
-      wrapper.style.transform = carouselTransform(newIndex);
+      setCarouselIndex(wrapper, newIndex);
     }
     return;
   }
@@ -517,15 +526,12 @@ function syncShownTab(el: TyTabs, user = false): void {
 }
 
 function setupResizeObserver(el: TyTabs): void {
-  const oldObserver = resizeObservers.get(el);
-  if (oldObserver) {
-    oldObserver.disconnect();
-  }
+  cleanupResizeObserver(el);
 
   // Observe unconditionally (not just for '%' widths) — overflow can happen
   // at any fixed width too, and needs to react to container resizes. The
   // carousel is percentage-based, so it needs nothing here.
-  const observer = new ResizeObserver(() => {
+  const remeasure = () => {
     const activeId = currentActive(el);
 
     // Overflow before marker: the "…" trigger appearing/vanishing reflows the
@@ -536,10 +542,15 @@ function setupResizeObserver(el: TyTabs): void {
       updateMarker(el, activeId);
       scrollActiveIntoView(el, activeId, false);
     }
-  });
+  };
+  const observer = new ResizeObserver(remeasure);
 
   observer.observe(el);
   resizeObservers.set(el, observer);
+  // A web font that loads after the first measure resizes the buttons, not
+  // the host: the marker kept the fallback font's width.
+  document.fonts?.addEventListener('loadingdone', remeasure);
+  fontListeners.set(el, remeasure);
 }
 
 function cleanupResizeObserver(el: TyTabs): void {
@@ -547,6 +558,11 @@ function cleanupResizeObserver(el: TyTabs): void {
   if (observer) {
     observer.disconnect();
     resizeObservers.delete(el);
+  }
+  const onFonts = fontListeners.get(el);
+  if (onFonts) {
+    document.fonts?.removeEventListener('loadingdone', onFonts);
+    fontListeners.delete(el);
   }
 }
 
@@ -568,14 +584,14 @@ function renderTabButtons(tabsEl: TyTabs, tabs: HTMLElement[], activeId: string 
     return `<button
       class="tab-button"
       role="tab"
-      data-tab-id="${tabId}"
-      id="tab-${tabId}"
+      data-tab-id="${escapeHtml(tabId)}"
+      id="tab-${escapeHtml(tabId)}"
       aria-selected="${active}"
       tabindex="${active ? '0' : '-1'}"
       data-active="${active}"
       ${disabled ? 'disabled aria-disabled="true"' : ''}
     >
-      ${labelType === 'slot' ? `<slot name="label-${tabId}"></slot>` : `<span class="tab-label">${textLabel}</span>`}
+      ${labelType === 'slot' ? `<slot name="label-${escapeHtml(tabId)}"></slot>` : `<span class="tab-label">${escapeHtml(textLabel)}</span>`}
     </button>`;
   }).join('');
   
@@ -609,14 +625,14 @@ function renderButtonsOnly(tabsEl: TyTabs, tabs: HTMLElement[], activeId: string
     return `<button
       class="tab-button"
       role="tab"
-      data-tab-id="${tabId}"
-      id="tab-${tabId}"
+      data-tab-id="${escapeHtml(tabId)}"
+      id="tab-${escapeHtml(tabId)}"
       aria-selected="${active}"
       tabindex="${active ? '0' : '-1'}"
       data-active="${active}"
       ${disabled ? 'disabled aria-disabled="true"' : ''}
     >
-      ${labelType === 'slot' ? `<slot name="label-${tabId}"></slot>` : `<span class="tab-label">${textLabel}</span>`}
+      ${labelType === 'slot' ? `<slot name="label-${escapeHtml(tabId)}"></slot>` : `<span class="tab-label">${escapeHtml(textLabel)}</span>`}
     </button>`;
   }).join('');
 }
@@ -648,7 +664,7 @@ function renderOverflowMenu(el: TyTabs, container: HTMLElement, allTabs: HTMLEle
   const trigger = document.createElement('button');
   trigger.className = 'tab-overflow-trigger';
   trigger.type = 'button';
-  trigger.setAttribute('aria-label', `${allTabs.length} tabs`);
+  trigger.setAttribute('aria-label', text(el, TEXTS, 'more-tabs-label', { n: allTabs.length }));
   trigger.textContent = '⋯';
 
   const popup = document.createElement('ty-popup');
@@ -728,8 +744,11 @@ function updateOverflow(el: TyTabs): void {
   // never notice it started overflowing again.
   const buttons = strip.querySelectorAll<HTMLElement>('.tab-button');
   const last = buttons[buttons.length - 1];
-  const contentWidth = last ? last.offsetLeft + last.offsetWidth : 0;
   const stripWidth = strip.clientWidth;
+  // Right-to-left the tabs run leftward from the strip's right edge, so the
+  // extent is measured from there (offsetLeft goes negative past the left edge).
+  const rtl = getComputedStyle(strip).direction === 'rtl';
+  const contentWidth = !last ? 0 : rtl ? stripWidth - last.offsetLeft : last.offsetLeft + last.offsetWidth;
   const hidden = contentWidth - stripWidth;
 
   // Clipping the strip is what cuts a custom marker's box-shadow off, so only
@@ -767,8 +786,10 @@ function updateEdgeFades(strip: HTMLElement): void {
   // Never fade more than is actually hidden: a full 28px veil over a 4px
   // sliver of overflow obscures far more than it hints at.
   const fade = (distance: number) => `${distance > 1 ? Math.min(28, distance) : 0}px`;
-  strip.style.setProperty('--ty-tabs-fade-left', fade(strip.scrollLeft));
-  strip.style.setProperty('--ty-tabs-fade-right', fade(maxScroll - strip.scrollLeft));
+  // Right-to-left, scrollLeft runs from 0 (start, at the right) down to -maxScroll.
+  const fromLeft = getComputedStyle(strip).direction === 'rtl' ? maxScroll + strip.scrollLeft : strip.scrollLeft;
+  strip.style.setProperty('--ty-tabs-fade-left', fade(fromLeft));
+  strip.style.setProperty('--ty-tabs-fade-right', fade(maxScroll - fromLeft));
 }
 
 /**
@@ -783,11 +804,14 @@ function scrollActiveIntoView(el: TyTabs, activeId: string, smooth: boolean): vo
   if (!shadowRoot) return;
 
   const strip = shadowRoot.querySelector<HTMLElement>('.tab-strip');
-  const button = shadowRoot.querySelector<HTMLElement>(`[data-tab-id='${activeId}']`);
+  const button = shadowRoot.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(activeId)}"]`);
   if (!strip || !button || strip.clientWidth <= 0) return;
 
   const centered = button.offsetLeft + button.offsetWidth / 2 - strip.clientWidth / 2;
-  const target = Math.max(0, Math.min(centered, strip.scrollWidth - strip.clientWidth));
+  const maxScroll = strip.scrollWidth - strip.clientWidth;
+  // Right-to-left, the scroll range is [-maxScroll, 0] and offsetLeft goes negative with it.
+  const rtl = getComputedStyle(strip).direction === 'rtl';
+  const target = rtl ? Math.min(0, Math.max(centered, -maxScroll)) : Math.max(0, Math.min(centered, maxScroll));
 
   if (Math.round(target) !== Math.round(strip.scrollLeft)) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -881,7 +905,7 @@ function render(el: TyTabs): void {
       <div class="tabs-container" data-placement="${placement}"${fixed ? ' data-fixed' : ''}>
         ${renderTabButtons(el, tabs, activeId)}
         <div class="panels-viewport" part="panels-container">
-          <div class="panels-wrapper" style="transform: ${carouselTransform(activeIndex)}">
+          <div class="panels-wrapper" style="--ty-tabs-active-index: ${activeIndex}">
             <slot></slot>
           </div>
         </div>
@@ -945,7 +969,7 @@ function cleanup(el: TyTabs): void {
  */
 export class TyTabs extends HTMLElement {
   static get observedAttributes() {
-    return ['width', 'height', 'active', 'placement', 'fixed'];
+    return ['width', 'height', 'active', 'placement', 'fixed', ...Object.keys(TEXTS), ...Object.keys(TAB_TEXTS)];
   }
   
   constructor() {
@@ -1007,9 +1031,17 @@ export class TyTabs extends HTMLElement {
     });
   }
 
+  declare moreTabsLabel: string;
+  declare loadErrorLabel: string;
+  declare retryLabel: string;
+
   attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
     // Before connect, connectedCallback renders everything at once.
     if (!this.isConnected) return;
+    if (name in TAB_TEXTS) {
+      this.querySelectorAll<TyTab>(':scope > ty-tab').forEach((tab) => tab._syncTexts?.());
+      return;
+    }
     // `active` only moves the shown tab — no re-render: rebuilding the
     // buttons and the "…" trigger momentarily widens the strip and the
     // ensure-visible glide twitches back ~52px.
@@ -1020,6 +1052,8 @@ export class TyTabs extends HTMLElement {
     } else render(this);
   }
 }
+
+textProperties(TyTabs, { ...TEXTS, ...TAB_TEXTS });
 
 if (!customElements.get('ty-tabs')) {
   customElements.define('ty-tabs', TyTabs);

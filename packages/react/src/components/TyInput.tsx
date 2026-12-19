@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { hostProps } from '../utils/host-props.js';
+import { textAttrs } from '../utils/text-attrs.js';
 import { needsPropertyBridge } from '../utils/react-version.js';
 import { useBooleanProperty } from '../utils/use-boolean-prop.js';
 
@@ -108,13 +109,17 @@ export interface TyInputProps extends Omit<React.HTMLAttributes<HTMLElement>, 'o
 
   /** Standard blur event */
   onBlur?: (event: FocusEvent) => void;
+  /** Built-in text, default "Show password" */
+  showPasswordLabel?: string;
+  /** Built-in text, default "Hide password" */
+  hidePasswordLabel?: string;
 }
 
 // One-time global warning flags so we don't spam the console.
 let _warnedOnInputProp = false;
 
 export const TyInput = React.forwardRef<HTMLElement, TyInputProps>(
-  ({ onChange, onChangeCommit, onFocus, onBlur, disabled, required, name, checked, debounce, pattern, minLength, maxLength, min, max, tooShortMessage, tooLongMessage, patternMessage, validate, ...props }, ref) => {
+  ({ onChange, onChangeCommit, onFocus, onBlur, disabled, required, name, checked, debounce, pattern, minLength, maxLength, min, max, tooShortMessage, tooLongMessage, patternMessage, validate, showPasswordLabel, hidePasswordLabel, ...props }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
 
     // A function can't be an attribute: set it as the element's property.
@@ -236,6 +241,7 @@ export const TyInput = React.forwardRef<HTMLElement, TyInputProps>(
 
     const webComponentProps: Record<string, any> = {
       ...hostProps(props),
+      ...textAttrs({ showPasswordLabel, hidePasswordLabel }),
       ref: elementRef,
     };
 

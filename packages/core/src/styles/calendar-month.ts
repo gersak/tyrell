@@ -165,6 +165,7 @@ export const calendarMonthStyles = `
   left: 50%;
   width: 4px;
   height: 4px;
+  /* physical, like left: 50% — centres the dot in RTL too */
   margin-left: -2px;
   border-radius: 50%;
   background: currentColor;

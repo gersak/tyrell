@@ -325,7 +325,9 @@ tag.addEventListener('click', (e) => toggle(e.detail.target.value));"]
                   ["dismissible" "boolean" "false" "Shows × and fires dismiss on it, or on Backspace / Delete."]
                   ["disabled" "boolean" "false" "No click or dismiss."]
                   "Data"
-                  ["value" "string" "Identifies the tag, e.g. in a click handler. Not an option: ty-select takes ty-option."]]
+                  ["value" "string" "Identifies the tag, e.g. in a click handler. Not an option: ty-select takes ty-option."]
+                  "Text"
+                  ["remove-label" "string" "\"Remove tag\"" "Name of the × button."]]
      :events [["click" "{target}" "Clickable tags only. Bubbles, composed, cancelable."]
               ["dismiss" "{target}" "The × was pressed, or Backspace / Delete. The tag stays until you remove it."]]
      :slots [["start" "Before the label: icon, avatar, dot."]

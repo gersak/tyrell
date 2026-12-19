@@ -85,10 +85,12 @@ ${inputStyles}
   box-sizing: border-box;
 }
 
+:host(:dir(rtl)) { --ty-local-dir: -1; }
+
 .switch-thumb {
   position: absolute;
   top: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: 16px;
   height: 16px;
   border-radius: min(50%, var(--ty-radius-full, 50%));
@@ -104,26 +106,26 @@ ${inputStyles}
 }
 
 .switch-container[aria-checked="true"] .switch-thumb {
-  transform: translateX(16px);
+  transform: translateX(calc(16px * var(--ty-local-dir, 1)));
 }
 
 .switch-container.xs .switch-track { width: 26px; height: 14px; }
 .switch-container.xs .switch-thumb { width: 10px; height: 10px; }
-.switch-container.xs[aria-checked="true"] .switch-thumb { transform: translateX(12px); }
+.switch-container.xs[aria-checked="true"] .switch-thumb { transform: translateX(calc(12px * var(--ty-local-dir, 1))); }
 
 .switch-container.sm .switch-track { width: 30px; height: 16px; }
 .switch-container.sm .switch-thumb { width: 12px; height: 12px; }
-.switch-container.sm[aria-checked="true"] .switch-thumb { transform: translateX(14px); }
+.switch-container.sm[aria-checked="true"] .switch-thumb { transform: translateX(calc(14px * var(--ty-local-dir, 1))); }
 
 /* md is default — already set above */
 
 .switch-container.lg .switch-track { width: 44px; height: 24px; }
 .switch-container.lg .switch-thumb { width: 20px; height: 20px; }
-.switch-container.lg[aria-checked="true"] .switch-thumb { transform: translateX(20px); }
+.switch-container.lg[aria-checked="true"] .switch-thumb { transform: translateX(calc(20px * var(--ty-local-dir, 1))); }
 
 .switch-container.xl .switch-track { width: 52px; height: 28px; }
 .switch-container.xl .switch-thumb { width: 24px; height: 24px; }
-.switch-container.xl[aria-checked="true"] .switch-thumb { transform: translateX(24px); }
+.switch-container.xl[aria-checked="true"] .switch-thumb { transform: translateX(calc(24px * var(--ty-local-dir, 1))); }
 
 /* Flavor variants set --ty-switch-track, consumed above */
 ${FLAVORS.map((f) => switchFlavor(f)).join("")}

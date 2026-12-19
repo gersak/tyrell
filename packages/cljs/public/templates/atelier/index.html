@@ -13,9 +13,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:opsz,wght@9..144,500..700&display=swap" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell-theme.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/dist/tyrell.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/dist/tyrell.js"></script>
     <script type="module" src="icons.js"></script>
 
     <style>
@@ -1143,10 +1143,83 @@
           flex-wrap: wrap;
         }
       }
+
+      /* Pinned projects: ty-sortable rows with a grip handle */
+      .pin {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px var(--tpl-pad) 10px 12px;
+        background: var(--ty-surface-elevated);
+      }
+
+      .pin + .pin {
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .pin [data-handle] {
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .pin .mega-icon {
+        width: 30px;
+        height: 30px;
+      }
+
+      /* Roles × permissions: one checkbox per cell */
+      .perms td:not(:first-child),
+      .perms th:not(:first-child) {
+        width: 1%;
+        text-align: center;
+      }
+
+      .perms ty-checkbox {
+        display: inline-flex;
+      }
+
+      /* Panels inside ty-tabs fill the height the tabs give them */
+      .tab-panel {
+        height: 100%;
+        overflow-y: auto;
+      }
+
+      .tab-panel.padded {
+        display: grid;
+        align-content: start;
+        gap: 16px;
+        padding: var(--tpl-pad);
+      }
+
+      .wizard-step {
+        display: grid;
+        align-content: start;
+        gap: 16px;
+        padding: 20px;
+      }
     </style>
   </head>
 
   <body>
+    <!--
+      Patterns in this file:
+      - Top nav with a mega menu, quick-create menu (ty-popup), tooltip      header.header
+      - Settings page: side menu with scroll-spy                            #settings-menu
+      - Profile form: required, maxlength, pattern + pattern-message,
+        minlength message, validate (reserved names)                        #profile
+      - Logo upload (ty-file-upload), radio cards (ty-radio-group), ty-copy  #workspace
+      - Reorderable list (ty-sortable with grip handles)                    #pinned
+      - Switch list, select with a button trigger                           #notifications
+      - Invite row, member list with role selects (tag trigger) + row menus
+        with a submenu, roles × permissions table (ty-checkbox), domain
+        pattern, invite link (ty-copy), help tooltips                      #members
+      - Plan card with usage meters, seats (number min/max), invoice table  #billing
+      - Tabs (ty-tabs): sessions, API keys (ty-copy), audit log in a
+        ty-scroll-container                                                 #security
+      - FAQ accordion (<details>), danger zone + confirm modal              #help, #confirm-delete
+      - Wizard in a modal (ty-wizard + ty-step) with per-step validation     #new-workspace
+      - Unsaved-changes bar                                                 #savebar
+    -->
     <header class="header">
       <div class="header-inner">
         <a class="brand" href="#">
@@ -1188,12 +1261,13 @@
               <ty-button appearance="ghost"><ty-icon slot="start" name="folder-plus" size="sm"></ty-icon> Project <kbd slot="end">P</kbd></ty-button>
               <ty-button appearance="ghost"><ty-icon slot="start" name="user-plus" size="sm"></ty-icon> Client <kbd slot="end">C</kbd></ty-button>
               <ty-button appearance="ghost"><ty-icon slot="start" name="file-pen-line" size="sm"></ty-icon> Brief <kbd slot="end">B</kbd></ty-button>
+              <ty-button appearance="ghost" data-open-wizard><ty-icon slot="start" name="layout-grid" size="sm"></ty-icon> Workspace <kbd slot="end">W</kbd></ty-button>
               <hr />
               <ty-button appearance="ghost"><ty-icon slot="start" name="upload" size="sm"></ty-icon> Upload files <kbd slot="end">U</kbd></ty-button>
             </div>
           </ty-popup>
         </ty-button>
-        <ty-button action appearance="ghost" size="md" aria-label="Toggle theme" data-theme-toggle><ty-icon name="moon"></ty-icon></ty-button>
+        <ty-button action appearance="ghost" size="md" aria-label="Toggle theme" data-theme-toggle><ty-icon name="moon"></ty-icon><ty-tooltip placement="bottom">Light or dark</ty-tooltip></ty-button>
         <ty-button action pill appearance="ghost" size="md" aria-label="Help" class="help">
           <ty-icon name="circle-help"></ty-icon>
           <ty-tooltip placement="bottom">Help center <kbd>?</kbd></ty-tooltip>
@@ -1216,6 +1290,7 @@
             <a href="#notifications"><ty-icon name="bell" size="sm"></ty-icon> Notifications</a>
             <a href="#members"><ty-icon name="users" size="sm"></ty-icon> Members</a>
             <a href="#billing"><ty-icon name="credit-card" size="sm"></ty-icon> Plan &amp; billing</a>
+            <a href="#security"><ty-icon name="shield-check" size="sm"></ty-icon> Security</a>
             <a href="#help"><ty-icon name="circle-help" size="sm"></ty-icon> Help</a>
           </div>
         </nav>
@@ -1291,7 +1366,47 @@
                     </label>
                   </div>
                 </ty-radio-group>
+                <ty-file-upload name="logo" label="Studio logo" accept="image/png,image/svg+xml" class="span-2" placeholder="Drop a PNG or SVG, or click to browse"></ty-file-upload>
               </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px">
+              <div class="card-header">
+                <div>
+                  <h3>Pinned projects</h3>
+                  <p>First on everyone's home page, in this order. Drag the grip to reorder.</p>
+                </div>
+                <div class="card-actions">
+                  <ty-button type="button" size="md" appearance="ghost" data-open-wizard><ty-icon slot="start" name="plus" size="sm"></ty-icon> New workspace</ty-button>
+                </div>
+              </div>
+              <!-- ty-sortable reports the new order (ty-sortable-change); the script moves the rows -->
+              <ty-sortable id="pinned" label="Pinned projects">
+                <div class="pin" data-key="korta">
+                  <ty-button type="button" action appearance="ghost" size="sm" data-handle aria-label="Move Vina Korta rebrand"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button>
+                  <span class="mega-icon ty-bg-primary ty-text-primary"><ty-icon name="wine" size="sm"></ty-icon></span>
+                  <span class="list-text"><strong>Vina Korta rebrand</strong><small>Identity · due Jan 12</small></span>
+                  <ty-tag size="sm" flavor="warning">Due soon</ty-tag>
+                </div>
+                <div class="pin" data-key="mare">
+                  <ty-button type="button" action appearance="ghost" size="sm" data-handle aria-label="Move Osteria Mare menus"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button>
+                  <span class="mega-icon ty-bg-success ty-text-success"><ty-icon name="utensils" size="sm"></ty-icon></span>
+                  <span class="list-text"><strong>Osteria Mare menus</strong><small>Print · in review</small></span>
+                  <ty-tag size="sm">In review</ty-tag>
+                </div>
+                <div class="pin" data-key="lav">
+                  <ty-button type="button" action appearance="ghost" size="sm" data-handle aria-label="Move Hotel Lav wayfinding"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button>
+                  <span class="mega-icon ty-bg-warning ty-text-warning"><ty-icon name="hotel" size="sm"></ty-icon></span>
+                  <span class="list-text"><strong>Hotel Lav wayfinding</strong><small>Signage · 3 new comments</small></span>
+                  <ty-tag size="sm" flavor="primary">3 new</ty-tag>
+                </div>
+                <div class="pin" data-key="kava" data-locked>
+                  <span style="width: 24px"></span>
+                  <span class="mega-icon ty-bg-neutral ty-text-neutral"><ty-icon name="coffee" size="sm"></ty-icon></span>
+                  <span class="list-text"><strong>Kava &amp; Co. packaging</strong><small>Archived projects stay last (data-locked)</small></span>
+                  <ty-tag size="sm" flavor="success">Approved</ty-tag>
+                </div>
+              </ty-sortable>
             </div>
           </section>
 
@@ -1391,6 +1506,46 @@
                 </li>
               </ul>
             </div>
+
+            <div class="card" style="margin-top: 20px">
+              <div class="card-header">
+                <div>
+                  <h3>Roles</h3>
+                  <p>What each role can do in every project. Owners and admins can do everything.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="table perms" id="perms">
+                  <thead>
+                    <tr><th>Permission</th><th>Admin</th><th>Editor</th><th>Viewer</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="strong">See files and comments</td><td><ty-checkbox checked disabled aria-label="Admin: see files and comments"></ty-checkbox></td><td><ty-checkbox name="perm-editor" value="view" checked flavor="primary" aria-label="Editor: see files and comments"></ty-checkbox></td><td><ty-checkbox name="perm-viewer" value="view" checked flavor="primary" aria-label="Viewer: see files and comments"></ty-checkbox></td></tr>
+                    <tr><td class="strong">Comment and approve</td><td><ty-checkbox checked disabled aria-label="Admin: comment and approve"></ty-checkbox></td><td><ty-checkbox name="perm-editor" value="comment" checked flavor="primary" aria-label="Editor: comment and approve"></ty-checkbox></td><td><ty-checkbox name="perm-viewer" value="comment" checked flavor="primary" aria-label="Viewer: comment and approve"></ty-checkbox></td></tr>
+                    <tr><td class="strong">Upload and edit files</td><td><ty-checkbox checked disabled aria-label="Admin: upload and edit files"></ty-checkbox></td><td><ty-checkbox name="perm-editor" value="edit" checked flavor="primary" aria-label="Editor: upload and edit files"></ty-checkbox></td><td><ty-checkbox name="perm-viewer" value="edit" flavor="primary" aria-label="Viewer: upload and edit files"></ty-checkbox></td></tr>
+                    <tr><td class="strong">Invite people</td><td><ty-checkbox checked disabled aria-label="Admin: invite people"></ty-checkbox></td><td><ty-checkbox name="perm-editor" value="invite" flavor="primary" aria-label="Editor: invite people"></ty-checkbox></td><td><ty-checkbox name="perm-viewer" value="invite" flavor="primary" aria-label="Viewer: invite people"></ty-checkbox></td></tr>
+                    <tr><td class="strong">Manage billing</td><td><ty-checkbox checked disabled aria-label="Admin: manage billing"></ty-checkbox></td><td><ty-checkbox name="perm-editor" value="billing" flavor="primary" aria-label="Editor: manage billing"></ty-checkbox></td><td><ty-checkbox name="perm-viewer" value="billing" flavor="primary" aria-label="Viewer: manage billing"></ty-checkbox></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card-body form-grid">
+                <ty-input
+                  name="domain"
+                  label="Auto-join domain"
+                  placeholder="atelier.studio"
+                  size="md"
+                  pattern="([a-z0-9\-]+\.)+[a-z]{2,}"
+                  pattern-message="A domain like atelier.studio, without https:// or @"
+                >
+                  <ty-icon slot="start" name="globe" size="sm"></ty-icon>
+                  <ty-button slot="end" type="button" action appearance="ghost" size="md" aria-label="About auto-join">
+                    <ty-icon name="info" size="sm"></ty-icon>
+                    <ty-tooltip placement="top-end">People who sign up with this email domain join as <strong>viewers</strong>.</ty-tooltip>
+                  </ty-button>
+                </ty-input>
+                <ty-copy label="Invite link" value="https://atelier.app/join/radic-7Hq2" size="md"></ty-copy>
+              </div>
+            </div>
           </section>
 
           <!-- Billing -->
@@ -1412,6 +1567,8 @@
                     <ty-button type="button" size="lg" flavor="primary">Change plan</ty-button>
                     <ty-button type="button" size="lg" appearance="ghost">Compare plans</ty-button>
                   </div>
+                  <!-- min: you can't drop below the 5 seats in use; max: the plan's cap -->
+                  <ty-input name="seats" type="number" label="Seats" value="10" min="5" max="50" size="md" style="max-width: 180px"></ty-input>
                 </div>
                 <div class="card-body stack" style="gap: 18px">
                   <div class="usage">
@@ -1447,6 +1604,63 @@
                   </table>
                 </div>
               </div>
+            </div>
+          </section>
+
+          <!-- Security -->
+          <section id="security">
+            <div class="section-title">
+              <h2>Security</h2>
+              <p>Where you're signed in, API access, and who changed what.</p>
+            </div>
+            <div class="card">
+              <ty-tabs height="380px" active="sessions" id="security-tabs">
+                <ty-tab id="sessions" label="Sessions">
+                  <ul class="list tab-panel">
+                    <li>
+                      <ty-icon name="laptop" class="ty-text-"></ty-icon>
+                      <div class="list-text"><strong>MacBook Pro · Safari</strong><small>Zagreb · active now</small></div>
+                      <ty-tag size="sm" flavor="success">This device</ty-tag>
+                    </li>
+                    <li>
+                      <ty-icon name="smartphone" class="ty-text-"></ty-icon>
+                      <div class="list-text"><strong>iPhone · Atelier app</strong><small>Split · 2 hours ago</small></div>
+                      <ty-button type="button" size="md" appearance="ghost" data-sign-out>Sign out</ty-button>
+                    </li>
+                    <li>
+                      <ty-icon name="monitor" class="ty-text-"></ty-icon>
+                      <div class="list-text"><strong>Windows · Chrome</strong><small>Ljubljana · Dec 9</small></div>
+                      <ty-button type="button" size="md" appearance="ghost" data-sign-out>Sign out</ty-button>
+                    </li>
+                  </ul>
+                </ty-tab>
+                <ty-tab id="api" label="API keys">
+                  <div class="tab-panel padded">
+                    <ty-copy label="Production key" value="atl_live_4f9b21c7e0d84a6c9f12" format="code" size="md"></ty-copy>
+                    <ty-copy label="Test key" value="atl_test_0b7d55a1c3e94f28b6aa" format="code" size="md"></ty-copy>
+                    <div class="row">
+                      <ty-button type="button" size="md" appearance="outlined"><ty-icon slot="start" name="rotate-cw" size="sm"></ty-icon> Rotate keys</ty-button>
+                      <small class="muted">Old keys stop working after 24 hours.</small>
+                    </div>
+                  </div>
+                </ty-tab>
+                <ty-tab id="audit" label="Audit log">
+                  <!-- The log scrolls inside the tab; the edge shadows say there's more -->
+                  <ty-scroll-container max-height="100%" style="height: 100%">
+                    <ul class="list" id="audit-log">
+                      <li><ty-icon name="user-plus" size="sm" class="ty-text-"></ty-icon><div class="list-text"><strong>Tomás invited marko@atelier.studio as editor</strong><small>Dec 12 · 16:40</small></div></li>
+                      <li><ty-icon name="key-round" size="sm" class="ty-text-"></ty-icon><div class="list-text"><strong>Ines rotated the production API key</strong><small>Dec 11 · 09:12</small></div></li>
+                      <li><ty-icon name="shield-check" size="sm" class="ty-text-"></ty-icon><div class="list-text"><strong>Two-step sign-in turned on for admins</strong><small>Dec 10 · 18:03</small></div></li>
+                      <li><ty-icon name="folder-input" size="sm" class="ty-text-"></ty-icon><div class="list-text"><strong>Aiko moved Osteria Mare menus to Review</strong><small>Dec 10 · 11:27</small></div></li>
+                      <li><ty-icon name="user-minus" size="sm" class="ty-text-"></ty-icon><div class="list-text"><strong>Ines removed petra@kunde.de</strong><small>Dec 8 · 14:55</small></div></li>
+                      <li><ty-icon name="credit-card" size="sm" class="ty-text-"></ty-icon><div class="list-text"><strong>Card ending 4417 charged €120.00</strong><small>Dec 1 · 00:04</small></div></li>
+                      <li><ty-icon name="globe" size="sm" class="ty-text-"></ty-icon><div class="list-text"><strong>Auto-join domain set to atelier.studio</strong><small>Nov 28 · 10:31</small></div></li>
+                      <li><ty-icon name="file-lock" size="sm" class="ty-text-"></ty-icon><div class="list-text"><strong>Lena's access to Hotel Lav limited to viewing</strong><small>Nov 26 · 15:20</small></div></li>
+                      <li><ty-icon name="log-in" size="sm" class="ty-text-"></ty-icon><div class="list-text"><strong>New sign-in from Windows · Chrome, Ljubljana</strong><small>Nov 24 · 08:46</small></div></li>
+                    </ul>
+                  </ty-scroll-container>
+                </ty-tab>
+              </ty-tabs>
             </div>
           </section>
 
@@ -1535,6 +1749,53 @@
           <ty-button type="button" size="lg" flavor="danger" id="confirm-delete-btn" disabled>Delete forever</ty-button>
         </footer>
       </div>
+    </ty-modal>
+
+    <!-- Create workspace: a wizard in a modal. Next checks the current step's fields first. -->
+    <ty-modal id="new-workspace" label="Create a workspace" sheet>
+      <form class="modal-panel" id="wizard-form" style="width: min(620px, calc(100vw - 32px))" novalidate>
+        <header>
+          <h2>New workspace</h2>
+          <p>Three short steps. Everything can change later.</p>
+        </header>
+        <div class="modal-body">
+          <ty-wizard id="wizard" active="ws-name" orientation="horizontal">
+            <ty-step id="ws-name" label="Name" description="What it's called">
+              <div class="wizard-step">
+                <ty-input name="ws-name" label="Studio name" placeholder="Atelier North" size="md" required maxlength="40"></ty-input>
+                <ty-input name="ws-slug" label="Address" placeholder="north" size="md" required minlength="3" maxlength="32" pattern="[a-z0-9\-]+" pattern-message="Lowercase letters, digits and - only">
+                  <span slot="start" class="faint">atelier.app/</span>
+                </ty-input>
+              </div>
+            </ty-step>
+            <ty-step id="ws-team" label="Team" description="Who's in">
+              <div class="wizard-step">
+                <ty-input name="ws-seats" type="number" label="Seats" value="3" min="1" max="50" size="md" required></ty-input>
+                <ty-textarea name="ws-invites" label="Invite by email" placeholder="one@studio.com, two@studio.com" rows="3"></ty-textarea>
+              </div>
+            </ty-step>
+            <ty-step id="ws-start" label="Start" description="What's in it">
+              <div class="wizard-step">
+                <ty-select name="ws-template" label="Start from" value="blank" size="md" no-clear>
+                  <ty-option value="blank">Blank workspace</ty-option>
+                  <ty-option value="identity">Brand identity projects</ty-option>
+                  <ty-option value="print">Print and packaging</ty-option>
+                </ty-select>
+                <label class="setting" style="padding-inline: 0">
+                  <span><strong>Copy members from Atelier Radić</strong><small>Same people, same roles.</small></span>
+                  <ty-switch name="ws-copy" flavor="primary"></ty-switch>
+                </label>
+              </div>
+            </ty-step>
+          </ty-wizard>
+        </div>
+        <footer>
+          <ty-button type="button" size="lg" appearance="ghost" id="wizard-back" disabled>Back</ty-button>
+          <span class="spacer"></span>
+          <ty-button type="button" size="lg" appearance="outlined" data-close>Cancel</ty-button>
+          <ty-button type="button" size="lg" flavor="primary" id="wizard-next">Next</ty-button>
+        </footer>
+      </form>
     </ty-modal>
 
     <script type="module">
@@ -1628,6 +1889,72 @@
         document.getElementById("member-list").append(li);
         email.value = "";
       });
+
+      // Pinned projects: ty-sortable fires ty-sortable-change with the new key
+      // order and leaves the DOM alone; the page applies it. data-locked rows
+      // can't be dragged.
+      const pinned = document.getElementById("pinned");
+      pinned.addEventListener("ty-sortable-change", (e) => {
+        for (const key of e.detail.value.order[pinned.id]) pinned.append(pinned.querySelector(`[data-key="${key}"]`));
+        pinned.append(pinned.querySelector("[data-locked]"));
+        dirty();
+      });
+
+      // Sessions
+      document.getElementById("security-tabs").addEventListener("click", (e) => {
+        if (e.target.closest("[data-sign-out]")) e.target.closest("li").remove();
+      });
+
+      // Create-workspace wizard: the page owns the active step. Next validates
+      // the fields of the current step only; finished steps can be revisited
+      // from the indicators (ty-wizard-step-change only reports the click).
+      const wizardModal = document.getElementById("new-workspace");
+      const wizardForm = document.getElementById("wizard-form");
+      const wizard = document.getElementById("wizard");
+      const stepIds = [...wizard.querySelectorAll("ty-step")].map((s) => s.id);
+      const done = new Set();
+      const back = document.getElementById("wizard-back");
+      const next = document.getElementById("wizard-next");
+      function goTo(id) {
+        wizard.setAttribute("active", id);
+        wizard.setAttribute("completed", [...done].join(","));
+        const i = stepIds.indexOf(id);
+        back.disabled = i === 0;
+        next.textContent = i === stepIds.length - 1 ? "Create workspace" : "Next";
+      }
+      // Seats and invites: a rule across two fields, so it's a validate function.
+      const seats = wizardForm.querySelector('[name="ws-seats"]');
+      const invites = wizardForm.querySelector('[name="ws-invites"]');
+      const emails = (v) => v.split(/[\s,]+/).filter(Boolean);
+      invites.validate = (value) => {
+        const bad = emails(value).find((m) => !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(m));
+        if (bad) return `${bad} isn't an email address`;
+        const room = Number(seats.value) - 1; // you take one seat
+        return emails(value).length > room ? `${seats.value} seats fit you and ${room} ${room === 1 ? "other person" : "others"}` : null;
+      };
+      seats.addEventListener("change", () => (invites.validate = invites.validate));
+      next.addEventListener("click", () => {
+        const step = wizard.querySelector(`ty-step[id="${wizard.getAttribute("active")}"]`);
+        const fields = [...step.querySelectorAll("ty-input, ty-textarea, ty-select")];
+        if (!fields.every((f) => f.reportValidity())) return;
+        done.add(step.id);
+        const i = stepIds.indexOf(step.id);
+        if (i < stepIds.length - 1) return goTo(stepIds[i + 1]);
+        wizardModal.hide();
+      });
+      back.addEventListener("click", () => goTo(stepIds[Math.max(0, stepIds.indexOf(wizard.getAttribute("active")) - 1)]));
+      wizard.addEventListener("ty-wizard-step-change", (e) => {
+        if (done.has(e.detail.activeId)) goTo(e.detail.activeId);
+      });
+      document.querySelectorAll("[data-open-wizard]").forEach((b) =>
+        b.addEventListener("click", () => {
+          wizardForm.reset();
+          done.clear();
+          goTo(stepIds[0]);
+          wizardModal.show();
+        }),
+      );
+      wizardForm.querySelector("[data-close]").addEventListener("click", () => wizardModal.hide());
 
       // Delete confirmation: enable only when the name matches.
       const modal = document.getElementById("confirm-delete");

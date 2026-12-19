@@ -10,6 +10,10 @@ export const popupStyles = `
   position: fixed;
   top: 0;
   left: 0;
+  /* The UA dialog/popover rule sets inset-inline-end: 0, which is right: 0 in RTL
+     and would win over left. Position from top/left only. */
+  right: auto;
+  bottom: auto;
 
   /* Reset dialog defaults */
   margin: 0;

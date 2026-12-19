@@ -1,6 +1,7 @@
 import { fixture, html, expect, nextFrame } from '@open-wc/testing';
 import {
   computeAnchoredPosition,
+  findBestPosition,
   preferenceChain,
   placementToAnchored,
   placements,
@@ -80,6 +81,16 @@ describe('computeAnchoredPosition', () => {
     expect(pos.topY).to.equal(anchor.bottom + 4);
   });
 
+  it('rtl: start aligns to the trigger right edge, end to its left, center unchanged', () => {
+    const anchor = rect(100, 400, 200, 40);
+    const at = (align?: 'start' | 'center' | 'end') =>
+      computeAnchoredPosition({ anchorRect: anchor, popupWidth: 320, popupHeight: 300, align, rtl: true }).x;
+    expect(at()).to.equal(600 - 320);
+    expect(at('start')).to.equal(600 - 320);
+    expect(at('end')).to.equal(400);
+    expect(at('center')).to.equal(400 - 60);
+  });
+
   it('opens above when below does not fit but above does', () => {
     const anchor = rect(vh() - 60, 50, 200, 40);
     const pos = computeAnchoredPosition({ anchorRect: anchor, popupWidth: 320, popupHeight: 300 });
@@ -96,6 +107,7 @@ describe('computeAnchoredPosition', () => {
       popupHeight: vh() * 2, // fits nowhere
     });
     expect(pos.below, 'must not flip above into 10px of space').to.be.true;
+    expect(pos.maxHeight, 'room below, less gap and padding').to.equal(vh() - anchor.bottom - 4 - 8);
   });
 
   it('clamps x into the viewport on both edges', () => {
@@ -134,6 +146,32 @@ describe('computeAnchoredPosition', () => {
       align: 'end',
     });
     expect(pos.x).to.equal(8);
+  });
+});
+
+describe('findBestPosition with a transparent wrap (containerPadding)', () => {
+  const box = (left: number, top: number, width: number, height: number) => {
+    const el = document.createElement('div');
+    el.style.cssText = `position:fixed;left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
+    document.body.appendChild(el);
+    return el;
+  };
+  afterEach(() => document.querySelectorAll('body > div[style*="fixed"]').forEach((e) => e.remove()));
+
+  it('a panel wider than the room left of its trigger is shifted in, not painted off the left edge', () => {
+    // 340px panel in a 16px wrap, bottom-end of a trigger whose right edge is at 330
+    const target = box(300, 100, 30, 30);
+    const floating = box(0, 0, 340 + 32, 200);
+    const pos = findBestPosition({ targetEl: target, floatingEl: floating, preferences: ['bottom-end'], padding: 8, containerPadding: 16 });
+    expect(pos.x + 16, 'painted left edge').to.be.at.least(8);
+  });
+
+  it('a panel that fits keeps its alignment (wrap may run past the edge)', () => {
+    const target = box(8, 100, 30, 30);
+    const floating = box(0, 0, 200 + 32, 100);
+    const pos = findBestPosition({ targetEl: target, floatingEl: floating, preferences: ['bottom-start'], padding: 8, containerPadding: 16 });
+    expect(pos.placement).to.equal('bottom-start');
+    expect(pos.x + 16, 'painted left edge flush with the trigger').to.equal(8);
   });
 });
 

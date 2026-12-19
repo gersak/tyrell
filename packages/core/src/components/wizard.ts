@@ -8,6 +8,8 @@
 
 import { ensureStyles } from '../utils/styles.js';
 import { wizardStyles } from '../styles/wizard.js';
+import { escapeHtml } from '../utils/escape.js';
+import { text, textProperties } from '../utils/text.js';
 
 /**
  * Wizard container attributes configuration
@@ -64,7 +66,7 @@ function getCompletedStepIds(el: TyWizard): Set<string> {
  * Looks in ty-wizard's light DOM for slot='indicator-{step-id}' elements.
  */
 function hasCustomIndicator(wizardEl: TyWizard, stepId: string): boolean {
-  return wizardEl.querySelector(`[slot='indicator-${stepId}']`) !== null;
+  return wizardEl.querySelector(`[slot="indicator-${CSS.escape(stepId)}"]`) !== null;
 }
 
 function isStepDisabled(step: HTMLElement): boolean {
@@ -90,36 +92,6 @@ function getActiveStepId(el: TyWizard, steps: HTMLElement[]): string | null {
   }
 
   return null;
-}
-
-function setActiveStep(el: TyWizard, stepId: string): void {
-  el.setAttribute('active', stepId);
-}
-
-function dispatchStepChangeEvent(
-  el: TyWizard,
-  activeId: string,
-  activeIndex: number,
-  previousId: string | null,
-  previousIndex: number | null
-): void {
-  const direction = previousIndex === null ? 'none'
-    : activeIndex > previousIndex ? 'forward'
-    : activeIndex < previousIndex ? 'backward'
-    : 'none';
-
-  const event = new CustomEvent<WizardStepChangeDetail>('ty-wizard-step-change', {
-    detail: {
-      activeId,
-      activeIndex,
-      previousId,
-      previousIndex,
-      direction,
-    },
-    bubbles: true,
-    cancelable: false,
-  });
-  el.dispatchEvent(event);
 }
 
 /** Step indicator click — only dispatches an event; it never navigates. */
@@ -162,7 +134,7 @@ function cleanupEventListeners(el: TyWizard): void {
   if (!shadowRoot) return;
 
   handlers.stepClickHandlers.forEach((handler, stepId) => {
-    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-step-id='${stepId}']`);
+    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-step-id="${CSS.escape(stepId)}"]`);
     if (button) {
       button.removeEventListener('pointerdown', handler);
       button.removeEventListener('click', handler);
@@ -183,7 +155,7 @@ function setupEventListeners(el: TyWizard, shadowRoot: ShadowRoot, steps: HTMLEl
     const stepId = getStepId(step);
     if (!stepId) return;
 
-    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-step-id='${stepId}']`);
+    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-step-id="${CSS.escape(stepId)}"]`);
     if (button) {
       // pointerdown for pointers; click only when it came from the keyboard
       // (Enter/Space report detail 0), so a mouse click doesn't fire twice.
@@ -197,7 +169,35 @@ function setupEventListeners(el: TyWizard, shadowRoot: ShadowRoot, steps: HTMLEl
     }
   });
 
+  // The rail is rebuilt on every render, so this listener goes with it.
+  shadowRoot.querySelector('.step-indicators')?.addEventListener('keydown', (e) => handleStepKeydown(el, shadowRoot, e as KeyboardEvent));
+
   eventHandlers.set(el, handlers);
+}
+
+/**
+ * Arrow keys / Home / End move focus along the rail (roving tabindex) and
+ * request that step, like a click. Arrows follow the visual order, so
+ * Left/Right swap in right-to-left.
+ */
+function handleStepKeydown(el: TyWizard, shadowRoot: ShadowRoot, e: KeyboardEvent): void {
+  const rtl = getComputedStyle(el).direction === 'rtl';
+  const forward = ['ArrowDown', rtl ? 'ArrowLeft' : 'ArrowRight'];
+  const back = ['ArrowUp', rtl ? 'ArrowRight' : 'ArrowLeft'];
+  if (![...forward, ...back, 'Home', 'End'].includes(e.key)) return;
+  const current = (e.target as Element).closest?.('.step-indicator')?.getAttribute('data-step-id');
+  const ids = Array.from(shadowRoot.querySelectorAll('.step-indicator:not([disabled])'))
+    .map((b) => b.getAttribute('data-step-id')!);
+  const i = current ? ids.indexOf(current) : -1;
+  if (i < 0) return;
+  const next = e.key === 'Home' ? ids[0]
+    : e.key === 'End' ? ids[ids.length - 1]
+    : forward.includes(e.key) ? ids[(i + 1) % ids.length]
+    : ids[(i - 1 + ids.length) % ids.length];
+  e.preventDefault();
+  if (next === current) return;
+  shadowRoot.querySelector<HTMLElement>(`[data-step-id="${CSS.escape(next)}"]`)?.focus();
+  handleStepClick(el, next, e);
 }
 
 /** Update ARIA/state attributes on step indicators without re-rendering. */
@@ -208,8 +208,8 @@ function updateStepIndicators(el: TyWizard, shadowRoot: ShadowRoot, activeId: st
     const stepId = getStepId(step);
     if (!stepId) return;
 
-    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-step-id='${stepId}']`);
-    const circle = shadowRoot.querySelector<HTMLElement>(`[data-step-id='${stepId}'] .step-circle`);
+    const button = shadowRoot.querySelector<HTMLButtonElement>(`[data-step-id="${CSS.escape(stepId)}"]`);
+    const circle = shadowRoot.querySelector<HTMLElement>(`[data-step-id="${CSS.escape(stepId)}"] .step-circle`);
     const isActive = stepId === activeId;
 
     if (button) {
@@ -223,7 +223,7 @@ function updateStepIndicators(el: TyWizard, shadowRoot: ShadowRoot, activeId: st
     button?.setAttribute('data-state', state);
     circle?.setAttribute('data-state', state);
 
-    const slottedIndicator = el.querySelector(`[slot='indicator-${stepId}']`);
+    const slottedIndicator = el.querySelector(`[slot="indicator-${CSS.escape(stepId)}"]`);
     if (slottedIndicator) {
       slottedIndicator.setAttribute('data-active', String(isActive));
     }
@@ -238,41 +238,6 @@ function updatePanelInteraction(el: TyWizard, activeId: string): void {
     if (!stepId) return;
     step.setAttribute('data-active', String(stepId === activeId));
   });
-}
-
-/**
- * Update only the active step state without re-rendering DOM.
- * This is called when only the active or completed attribute changes.
- */
-function updateActiveStepState(el: TyWizard, stepId: string): void {
-  const steps = getChildSteps(el);
-  const shadowRoot = el.shadowRoot;
-  if (!shadowRoot) return;
-
-  const currentActive = getActiveStepId(el, steps);
-  const currentIndex = currentActive ? findStepIndex(steps, currentActive) : undefined;
-  const newIndex = findStepIndex(steps, stepId);
-
-  // Only update if different step and valid
-  if (currentActive === stepId || newIndex === undefined) return;
-
-  el.style.setProperty('--ty-wizard-active-index', String(newIndex));
-  updateStepIndicators(el, shadowRoot, stepId);
-  updatePanelInteraction(el, stepId);
-
-  // Reset scroll position of new active panel
-  const newPanel = steps[newIndex] as any;
-  if (newPanel?.resetScroll) {
-    newPanel.resetScroll();
-  }
-
-  dispatchStepChangeEvent(
-    el,
-    stepId,
-    newIndex,
-    currentActive,
-    currentIndex ?? null
-  );
 }
 
 /** Step status: the explicit `status` attribute wins, otherwise it's derived. */
@@ -291,11 +256,24 @@ function getStepStatus(step: HTMLElement, stepId: string, activeId: string | nul
 const CHECK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 const ALERT_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="13"></line><line x1="12" y1="18.5" x2="12" y2="18.6"></line></svg>`;
 
-const STATE_TEXT: Record<string, string> = {
-  completed: 'completed',
-  active: 'current',
-  pending: 'not started',
-  error: 'has an error',
+/** Built-in text; each key is an attribute that replaces it.
+ *  {n}: step number, {total}: step count, {state}: the step-*-label for the step's state. */
+const TEXTS = {
+  'steps-label': 'Steps',
+  'step-count-label': 'Step {n} of {total}',
+  'untitled-step-label': 'Step {n}',
+  'step-sr-label': ', step {n} of {total}, {state}',
+  'step-completed-label': 'completed',
+  'step-current-label': 'current',
+  'step-pending-label': 'not started',
+  'step-error-label': 'has an error',
+};
+
+const STATE_ATTR: Record<string, string> = {
+  completed: 'step-completed-label',
+  active: 'step-current-label',
+  pending: 'step-pending-label',
+  error: 'step-error-label',
 };
 
 function renderStepIndicators(wizardEl: TyWizard, steps: HTMLElement[], activeId: string | null, completedIds: Set<string>): string {
@@ -306,14 +284,14 @@ function renderStepIndicators(wizardEl: TyWizard, steps: HTMLElement[], activeId
     const stepId = getStepId(step);
     if (!stepId) return '';
 
-    const label = step.getAttribute('label') || `Step ${index + 1}`;
+    const label = step.getAttribute('label') || text(wizardEl, TEXTS, 'untitled-step-label', { n: index + 1 });
     const description = step.getAttribute('description') || '';
     const disabled = isStepDisabled(step);
     const isActive = stepId === activeId;
     const state = getStepStatus(step, stepId, activeId, completedIds);
 
     const circleContent = hasCustomIndicator(wizardEl, stepId)
-      ? `<slot name="indicator-${stepId}"></slot>`
+      ? `<slot name="indicator-${escapeHtml(stepId)}"></slot>`
       : state === 'completed' ? CHECK_SVG
       : state === 'error' ? ALERT_SVG
       : `<span aria-hidden="true">${index + 1}</span>`;
@@ -327,8 +305,8 @@ function renderStepIndicators(wizardEl: TyWizard, steps: HTMLElement[], activeId
       class="step-indicator"
       role="tab"
       type="button"
-      data-step-id="${stepId}"
-      id="step-${stepId}"
+      data-step-id="${escapeHtml(stepId)}"
+      id="step-${escapeHtml(stepId)}"
       data-state="${state}"
       data-done="${state === 'completed' || (state === 'active' && completedIds.has(stepId))}"
       aria-selected="${isActive}"
@@ -338,16 +316,16 @@ function renderStepIndicators(wizardEl: TyWizard, steps: HTMLElement[], activeId
     >
       <span class="step-circle" data-state="${state}" part="step-circle">${circleContent}</span>
       <span class="step-text">
-        <span class="step-label">${label}</span>
-        ${description ? `<span class="step-description">${description}</span>` : ''}
-        <span class="sr-only">, step ${index + 1} of ${total}, ${STATE_TEXT[state] ?? state}</span>
+        <span class="step-label">${escapeHtml(label)}</span>
+        ${description ? `<span class="step-description">${escapeHtml(description)}</span>` : ''}
+        <span class="sr-only">${escapeHtml(text(wizardEl, TEXTS, 'step-sr-label', { n: index + 1, total, state: STATE_ATTR[state] ? text(wizardEl, TEXTS, STATE_ATTR[state]) : state }))}</span>
       </span>
     </button>`;
   }).join('');
 
   // Compact header for narrow containers: "Step N of M · Label" + segments.
   const active = steps[activeIndex];
-  const activeLabel = active ? (active.getAttribute('label') || `Step ${activeIndex + 1}`) : '';
+  const activeLabel = active ? (active.getAttribute('label') || text(wizardEl, TEXTS, 'untitled-step-label', { n: activeIndex + 1 })) : '';
   const activeDescription = active?.getAttribute('description') || '';
   const segments = steps.map((step) => {
     const stepId = getStepId(step) || '';
@@ -356,16 +334,16 @@ function renderStepIndicators(wizardEl: TyWizard, steps: HTMLElement[], activeId
 
   return `
     <div class="step-indicators-wrapper" part="indicators-wrapper">
-      <div class="step-indicators" role="tablist" aria-label="Steps">
+      <div class="step-indicators" role="tablist" aria-label="${escapeHtml(text(wizardEl, TEXTS, 'steps-label'))}">
         ${indicators}
       </div>
       <div class="step-compact">
         <div class="compact-top">
           <span class="compact-where">
-            <span class="compact-count">Step ${total ? activeIndex + 1 : 0} of ${total}</span>
-            <span class="compact-label">${activeLabel}</span>
+            <span class="compact-count">${escapeHtml(text(wizardEl, TEXTS, 'step-count-label', { n: total ? activeIndex + 1 : 0, total }))}</span>
+            <span class="compact-label">${escapeHtml(activeLabel)}</span>
           </span>
-          ${activeDescription ? `<span class="compact-description">${activeDescription}</span>` : ''}
+          ${activeDescription ? `<span class="compact-description">${escapeHtml(activeDescription)}</span>` : ''}
         </div>
         <div class="compact-segments" part="progress">${segments}</div>
       </div>
@@ -422,6 +400,8 @@ function render(el: TyWizard): void {
     viewport = shadowRoot.querySelector('.panels-viewport')!;
   }
 
+  // The rail is rebuilt below; keep keyboard focus on the same step.
+  const focusedId = (shadowRoot.activeElement as Element | null)?.closest?.('.step-indicator')?.getAttribute('data-step-id');
   shadowRoot.querySelector('.step-indicators-wrapper')?.remove();
   const tmp = document.createElement('div');
   tmp.innerHTML = renderStepIndicators(el, steps, activeId, completedIds);
@@ -430,9 +410,12 @@ function render(el: TyWizard): void {
   setupEventListeners(el, shadowRoot, steps);
   updateStepIndicators(el, shadowRoot, activeId || '');
   if (activeId) updatePanelInteraction(el, activeId);
+  if (focusedId) shadowRoot.querySelector<HTMLElement>(`[data-step-id="${CSS.escape(focusedId)}"]`)?.focus();
 
   if (!resizeObservers.has(el)) {
-    const ro = new ResizeObserver(() => updateCompact(el));
+    // Next frame: toggling .compact resizes the observed host, which inside
+    // the callback raises "ResizeObserver loop completed with undelivered notifications".
+    const ro = new ResizeObserver(() => requestAnimationFrame(() => updateCompact(el)));
     ro.observe(el);
     resizeObservers.set(el, ro);
     // Label widths change once web fonts arrive; the host size doesn't.
@@ -470,7 +453,7 @@ function updateCompact(el: TyWizard): void {
         + Math.max(0, ...texts.map((t) => t.scrollWidth));
       if (i < buttons.length - 1) {
         const after = getComputedStyle(b, '::after');
-        natural += px(getComputedStyle(b).columnGap) + px(after.minWidth) + px(after.marginLeft);
+        natural += px(getComputedStyle(b).columnGap) + px(after.minWidth) + px(after.marginLeft) + px(after.marginRight);
       }
     });
     const cs = getComputedStyle(wrapper);
@@ -493,7 +476,7 @@ function cleanup(el: TyWizard): void {
  */
 export class TyWizard extends HTMLElement {
   static get observedAttributes() {
-    return ['width', 'height', 'active', 'completed', 'orientation'];
+    return ['width', 'height', 'active', 'completed', 'orientation', ...Object.keys(TEXTS)];
   }
 
   constructor() {
@@ -517,7 +500,7 @@ export class TyWizard extends HTMLElement {
       // which left a stale indicator (e.g. an error X on a completed step).
       const relevant = records.some((r) =>
         (r.type === 'childList' && r.target === this) ||
-        ((r.target as Element).tagName === 'TY-STEP' && (r.target as Element).parentElement === this));
+        (r.type === 'attributes' && (r.target as Element).tagName === 'TY-STEP' && (r.target as Element).parentElement === this));
       if (!relevant || this._childRenderQueued) return;
       this._childRenderQueued = true;
       queueMicrotask(() => {
@@ -539,13 +522,18 @@ export class TyWizard extends HTMLElement {
     cleanup(this);
   }
 
+  declare stepsLabel: string;
+  declare stepCountLabel: string;
+  declare untitledStepLabel: string;
+  declare stepSrLabel: string;
+  declare stepCompletedLabel: string;
+  declare stepCurrentLabel: string;
+  declare stepPendingLabel: string;
+  declare stepErrorLabel: string;
+
   attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
     // Smart rendering: only full render when structural attributes change
     if (name === 'active') {
-      if (newValue) {
-        updateActiveStepState(this, newValue);
-      }
-      // Always call render after active change to update indicator states
       render(this);
     } else if (name === 'completed') {
       render(this);
@@ -556,6 +544,8 @@ export class TyWizard extends HTMLElement {
 }
 
 // Register the custom element
+textProperties(TyWizard, TEXTS);
+
 if (!customElements.get('ty-wizard')) {
   customElements.define('ty-wizard', TyWizard);
 }

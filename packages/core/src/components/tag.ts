@@ -14,6 +14,11 @@ import { TyComponent } from "../base/ty-component.js";
 import type { PropertyChange } from "../utils/property-manager.js";
 import { ensureStyles } from "../utils/styles.js";
 import { tagStyles } from "../styles/tag.js";
+import { escapeHtml } from "../utils/escape.js";
+import { text, textConfig, textProperties } from "../utils/text.js";
+
+/** Built-in text; each key is an attribute that replaces it. */
+const TEXTS = { "remove-label": "Remove tag" };
 
 interface TagState {
   flavor: Flavor;
@@ -89,7 +94,10 @@ export class TyTag extends TyComponent<TagState> implements TyTagElement {
       visual: true,
       default: false,
     },
+    ...textConfig(TEXTS),
   };
+
+  declare removeLabel: string;
 
   private _cleanup: (() => void) | null = null;
 
@@ -253,11 +261,10 @@ export class TyTag extends TyComponent<TagState> implements TyTagElement {
 
     const tabindex = this.clickable ? ' tabindex="0"' : "";
     const ariaDisabled = this.disabled ? ' aria-disabled="true"' : "";
-    const dataValue = this.value ? ` data-value="${this.value}"` : "";
 
     const dismissButton = this.dismissible
       ? `
-      <button class="tag-dismiss" type="button" aria-label="Remove tag">
+      <button class="tag-dismiss" type="button" aria-label="${escapeHtml(text(this, TEXTS, "remove-label"))}">
         <svg viewBox="0 0 20 20" fill="currentColor">
           <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
         </svg>
@@ -266,7 +273,7 @@ export class TyTag extends TyComponent<TagState> implements TyTagElement {
       : "";
 
     shadow.innerHTML = `
-      <div class="tag-container" part="container"${tabindex}${ariaDisabled}${dataValue}>
+      <div class="tag-container" part="container"${tabindex}${ariaDisabled}>
         <div class="tag-start">
           <slot name="start" class="tag-start"></slot>
         </div>
@@ -279,6 +286,8 @@ export class TyTag extends TyComponent<TagState> implements TyTagElement {
         </div>
       </div>
     `;
+    // Set, not interpolated: a quote in the value would break the markup.
+    if (this.value) shadow.querySelector(".tag-container")!.setAttribute("data-value", this.value);
 
     // Re-setup event listeners after innerHTML replace (destroys old elements)
     if (this._connected) {
@@ -342,6 +351,8 @@ export class TyTag extends TyComponent<TagState> implements TyTagElement {
     this.setProperty("disabled", value);
   }
 }
+
+textProperties(TyTag, TEXTS);
 
 if (!customElements.get("ty-tag")) {
   customElements.define("ty-tag", TyTag);

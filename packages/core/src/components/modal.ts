@@ -9,6 +9,10 @@ import { coerceBoolean } from '../utils/property-manager.js';
 import { ensureStyles } from '../utils/styles.js';
 import { upgradeProperties } from '../utils/upgrade-properties.js';
 import { modalStyles } from '../styles/modal.js';
+import { text, textProperties } from '../utils/text.js';
+
+/** Built-in text; each key is an attribute that replaces it. */
+const TEXTS = { 'close-label': 'Close modal' };
 
 // Types
 
@@ -167,7 +171,6 @@ function ensureInternalDialog(shadowRoot: ShadowRoot): HTMLDialogElement {
     
     closeButton.className = 'close-button';
     closeButton.type = 'button';
-    closeButton.setAttribute('aria-label', 'Close modal');
     closeButton.innerHTML = CLOSE_ICON;
     
     contentDiv.className = 'modal-content';
@@ -479,6 +482,7 @@ function render(el: TyModal): void {
   } else {
     dialog.removeAttribute('aria-label');
   }
+  dialog.querySelector('.close-button')?.setAttribute('aria-label', text(el, TEXTS, 'close-label'));
   
   setupBackdropClick(el, dialog, attributes.closeOnOutsideClick);
   setupEscapeKey(el, dialog, attributes.closeOnEscape);
@@ -643,7 +647,7 @@ export class TyModal extends HTMLElement {
   hide?: (opts?: { force?: boolean }) => void;
   
   static get observedAttributes() {
-    return ['open', 'no-backdrop', 'no-zoom', 'sheet', 'prevent-outside-click', 'prevent-escape', 'label'];
+    return ['open', 'no-backdrop', 'no-zoom', 'sheet', 'prevent-outside-click', 'prevent-escape', 'label', ...Object.keys(TEXTS)];
   }
 
   // Property mirrors for the boolean attributes. Frameworks that
@@ -698,6 +702,8 @@ export class TyModal extends HTMLElement {
     cleanup(this);
   }
   
+  declare closeLabel: string;
+
   attributeChangedCallback(_name: string, _oldValue: string | null, _newValue: string | null) {
     // React (and any framework that conditionally mounts an already-open
     // modal) sets initial attributes BEFORE inserting the element into the
@@ -708,6 +714,8 @@ export class TyModal extends HTMLElement {
     render(this);
   }
 }
+
+textProperties(TyModal, TEXTS);
 
 if (!customElements.get('ty-modal')) {
   customElements.define('ty-modal', TyModal);

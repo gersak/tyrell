@@ -1,14 +1,10 @@
 (ns tyrell.site.views.landing
   (:require
-   [clojure.string :as str]
    [tyrell.router :as router]
    [tyrell.site.docs.common :as common]
    [tyrell.site.docs.quickstart :as quickstart]
    [tyrell.site.state :as state]
-   [tyrell.site.versions :as versions]
-   [tyrell.site.views.contact-form :as contact-form]
-   [tyrell.site.views.event-booking :as event-booking]
-   [tyrell.site.views.user-profile :as user-profile]))
+   [tyrell.site.versions :as versions]))
 
 (defn- go!
   "Navigate to a docs route and scroll the main pane back to the top."
@@ -45,105 +41,129 @@
 (defn- install-command []
   [:ty-copy {:value "npm i tyrell-components" :format "code"}])
 
-;; ---------------------------------------------------------------------------
-;; Hero
-;; ---------------------------------------------------------------------------
-
 (def ^:private ink-button
   "Near-black primary action built from theme tokens, so it inverts in dark mode."
   {:--ty-button-bg "var(--ty-text-strong)"
    :--ty-button-bg-hover "var(--ty-text-bold)"
    :--ty-button-color "var(--ty-surface-canvas)"})
 
-(defn- keycap [k]
-  [:kbd.inline-flex.items-center.justify-center.rounded.border.ty-border.font-mono.ty-text
-   {:replicant/key k
-    :style {:min-width "1.25rem" :padding "0 5px" :font-size "11px" :line-height "17px"
-            :border-bottom-width "2px" :background "var(--ty-surface-elevated)"}}
-   k])
+;; ---------------------------------------------------------------------------
+;; Starters (the pages under /templates, shown live)
+;; ---------------------------------------------------------------------------
 
-(defn- booking-panel
-  "Hero demo: one form built from five primitives on a real grid, with the
-   keyboard map in its footer instead of a claim floating beside it."
+(defn- templates-url [path]
+  ;; Static pages outside the router, so plain URLs with the router base.
+  (router/maybe-add-base (:base @router/*router*) (str "/templates/" path)))
+
+(defonce ^:private starters-requested? (atom false))
+
+(defn- starters
+  "The gallery's own list (templates.json), fetched once, so the landing
+   never drifts from it. Empty until it arrives."
   []
-  (let [{:keys [booked? auto-save?] :or {auto-save? true}} (:landing-hero @state/state)
-        ;; Any edit reopens the booking; the switch decides whether it's kept.
-        edited! #(swap! state/state assoc-in [:landing-hero :booked?] false)]
-    [:div.ty-elevated.w-full.rounded-2xl.border.ty-border.overflow-hidden
-     {:class ["@container"]
-      :on {:change edited!}
-      :style {:box-shadow "0 24px 48px -16px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.04)"}}
-     [:div.flex.items-center.justify-between.gap-3.px-5.py-3.border-b.ty-border
-      [:div.flex.items-baseline.gap-3.min-w-0
-       [:span.text-sm.font-semibold.ty-text++ "New booking"]
-       [:span.font-mono.ty-text--.truncate {:class ["hidden" "@md:inline"] :style {:font-size "11px"}} "5 primitives · 0 wrappers"]]
-      (let [[label tone] (cond booked? ["Booked" "success"]
-                               auto-save? ["Draft saved" "success"]
-                               :else ["Auto-save off" "warning"])]
-        [:span.inline-flex.items-center.rounded-full.text-xs.font-medium.shrink-0
-         {:class ["gap-1.5" "px-2.5" "py-0.5" (str "ty-bg-" tone "-") (str "ty-text-" tone)]}
-         [:span.inline-block.rounded-full {:class ["w-1.5" "h-1.5"] :style {:background "currentColor"}}]
-         label])]
-     [:div.flex.flex-col {:class ["@md:flex-row"]}
-      [:div.p-4.flex.justify-center.border-b.ty-border {:class ["@md:border-b-0" "@md:border-r"]}
-       [:ty-calendar {:size "sm" :value "2026-09-24"}]]
-      [:div.flex-1.min-w-0.flex.flex-col.gap-4.p-4
-       [:ty-select {:label "Timezone" :value "Europe/Zagreb"}
-        [:ty-option {:value "Europe/London"} "Europe/London"]
-        [:ty-option {:value "Europe/Zagreb"} "Europe/Zagreb"]
-        [:ty-option {:value "America/New_York"} "America/New_York"]
-        [:ty-option {:value "Asia/Tokyo"} "Asia/Tokyo"]]
-       [:div.flex.flex-col.gap-2
-        [:ty-select {:id "hero-stack" :label "Stack" :multiple true :compact true
-                     :placeholder "Add framework" :value "cljs,react,htmx"}
-         [:ty-option {:value "cljs" :flavor "primary"} "ClojureScript"]
-         [:ty-option {:value "react" :flavor "success"} "React"]
-         [:ty-option {:value "htmx" :flavor "warning"} "HTMX"]
-         [:ty-option {:value "vue"} "Vue"]
-         [:ty-option {:value "svelte"} "Svelte"]]
-        ;; Room for two rows of tags, so picking all five doesn't grow the panel.
-        [:div.flex.flex-wrap.items-start.gap-2 {:style {:min-height "56px"}}
-         [:ty-selected-options {:for "hero-stack"}
-          [:template
-           [:ty-tag {:flavor "{flavor}" :size "sm" :dismissible true} "{label}"]]]]]
-       [:div.flex-1]
-       [:div.flex.flex-col.gap-3.pt-4.border-t.ty-border
-        [:label.flex.items-center.justify-between.gap-3.cursor-pointer.text-sm.ty-text
-         "Auto-save drafts" [:ty-switch {:flavor "success" :checked (when auto-save? "")
-                                         :on {:change #(swap! state/state assoc-in [:landing-hero :auto-save?] (.. % -detail -checked))}}]]
-        [:label.flex.items-center.justify-between.gap-3.cursor-pointer.text-sm.ty-text
-         "Two-factor auth" [:ty-switch]]]]]
-     [:div.flex.items-center.justify-end.gap-4.pl-5.pr-3.border-t.ty-border {:class ["py-2.5"] :style {:background "color-mix(in oklch, var(--ty-text-strong) 4%, transparent)"}}
-      ;; Keyboard hints only where there's room (and a keyboard, usually)
-      [:ty-icon.ty-text-- {:class ["hidden" "@md:inline-flex"] :name "keyboard" :size "sm"}]
-      [:div.flex-1.flex-wrap.items-center.gap-x-4.gap-y-1.text-xs.ty-text- {:class ["hidden" "@md:flex"]}
-       (for [[ks label] [[["←" "→"] "move"] [["↵"] "select"] [["Esc"] "close"] [["Tab"] "next field"]]]
-         (into [:span.inline-flex.items-center.gap-1 {:replicant/key label}]
-               (concat (map keycap ks) [[:span {:class ["ml-0.5"]} label]])))]
-      [:ty-button {:size "sm" :style ink-button
-                   :on {:click #(swap! state/state assoc-in [:landing-hero :booked?] true)}}
-       (if booked? "Booked" "Book") [:ty-icon {:slot "end" :name (if booked? "check" "arrow-right")}]]]]))
+  (when (compare-and-set! starters-requested? false true)
+    (-> (js/fetch (templates-url "templates.json"))
+        (.then #(.json %))
+        (.then #(swap! state/state assoc :landing-starters
+                       (filterv :official (:templates (js->clj % :keywordize-keys true)))))))
+  (:landing-starters @state/state))
+
+(defn- fit-starter!
+  "A starter is laid out for a real viewport, so its iframe keeps one and is
+   scaled to the box: 1440 wide, or a 390 phone when CSS makes the box portrait."
+  [{^js box :replicant/node life-cycle :replicant/life-cycle}]
+  (let [^js frame (.querySelector box "iframe")
+        theme! #(some-> (.-contentDocument frame) .-documentElement .-classList
+                        (.toggle "dark" (= "dark" (.. box -dataset -theme))))]
+    (when (= life-cycle :replicant.life-cycle/mount)
+      (.addEventListener frame "load"
+                         (fn []
+                           (theme!)
+                           (.add (.-classList frame) "is-ready")
+                           ;; Chromium paints backdrop-filter wrong inside a scaled iframe.
+                           (when-let [doc (.-contentDocument frame)]
+                             (let [style (.createElement doc "style")]
+                               (set! (.-textContent style) "* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }")
+                               (.append (.-head doc) style)))))
+      (.observe (js/ResizeObserver.
+                 (fn [entries]
+                   (let [rect (.-contentRect (aget entries 0))
+                         w (.-width rect)
+                         h (.-height rect)
+                         vw (if (> h w) 390 1440)]
+                     (when (pos? w)
+                       (set! (.. frame -style -width) (str vw "px"))
+                       (set! (.. frame -style -height) (str (* vw (/ h w)) "px"))
+                       (set! (.. frame -style -transform) (str "scale(" (/ w vw) ")"))))))
+                box))
+    ;; Follows the site's theme switch: :data-theme changes, this runs again.
+    (theme!)))
+
+(defn- starter-frame
+  "One starter in a scaled iframe. `live?` lets the visitor use it."
+  [{:keys [id name path]} live?]
+  [:div.starter-box
+   {:replicant/key id
+    :data-live (when live? "")
+    :data-theme (:theme @state/state)
+    :replicant/on-render fit-starter!}
+   [:iframe {:src (templates-url path)
+             :title (str name " starter")
+             :tabindex (when-not live? "-1")
+             :aria-hidden (when-not live? "true")}]])
+
+(defonce ^:private fan-timer
+  ;; The hero's two cards walk through the starters. Still for reduced motion.
+  (when-not (.-matches (js/matchMedia "(prefers-reduced-motion: reduce)"))
+    (js/setInterval #(when-not (.-hidden js/document) (swap! state/state update :landing-fan (fnil inc 0)))
+                    7000)))
+
+(defn- starter-fan
+  "Hero: two starters overlapped, each a link to its full-size view. They
+   change every few seconds."
+  []
+  fan-timer
+  (let [all (starters)
+        n (count all)
+        t (:landing-fan @state/state 0)]
+    [:div.relative {:style {:aspect-ratio "16 / 12.5"}}
+     ;; One card changes per tick, back then front; the offset keeps them apart.
+     (for [[i pos] [[(+ (quot t 2) 5) {:top 0 :right 0 :transform "rotate(1.5deg)"}]
+                    [(quot (inc t) 2) {:bottom 0 :left 0 :transform "rotate(-1.5deg)"}]]
+           :when (pos? n)
+           :let [{:keys [id] :as starter} (nth all (mod i n))]]
+       [:a.absolute.block.rounded-xl.border.ty-border.overflow-hidden
+        {:replicant/key id
+         :href (templates-url (str "view.html?t=" id))
+         :aria-label (str (:name starter) " starter")
+         :style (merge {:width "86%"
+                        :box-shadow "0 24px 48px -16px rgb(0 0 0 / 0.28), 0 2px 6px rgb(0 0 0 / 0.06)"}
+                       pos)}
+        (starter-frame starter false)])]))
 
 (declare primitive-count)
 
 (defonce ^:private templates-chip-css
-  ;; Light-DOM CSS for the hero's Templates chip (keyframes can't be inline styles). Installed once.
+  ;; Light-DOM CSS for the Templates chip and the starter previews (keyframes and
+  ;; media queries can't be inline styles). Installed once.
   (let [el (.createElement js/document "style")]
     (set! (.-textContent el) "
 .tpl-chip {
-  --glow: color-mix(in oklch, var(--ty-color-primary) 35%, transparent);
+  /* Tyrell orange, not the content primary: the chip is site chrome. */
+  --brand: var(--tyrell-brand);
+  --glow: color-mix(in oklch, var(--brand) 35%, transparent);
   position: relative;
   background:
     linear-gradient(var(--ty-surface-elevated), var(--ty-surface-elevated)) padding-box,
-    linear-gradient(120deg, var(--ty-color-primary), color-mix(in oklch, var(--ty-color-primary) 25%, var(--ty-border)) 60%, var(--ty-color-primary)) border-box;
+    linear-gradient(120deg, var(--brand), color-mix(in oklch, var(--brand) 25%, var(--ty-border)) 60%, var(--brand)) border-box;
   border: 1.5px solid transparent;
   animation: tpl-glow 2.8s ease-in-out infinite;
   transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s;
 }
-.tpl-chip:hover { transform: translateY(-1px); animation-play-state: paused; box-shadow: 0 6px 24px -6px var(--glow), 0 0 0 4px color-mix(in oklch, var(--ty-color-primary) 12%, transparent); }
+.tpl-chip:hover { transform: translateY(-1px); animation-play-state: paused; box-shadow: 0 6px 24px -6px var(--glow), 0 0 0 4px color-mix(in oklch, var(--brand) 12%, transparent); }
 .tpl-chip .tpl-arrow { transition: transform .2s cubic-bezier(.2,.7,.2,1); }
 .tpl-chip:hover .tpl-arrow { transform: translateX(3px); }
-.tpl-dot { position: relative; width: 8px; height: 8px; border-radius: 999px; background: var(--ty-solid-primary-fg); }
+.tpl-dot { position: relative; width: 8px; height: 8px; border-radius: 999px; background: white; }
 .tpl-dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: tpl-ping 1.8s cubic-bezier(0,0,.2,1) infinite; }
 .tpl-swatch { width: 16px; height: 20px; border-radius: 4px; border: 2px solid var(--ty-surface-elevated); transition: transform .25s cubic-bezier(.2,.7,.2,1); }
 .tpl-swatch + .tpl-swatch { margin-left: -6px; }
@@ -153,10 +173,15 @@
 .tpl-chip:hover .tpl-swatch:nth-child(3) { transform: rotate(14deg) translateX(2px); }
 @keyframes tpl-glow {
   0%, 100% { box-shadow: 0 0 0 0 transparent; }
-  50% { box-shadow: 0 0 0 5px color-mix(in oklch, var(--ty-color-primary) 10%, transparent), 0 4px 18px -6px var(--glow); }
+  50% { box-shadow: 0 0 0 5px color-mix(in oklch, var(--brand) 10%, transparent), 0 4px 18px -6px var(--glow); }
 }
 @keyframes tpl-ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tpl-chip, .tpl-dot::after { animation: none; } }
+.starter-box { position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: var(--ty-surface-canvas); }
+.starter-box iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; opacity: 0; transition: opacity .6s; }
+.starter-box iframe.is-ready { opacity: 1; }
+.starter-box:not([data-live]) iframe { pointer-events: none; }
+@media (max-width: 700px) { .starter-box[data-live] { aspect-ratio: 390 / 720; } }
 ")
     (.append (.-head js/document) el)
     el))
@@ -176,14 +201,14 @@
    {:class ["py-1.5"]
     :href (router/maybe-add-base (:base @router/*router*) "/templates/index.html")}
    [:span.inline-flex.items-center.gap-2.rounded-full.px-3.text-xs.font-semibold
-    {:class ["py-1"] :style {:background "var(--ty-solid-primary)" :color "var(--ty-solid-primary-fg)"}}
+    {:class ["py-1"] :style {:background "var(--tyrell-brand)" :color "white"}}
     [:span.tpl-dot] "New"]
-   ;; One swatch per official template, fanned like a stack of cards.
+   ;; A few flavor swatches, fanned like a stack of cards.
    [:span.inline-flex
-    (for [flavor ["primary" "warning" "success"]]
+    (for [flavor ["primary" "warning" "success" "danger" "neutral"]]
       [:span.tpl-swatch {:replicant/key flavor :style {:background (str "var(--ty-solid-" flavor ")")}}])]
    [:span.text-sm.font-semibold.ty-text++.whitespace-nowrap "App starters"]
-   [:ty-icon.tpl-arrow.ty-text-primary {:name "arrow-right" :size "sm"}]])
+   [:ty-icon.tpl-arrow {:name "arrow-right" :size "sm" :style {:color "var(--tyrell-brand)"}}]])
 
 (defn- hero []
   [:section {:id "top" :class ["@container" "pt-12" "pb-24"]}
@@ -191,8 +216,10 @@
     (npm-chip)
     (templates-chip)]
    [:div.flex.flex-col.gap-12 {:class ["@5xl:flex-row" "@5xl:items-center"]}
-    [:div.flex.flex-col.gap-7.flex-1.min-w-0
-     [:div.flex.flex-col.gap-5
+    ;; Stacked (phones), this column dissolves so the cards can sit between the
+    ;; copy and the call to action: copy, cards, Get started, numbers.
+    [:div.gap-7.flex-1.min-w-0 {:class ["contents" "@5xl:flex" "@5xl:flex-col"]}
+     [:div.flex.flex-col.gap-5.order-1
       [:h1.ty-text++.font-bold
        {:style {:font-size "clamp(2.5rem, 5vw, 3.75rem)"
                 :line-height "1.05"
@@ -200,14 +227,17 @@
        "Interaction primitives for every stack."]
       [:p.text-lg.ty-text-.leading-relaxed.max-w-xl
        "Calendars, selects, date pickers and modals as Web Components. They inherit your design system and run in React, Vue, HTMX, ClojureScript or plain HTML."]]
-     [:div.flex.flex-wrap.items-center.gap-3
-      [:ty-button {:size "lg"
-                   :style ink-button
-                   :on {:click #(go! :tyrell.site.docs/getting-started)}}
-       "Get started"
-       [:ty-icon {:slot "end" :name "arrow-right"}]]
-      [:div {:style {:min-width "16rem"}} (install-command)]]
-     [:div.flex.flex-wrap.gap-x-8.gap-y-4.pt-6.border-t.ty-border
+     ;; Full-width and stacked on a phone, side by side from there up.
+     [:div.flex.flex-col.gap-3.order-3 {:class ["@md:flex-row" "@md:items-center"]}
+      [:div {:class ["w-full" "@md:w-auto"]}
+       [:ty-button {:size "lg"
+                    :wide true
+                    :style ink-button
+                    :on {:click #(go! :tyrell.site.docs/getting-started)}}
+        "Get started"
+        [:ty-icon {:slot "end" :name "arrow-right"}]]]
+      [:div {:class ["w-full" "@md:w-auto"] :style {:min-width "16rem"}} (install-command)]]
+     [:div.flex.flex-wrap.gap-x-8.gap-y-4.pt-6.border-t.ty-border.order-4
       (for [[value label] [["0" "dependencies"]
                            ["74 kB" (str "brotli, all " (primitive-count))]
                            ["16,000+" "icons in 4 sets, tree-shaken"]]]
@@ -215,8 +245,8 @@
          [:p.text-2xl.font-bold.ty-text++ {:style {:letter-spacing "-0.02em"}} value]
          [:p.text-sm.ty-text- label]])]]
     ;; Fixed-width column in the row layout; centered under the copy when stacked.
-    [:div.w-full.shrink-0 {:class ["mx-auto" "@5xl:mx-0"] :style {:max-width "36rem"}}
-     (booking-panel)]]])
+    [:div.w-full.shrink-0.order-2 {:class ["mx-auto" "@5xl:mx-0"] :style {:max-width "36rem"}}
+     (starter-fan)]]])
 
 ;; ---------------------------------------------------------------------------
 ;; Frameworks
@@ -435,156 +465,66 @@
          [:p.text-sm.ty-text-.leading-relaxed text]]])]]])
 
 ;; ---------------------------------------------------------------------------
-;; Live examples
+;; App starters
 ;; ---------------------------------------------------------------------------
 
-(def ^:private form-theme
-  "Trial of the redesign's form look, scoped to the live examples preview.
-   Field-size tokens are declared on each component's :host, so those two
-   must target the elements themselves; the rest inherits normally."
-  ".landing-form {
-  --ty-label-color: var(--ty-text);
-  --ty-input-bg: var(--ty-surface-floating);
-  --ty-input-border: var(--ty-border);
-  --ty-input-border-hover: var(--ty-border-strong);
-  --ty-radius-base: 8px;
-  --ty-radius-md: 8px;
-}
-.landing-form :is(ty-input, ty-select, ty-textarea, ty-date-picker) {
-  --ty-field-outer-pad-x: 0px;
-  --ty-field-height: 2.25rem;
-}")
-
-(def ^:private examples
-  [{:id "user-profile"
-    :route-id :tyrell.site.core/landing-user-profile
-    :title "User Profile"
-    :icon "user"
-    :source "user_profile.cljs"
-    :tags ["ty-input" "ty-select" "ty-textarea" "ty-switch" "ty-checkbox" "ty-tag" "ty-button" "ty-modal"]
-    :view user-profile/view}
-   {:id "event-booking"
-    :route-id :tyrell.site.core/landing-event-booking
-    :title "Event Booking"
-    :icon "calendar"
-    :source "event_booking.cljs"
-    :tags ["ty-calendar" "ty-select" "ty-input" "ty-textarea" "ty-tag" "ty-button" "ty-modal"]
-    :view event-booking/view}
-   {:id "contact-form"
-    :route-id :tyrell.site.core/landing-contact-form
-    :title "Contact Form"
-    :icon "mail"
-    :source "contact_form.cljs"
-    :tags ["ty-input" "ty-select" "ty-textarea" "ty-checkbox" "ty-tag" "ty-button" "ty-modal"]
-    :view contact-form/view}])
-
-(def ^:private inspect-tags
-  ["ty-input" "ty-select" "ty-textarea" "ty-switch" "ty-checkbox" "ty-date-picker"
-   "ty-calendar" "ty-button" "ty-tag" "ty-radio-group" "ty-file-upload" "ty-copy"])
-
-(def ^:private inspect-css
-  "Inspect mode: outline every primitive in the preview and label it with its
-   tag. Pseudo-elements render on the custom element hosts, so it's pure CSS."
-  (let [sel (str "[data-inspect] .landing-form :is(" (str/join ", " inspect-tags) ")")]
-    (str sel " { position: relative; outline: 1px solid var(--tyrell-brand); outline-offset: 3px; }\n"
-         sel "::after { position: absolute; top: -10px; right: 6px; z-index: 5; pointer-events: none;"
-         " padding: 0 5px; border-radius: 3px; font: 500 10px/1.5 var(--ty-font-mono);"
-         " white-space: nowrap; background: var(--tyrell-brand); color: oklch(0.2 0.02 42); }\n"
-         (str/join "\n" (for [t inspect-tags]
-                          (str "[data-inspect] .landing-form " t "::after { content: \"<" t ">\"; }"))))))
-
-(defn- toggle-inspect! [e]
-  (when-let [stage (.closest (.-target e) "[data-stage]")]
-    (if (.. e -detail -checked)
-      (.setAttribute stage "data-inspect" "")
-      (.removeAttribute stage "data-inspect"))))
-
-(defn- example-switcher
-  "Segmented control: which live example the stage shows."
-  [active]
-  [:div.flex.items-center.gap-1.p-1.rounded-2xl.border.ty-border
-   {:role "tablist" :class ["w-full" "@2xl:w-auto"] :style {:background "var(--ty-surface-elevated)"}}
-   (for [{:keys [id route-id title icon] :as example} examples
-         :let [active? (= example active)]]
-     [:button.flex-1.inline-flex.items-center.justify-center.gap-2.rounded-xl.px-3.py-2.text-sm.font-semibold.whitespace-nowrap.cursor-pointer.transition-colors
+(defn- starter-switcher
+  "Segmented control: which starter the stage shows."
+  [all active]
+  ;; Eight names don't fit a phone: one row that scrolls sideways.
+  [:ty-scroll-container.rounded-2xl.border.ty-border.min-w-0
+   {:overflow-x true :hide-scrollbar true
+    :style {:display "block" :max-width "100%" :background "var(--ty-surface-elevated)"}}
+   [:div.flex.items-center.gap-1.p-1 {:role "tablist" :style {:width "max-content"}}
+   (for [{:keys [id name] :as starter} all
+         :let [active? (= starter active)]]
+     [:button.rounded-xl.px-3.py-2.text-sm.font-semibold.whitespace-nowrap.cursor-pointer.transition-colors
       {:replicant/key id
        :role "tab"
        :aria-selected (str active?)
-       :class (into ["@2xl:flex-none" "@2xl:px-4"] (when-not active? ["ty-text-" "hover:ty-text++"]))
+       :class (when-not active? ["ty-text-" "hover:ty-text++"])
        :style (when active?
                 {:background "var(--ty-text-strong)"
                  :color "var(--ty-surface-canvas)"
                  :box-shadow "0 6px 16px -6px rgb(0 0 0 / 0.35)"})
-       :on {:click #(router/navigate! route-id)}}
-      [:ty-icon {:class ["hidden" "@md:inline-flex"] :name icon :size "sm"}]
-      title])])
+       ;; Like a tab strip: the picked name slides fully into view.
+       :on {:click (fn [^js e]
+                     (.scrollIntoView (.-currentTarget e) #js {:inline "center" :block "nearest" :behavior "smooth"})
+                     (swap! state/state assoc :landing-starter id))}}
+      name])]])
 
-(defn- live-examples
-  "One example at a time. The active one follows the route, so the existing
-   #user-profile / #event-booking / #contact-form links keep working."
+(defn- starter-link [icon label href]
+  [:a.inline-flex.items-center.rounded-full.border.ty-border.px-3.text-xs.font-medium.ty-text.hover:ty-text-primary
+   {:class ["gap-1.5" "py-1.5"] :href href :target "_blank" :rel "noopener noreferrer"}
+   [:ty-icon {:name icon :size "xs"}]
+   label])
+
+(defn- starters-stage
+  "One starter at a time, running in the page."
   []
-  (let [active (or (some #(when (router/rendered? (:route-id %) true) %) examples)
-                   (first examples))]
-    [:section.py-24.scroll-mt-6.flex.flex-col.gap-10 {:id "live-examples"
-                                                      :class ["@container"]}
-     ;; Hash anchors for the example routes, all landing on this section.
-     ;; Zero-height, and the negative margin cancels its flex gap.
-     [:div.h-0 {:style {:margin-bottom "-2.5rem"}}
-      (for [{:keys [id]} examples]
-        [:span.block.scroll-mt-6 {:replicant/key id :id id}])]
+  (let [all (starters)
+        active (or (some #(when (= (:id %) (:landing-starter @state/state)) %) all)
+                   (first all))]
+    [:section.py-24.scroll-mt-6.flex.flex-col.gap-10 {:id "starters" :class ["@container"]}
      [:div.flex.flex-col.gap-6 {:class ["@4xl:flex-row" "@4xl:items-end" "@4xl:justify-between"]}
       [:div.flex.flex-col.gap-4
-       (kicker "LIVE EXAMPLES")
-       (section-heading "Real forms, built only from Tyrell.")]
+       (kicker "TEMPLATES")
+       (section-heading "Templates for you and your agent.")]
       [:p.ty-text-.leading-relaxed {:style {:max-width "26rem"}}
-       "Every example below is running, not a screenshot. Flip on Inspect to see which primitive is which, or open the source."]]
-     [:div.rounded-3xl.border.ty-border.p-3.md:p-6.flex.flex-col.gap-4
-      {:data-stage ""
-       ;; Satin: grey bands sweeping across the wrapper, fading out toward the
-       ;; bottom, no hue. --ty-text-strong
-       ;; mixed into transparency is a soft shadow in light mode and a soft
-       ;; sheen in dark, from the same CSS.
-       :style {:background (let [ink #(str "color-mix(in oklab, var(--ty-text-strong) calc(" % "% * var(--satin, 1)), transparent)")]
-                             ;; first layer paints on top: the fade covers the
-                             ;; bands' lower edge so they dissolve, not stop
-                             ;; percentages, so the sweep reaches down the side
-                             ;; gutters on every example, however tall
-                             (str "linear-gradient(to bottom, transparent 12%, var(--ty-surface-content) 82%), "
-                                  "linear-gradient(100deg, " (ink 10) " 0%, transparent 24%, " (ink 6) " 50%, transparent 74%, " (ink 9) " 100%), "
-                                  "var(--ty-surface-content)"))}}
-      [:style inspect-css]
-      ;; dark mode: the satin bands mix in near-white text, so tone them down
-      [:style ".dark [data-stage] { --satin: 0.55; }"]
-      [:div.flex.flex-wrap.items-center.justify-between.gap-3
-       (example-switcher active)
-       [:div.flex.items-center.gap-4
-        [:label.inline-flex.items-center.gap-2.text-sm.font-medium.ty-text.cursor-pointer
-         [:ty-icon {:name "scan-eye" :size "sm"}]
-         "Inspect"
-         ;; Inspect is a Tyrell tool, not part of the demo: brand colored
-         [:ty-switch {:style {:--ty-color-primary "var(--tyrell-brand)"} :on {:change toggle-inspect!}}]]
-        [:a.inline-flex.items-center.rounded-full.border.ty-border.px-3.text-xs.font-mono.ty-text.hover:ty-text-primary {:class ["gap-1.5" "py-1.5"] :href (str "https://github.com/gersak/tyrell/blob/master/packages/cljs/site/tyrell/site/views/"
-                     (:source active))
-          :target "_blank"
-          :rel "noopener noreferrer"}
-         [:ty-icon {:name "code" :size "xs"}]
-         (:source active)]]]
-      [:div.px-1
-       [:div.flex.flex-wrap.items-center.gap-2
-        [:span.inline-flex.items-center.gap-2.text-xs.font-semibold.uppercase.ty-text-
-         {:style {:letter-spacing "0.08em"}}
-         [:span.inline-block.w-2.h-2.rounded-full {:style {:background "var(--ty-color-success)"}}]
-         "Live · built with"]
-        (for [t (:tags active)]
-          [:span.font-mono.ty-text.rounded-md.border.ty-border {:class ["px-1.5"] :replicant/key t
-            :style {:font-size "11px" :line-height "18px"
-                    :background "color-mix(in oklch, var(--ty-surface-elevated) 70%, transparent)"}}
-           (str "<" t ">")])]]
-      [:div.ty-elevated.rounded-2xl.border.ty-border.overflow-hidden.min-w-0
-       {:style {:box-shadow "0 24px 56px -20px rgb(0 0 0 / 0.25)"}}
-       [:style form-theme]
-       [:div.landing-form.p-2.sm:p-8 {:replicant/key (:id active)}
-        ((:view active))]]]]))
+       "Each one is a single HTML file that shows the components used properly: which one where, with its own colors and type. Hand one to your AI agent as the reference before it builds. Try them below."]]
+     (when active
+       [:div.flex.flex-col.gap-4
+        [:div.flex.flex-wrap.items-center.justify-between.gap-3
+         (starter-switcher all active)
+         [:div.flex.flex-wrap.items-center.gap-2
+          (starter-link "maximize" "Full size" (templates-url (str "view.html?t=" (:id active))))
+          (starter-link "code" "Source" (str "https://github.com/gersak/tyrell/blob/master/packages/cljs/public/templates/" (:path active)))
+          (starter-link "grid" "All starters" (templates-url "index.html"))]]
+        [:p.text-sm.ty-text-.leading-relaxed.px-1 (:description active)]
+        [:div.rounded-2xl.border.ty-border.overflow-hidden
+         {:style {:box-shadow "0 24px 56px -20px rgb(0 0 0 / 0.25)"}}
+         (starter-frame active true)]])]))
+
 
 ;; ---------------------------------------------------------------------------
 ;; Closing
@@ -649,7 +589,7 @@
   [:div
    (band {} (hero))
    (band {:class ["dark" "ty-canvas" "ty-text"] :data-ty-theme "" :style common/brand-inherit} (frameworks))
-   (band {} (live-examples))
+   (band {} (starters-stage))
    (band {:class ["ty-content" "border-y" "ty-border"]} (theming))
    (band {} (primitives-catalog))
    (band {} (closing))

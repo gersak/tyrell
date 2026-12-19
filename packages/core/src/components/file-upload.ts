@@ -9,6 +9,7 @@ import type { PropertyChange } from "../utils/property-manager.js";
 import { ensureStyles } from "../utils/styles.js";
 import { fileUploadStyles } from "../styles/file-upload.js";
 import { nativeMessage } from "../utils/validity.js";
+import { text, textConfig, textProperties } from "../utils/text.js";
 
 interface FileUploadState {
   listenersSetup: boolean;
@@ -28,6 +29,16 @@ export interface TyFileUploadElement extends HTMLElement {
 }
 
 const DEFAULT_PLACEHOLDER = "Drop files here or click to browse";
+
+/** Built-in text; each key is an attribute that replaces it. */
+const TEXTS = {
+  // {n}: file count. Unset: "1 file selected" / "N files selected"
+  "files-selected-label": "{n} files selected",
+  // {accept}: the accept attribute
+  "accepted-label": "Accepted: {accept}",
+  // {name}: file name
+  "remove-label": "Remove {name}",
+};
 
 const UPLOAD_ICON =`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`;
 
@@ -88,7 +99,12 @@ export class TyFileUpload
       visual: true,
       default: "",
     },
+    ...textConfig(TEXTS),
   };
+
+  declare filesSelectedLabel: string;
+  declare acceptedLabel: string;
+  declare removeLabel: string;
 
   private _files: File[] = [];
   private _isDragging: boolean = false;
@@ -111,6 +127,8 @@ export class TyFileUpload
   protected onConnect(): void {
     // Empty still submits (see getFormValue), so set the value up front
     this.updateFormValue();
+    // A reconnect (DOM move): onDisconnect removed them, render() won't run again.
+    if (this.shadowRoot!.querySelector(".drop-zone")) this.setupEventListeners();
   }
 
   protected onDisconnect(): void {
@@ -277,6 +295,7 @@ export class TyFileUpload
   }
 
   private removeFile(index: number): void {
+    if (this.disabled) return;
     const updated = [...this._files];
     updated.splice(index, 1);
     this.setFiles(updated);
@@ -446,7 +465,8 @@ export class TyFileUpload
       removeBtn.className = "file-remove";
       removeBtn.type = "button";
       removeBtn.innerHTML = X_ICON;
-      removeBtn.setAttribute("aria-label", `Remove ${file.name}`);
+      removeBtn.setAttribute("aria-label", text(this, TEXTS, "remove-label", { name: file.name }));
+      removeBtn.disabled = this.disabled;
 
       const capturedIndex = i;
       removeBtn.addEventListener("click", (e) => {
@@ -548,7 +568,13 @@ export class TyFileUpload
 
     const hintEl = container.querySelector(".upload-hint") as HTMLElement;
     if (this._files.length > 0) {
-      hintEl.innerHTML = `<strong>${this._files.length} file${this._files.length !== 1 ? "s" : ""} selected</strong>`;
+      const n = this._files.length;
+      // No attribute: English singular/plural
+      const msg = this.hasAttribute("files-selected-label")
+        ? text(this, TEXTS, "files-selected-label", { n })
+        : `${n} file${n !== 1 ? "s" : ""} selected`;
+      hintEl.innerHTML = "<strong></strong>";
+      hintEl.firstElementChild!.textContent = msg;
     } else if (!this.placeholder || this.placeholder === DEFAULT_PLACEHOLDER) {
       hintEl.innerHTML = `Drop files here or <span class="browse-link">click to browse</span>`;
     } else {
@@ -560,7 +586,7 @@ export class TyFileUpload
       ".upload-sub-hint",
     ) as HTMLElement;
     if (this.accept && this._files.length === 0) {
-      subHintEl.textContent = `Accepted: ${this.accept}`;
+      subHintEl.textContent = text(this, TEXTS, "accepted-label", { accept: this.accept });
       subHintEl.style.display = "";
     } else {
       subHintEl.style.display = "none";
@@ -577,6 +603,8 @@ export class TyFileUpload
     this.updateValidity();
   }
 }
+
+textProperties(TyFileUpload, TEXTS);
 
 if (!customElements.get("ty-file-upload")) {
   customElements.define("ty-file-upload", TyFileUpload);

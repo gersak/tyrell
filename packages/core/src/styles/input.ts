@@ -55,6 +55,8 @@ const errorLook = `,\n:host([error]:not([error=""]))`;
 /** Rules for one custom (non-built-in) flavor — see utils/flavor-sheet.ts. */
 export const inputCustomFlavorCss = (base: string) => inputFlavor(base, "neutral");
 
+const LTR_TYPES = ["email", "url", "tel", "number", "currency", "percent", "compact"];
+
 export const inputStyles = `
 ${fieldSizeVars}
 :host {
@@ -77,7 +79,7 @@ ${fieldSizeVars}
   font-weight: var(--ty-font-medium);
   color: var(--ty-label-color);
   margin-bottom: var(--ty-field-label-gap);
-  padding-left: var(--ty-field-outer-pad-x);
+  padding-inline-start: var(--ty-field-outer-pad-x);
   display: flex;
   align-items: center;
 }
@@ -88,7 +90,7 @@ ${fieldSizeVars}
   color: var(--ty-color-danger);
   width: 12px;
   height: 12px;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   vertical-align: middle;
 }
 
@@ -185,7 +187,7 @@ ${fieldSizeVars}
   letter-spacing: var(--ty-tracking-xs);
   color: var(--ty-color-danger);
   margin-top: 4px;
-  padding-left: var(--ty-field-outer-pad-x);
+  padding-inline-start: var(--ty-field-outer-pad-x);
 }
 
 /* Border, hover and focus ring: the danger accent errorLook sets (below).
@@ -209,6 +211,17 @@ input {
   font-weight: var(--ty-font-normal);
   padding: 0;
   margin: 0;
+}
+
+/* Emails, URLs, phone numbers and numbers read left to right in any page:
+   an RTL field keeps their characters in order (ada@x, not @ada x), still
+   aligned to the field's start. plaintext lets an RTL placeholder stay RTL. */
+${LTR_TYPES.map((t) => `:host([type="${t}"]) input`).join(",\n")} {
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+${LTR_TYPES.map((t) => `:host([type="${t}"]:dir(rtl)) input`).join(",\n")} {
+  text-align: right;
 }
 
 /* Remove number input spinner arrows */

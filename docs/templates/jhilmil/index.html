@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jhilmil · Tyrell template</title>
+    <script>
+      // Dark first: dark unless the visitor picked light before.
+      if (localStorage.getItem("theme") !== "light") document.documentElement.classList.add("dark");
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;500;600;700&display=swap" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/dist/tyrell.js"></script>
+    <script type="module" src="icons.js"></script>
+
+    <style>
+      /* Layout and the pieces Tyrell leaves to you (nav, hero, posters, rails,
+         seat map, tables, accordions). Colors are --ty-* tokens only: the
+         gradients mix theme colors, so light/dark and the seeds carry them. */
+      :root {
+        --ty-primary-seed: oklch(0.56 0.22 355); /* rani pink */
+        --ty-warning-seed: oklch(0.76 0.16 70); /* marigold */
+        --ty-surface-chroma: 0.02;
+        --tpl-font: "Hind", ui-sans-serif, system-ui, sans-serif;
+        --tpl-display: "Rozha One", Georgia, serif;
+        --tpl-radius: 16px;
+        --tpl-radius-sm: 10px;
+        --tpl-gap: 24px;
+        --tpl-page-max: 1240px;
+        --tpl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+        /* The two festival colors every gradient is made of */
+        --tpl-rani: var(--ty-color-primary);
+        --tpl-marigold: var(--ty-color-warning);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scrollbar-gutter: stable;
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+
+      body {
+        min-height: 100dvh;
+        font-family: var(--tpl-font);
+        font-size: 15px;
+        line-height: 1.5;
+        color: var(--ty-text);
+        background:
+          radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklab, var(--tpl-rani) 16%, transparent), transparent 70%),
+          radial-gradient(40rem 24rem at -10% 20%, color-mix(in oklab, var(--tpl-marigold) 10%, transparent), transparent 70%),
+          var(--ty-surface-canvas);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-family: var(--tpl-display);
+        font-weight: 400;
+        color: var(--ty-text-strong);
+        line-height: 1.1;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--ty-color-primary);
+        outline-offset: 2px;
+      }
+
+      .muted {
+        color: var(--ty-text-soft);
+      }
+
+      .faint {
+        color: var(--ty-text-faint);
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .spacer {
+        flex: 1;
+      }
+
+      .stack-sm {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      /* ---------- Top nav ---------- */
+
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in oklab, var(--ty-surface-canvas) 78%, transparent);
+        backdrop-filter: saturate(1.5) blur(14px);
+        -webkit-backdrop-filter: saturate(1.5) blur(14px);
+        border-bottom: 1px solid var(--ty-content-border);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        max-width: var(--tpl-page-max);
+        margin: 0 auto;
+        padding: 10px 24px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-family: var(--tpl-display);
+        font-size: 26px;
+        line-height: 1;
+        background: linear-gradient(90deg, var(--tpl-rani), var(--tpl-marigold));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .brand small {
+        font-size: 15px;
+      }
+
+      .links {
+        display: flex;
+        gap: 4px;
+      }
+
+      .links a {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-weight: 500;
+        color: var(--ty-text-soft);
+      }
+
+      .links a:hover {
+        color: var(--ty-text-strong);
+      }
+
+      .links a[aria-current] {
+        color: var(--ty-text-strong);
+        background: var(--ty-bg-primary);
+      }
+
+      .nav ty-input {
+        width: min(260px, 30vw);
+      }
+
+      .avatar {
+        display: inline-grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      /* ---------- Page ---------- */
+
+      .page {
+        display: grid;
+        gap: 44px;
+        max-width: var(--tpl-page-max);
+        margin: 0 auto;
+        padding: 28px 24px 96px;
+      }
+
+      .page > * {
+        min-width: 0;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: end;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .section-head h2 {
+        font-size: 30px;
+      }
+
+      .section-head p {
+        color: var(--ty-text-soft);
+      }
+
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ty-color-warning);
+      }
+
+      /* ---------- Hero ---------- */
+
+      .hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: 24px;
+        min-height: 420px;
+        padding: 44px;
+        overflow: hidden;
+        border-radius: calc(var(--tpl-radius) + 8px);
+        color: var(--ty-solid-primary-fg);
+        background:
+          radial-gradient(circle at 78% 40%, color-mix(in oklab, var(--tpl-marigold) 85%, transparent) 0 18%, transparent 19%),
+          repeating-conic-gradient(from 0deg at 78% 40%, color-mix(in oklab, var(--tpl-marigold) 22%, transparent) 0 6deg, transparent 6deg 18deg),
+          linear-gradient(135deg, color-mix(in oklab, var(--tpl-rani) 92%, black), color-mix(in oklab, var(--tpl-rani) 40%, black) 60%, color-mix(in oklab, var(--tpl-marigold) 35%, black));
+        box-shadow: 0 30px 80px -30px color-mix(in oklab, var(--tpl-rani) 60%, transparent);
+      }
+
+      /* Toran: a marigold garland strung across the top, beads alternating with leaves */
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 30px;
+        background:
+          radial-gradient(circle at 50% 8px, var(--tpl-marigold) 0 8px, transparent 9px) 0 0 / 26px 30px repeat-x,
+          radial-gradient(ellipse 4px 7px at 50% 22px, var(--ty-color-success) 0 100%, transparent 100%) 13px 0 / 26px 30px repeat-x;
+        filter: drop-shadow(0 3px 4px color-mix(in oklab, black 35%, transparent));
+        pointer-events: none;
+      }
+
+      /* Rangoli: rings of dots and petals around the sun */
+      .hero::after {
+        content: "";
+        position: absolute;
+        top: 40%;
+        left: 78%;
+        width: min(520px, 70vw);
+        aspect-ratio: 1;
+        translate: -50% -50%;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle, transparent 0 41%, color-mix(in oklab, var(--tpl-marigold) 70%, transparent) 41% 42%, transparent 42%),
+          repeating-conic-gradient(color-mix(in oklab, white 55%, transparent) 0 2deg, transparent 2deg 15deg);
+        -webkit-mask: radial-gradient(circle, transparent 0 44%, black 44% 47%, transparent 47% 56%, black 56% 57%, transparent 57%);
+        mask: radial-gradient(circle, transparent 0 44%, black 44% 47%, transparent 47% 56%, black 56% 57%, transparent 57%);
+        pointer-events: none;
+      }
+
+      .hero > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .eyebrow::before {
+        content: "✦ ";
+      }
+
+      .hero h1 {
+        font-size: clamp(44px, 7vw, 84px);
+        color: inherit;
+        text-wrap: balance;
+      }
+
+      .hero p {
+        max-width: 46ch;
+        font-size: 17px;
+        opacity: 0.9;
+      }
+
+      .hero .copy {
+        display: grid;
+        align-content: end;
+        gap: 16px;
+      }
+
+      /* Tags on the gradients take the light text of the surface around them */
+      .hero ty-tag,
+      .poster > ty-tag {
+        --ty-tag-color: var(--ty-solid-primary-fg);
+        --ty-tag-border-color: color-mix(in oklab, var(--ty-solid-primary-fg) 55%, transparent);
+      }
+
+      .hero .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .hero .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 6px;
+      }
+
+      .hero .hindi {
+        font-family: var(--tpl-display);
+        font-size: 22px;
+        opacity: 0.85;
+      }
+
+      @media (max-width: 760px) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+          min-height: 0;
+          padding: 28px 22px;
+          background:
+            radial-gradient(circle at 85% 12%, color-mix(in oklab, var(--tpl-marigold) 85%, transparent) 0 14%, transparent 15%),
+            linear-gradient(160deg, color-mix(in oklab, var(--tpl-rani) 92%, black), color-mix(in oklab, var(--tpl-rani) 40%, black) 70%);
+        }
+      }
+
+      /* ---------- Posters ---------- */
+
+      .posters {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 18px;
+        padding-top: 18px;
+      }
+
+      .film {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .poster {
+        --a: var(--tpl-rani);
+        --b: var(--tpl-marigold);
+        position: relative;
+        display: grid;
+        align-content: end;
+        aspect-ratio: 2 / 3;
+        padding: 14px;
+        overflow: hidden;
+        border-radius: var(--tpl-radius);
+        color: var(--ty-solid-primary-fg);
+        background:
+          radial-gradient(circle at 70% 28%, color-mix(in oklab, var(--b) 80%, transparent) 0 22%, transparent 23%),
+          linear-gradient(170deg, color-mix(in oklab, var(--a) 85%, black), color-mix(in oklab, var(--a) 30%, black));
+        box-shadow: 0 18px 40px -22px color-mix(in oklab, var(--a) 70%, transparent);
+        transition: transform 0.3s var(--tpl-ease);
+      }
+
+      .film:hover .poster {
+        transform: translateY(-4px) rotate(-0.6deg);
+      }
+
+      .poster strong {
+        font-family: var(--tpl-display);
+        font-size: 24px;
+        font-weight: 400;
+        line-height: 1;
+        text-wrap: balance;
+      }
+
+      .poster > ty-tag {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+      }
+
+      .poster > ty-button {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        color: inherit;
+        --ty-button-color: currentColor;
+      }
+
+      .film-info {
+        display: grid;
+        justify-items: start;
+        gap: 6px;
+      }
+
+      @media (max-width: 560px) {
+        .posters {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .film-info small {
+        display: block;
+        color: var(--ty-text-soft);
+      }
+
+      .film-info strong {
+        color: var(--ty-text-strong);
+        font-weight: 600;
+      }
+
+      /* Palettes: each mixes two theme colors */
+      .p-rani { --a: var(--ty-color-primary); --b: var(--ty-color-warning); }
+      .p-teal { --a: var(--ty-color-success); --b: var(--ty-color-warning); }
+      .p-dusk { --a: var(--ty-color-danger); --b: var(--ty-color-primary); }
+      .p-ink { --a: var(--ty-color-neutral); --b: var(--ty-color-primary); }
+
+      /* ---------- Shortlist rail: horizontal ty-sortable in a scroll container ---------- */
+
+      .rail {
+        display: flex;
+        gap: 14px;
+        padding: 4px 4px 14px;
+      }
+
+      .rail .chip {
+        flex: none;
+        display: grid;
+        grid-template-columns: 54px minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+        width: 250px;
+        padding: 10px 12px 10px 10px;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+        cursor: grab;
+      }
+
+      .rail .chip .poster {
+        aspect-ratio: 3 / 4;
+        padding: 0;
+        border-radius: 8px;
+        box-shadow: none;
+      }
+
+      .rail .chip strong {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--ty-text-strong);
+      }
+
+      .rail .chip small {
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Cards, lists, tables ---------- */
+
+      .card {
+        min-width: 0;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: var(--tpl-gap);
+        align-items: start;
+      }
+
+      @media (max-width: 960px) {
+        .split {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+
+      .table th {
+        padding: 10px 16px;
+        text-align: left;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ty-text-faint);
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .table td {
+        padding: 12px 16px;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .table .strong {
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .table .shrink {
+        width: 1%;
+      }
+
+      /* Soundtrack queue */
+      .queue > div {
+        display: grid;
+        grid-template-columns: auto 22px minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px 8px 6px;
+        border-bottom: 1px solid var(--ty-elevated-border);
+        background: var(--ty-surface-elevated);
+      }
+
+      .queue > div:last-child {
+        border-bottom: 0;
+      }
+
+      .queue [data-handle] {
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .queue .no {
+        font-size: 13px;
+        color: var(--ty-text-faint);
+        text-align: right;
+      }
+
+      .queue .song strong {
+        display: block;
+        color: var(--ty-text-strong);
+        font-weight: 600;
+      }
+
+      .queue .song small {
+        color: var(--ty-text-soft);
+      }
+
+      .queue > div[aria-current="true"] {
+        background: color-mix(in oklab, var(--ty-surface-elevated), var(--tpl-rani) 10%);
+      }
+
+      .queue > div[aria-current="true"] .no {
+        color: var(--ty-color-primary);
+      }
+
+      .now-playing {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .eq {
+        display: flex;
+        align-items: end;
+        gap: 2px;
+        height: 18px;
+      }
+
+      .eq i {
+        width: 3px;
+        border-radius: 2px;
+        background: var(--ty-color-primary);
+        animation: eq 0.9s ease-in-out infinite alternate;
+      }
+
+      .eq i:nth-child(2) { animation-delay: -0.3s; }
+      .eq i:nth-child(3) { animation-delay: -0.6s; }
+
+      .paused .eq i {
+        animation-play-state: paused;
+      }
+
+      @keyframes eq {
+        from { height: 4px; }
+        to { height: 18px; }
+      }
+
+      .tab-panel {
+        height: 100%;
+        overflow-y: auto;
+      }
+
+      /* ---------- Accordion ---------- */
+
+      .accordion details + details {
+        border-top: 1px solid var(--ty-elevated-border);
+      }
+
+      .accordion summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 18px;
+        list-style: none;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .accordion summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .accordion summary::after {
+        content: "+";
+        margin-left: auto;
+        font-size: 20px;
+        line-height: 1;
+        color: var(--ty-color-primary);
+        transition: rotate 0.25s var(--tpl-ease);
+      }
+
+      .accordion details[open] > summary::after {
+        rotate: 45deg;
+      }
+
+      .accordion-body {
+        padding: 0 18px 16px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Popups and modals ---------- */
+
+      .popover {
+        min-width: 220px;
+        padding: 6px;
+        border-radius: var(--tpl-radius-sm);
+        color: var(--ty-text);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-lg);
+      }
+
+      .popover-menu {
+        display: grid;
+        gap: 1px;
+      }
+
+      .popover-menu ty-button {
+        width: 100%;
+        --ty-button-pad-x: 10px;
+      }
+
+      .popover-menu ty-button:not([flavor]) {
+        color: var(--ty-text);
+        --ty-button-color: var(--ty-text);
+      }
+
+      .popover-menu ty-button::part(button) {
+        justify-content: flex-start;
+      }
+
+      .popover-menu hr {
+        height: 1px;
+        margin: 6px 0;
+        border: 0;
+        background: var(--ty-floating-border);
+      }
+
+      .popover-header {
+        padding: 8px 10px 10px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--ty-floating-border);
+      }
+
+      .modal-panel {
+        width: min(720px, calc(100vw - 32px));
+        border-radius: calc(var(--tpl-radius) + 4px);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+      }
+
+      .modal-panel > header {
+        padding: 22px 24px 0;
+      }
+
+      .modal-panel > header h2 {
+        font-size: 28px;
+      }
+
+      .modal-panel > header p {
+        margin-top: 4px;
+        color: var(--ty-text-soft);
+      }
+
+      .modal-panel > .modal-body {
+        padding: 18px 24px;
+      }
+
+      .modal-panel > footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 24px;
+        border-top: 1px solid var(--ty-floating-border);
+      }
+
+      .trailer {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 16 / 9;
+        border-radius: var(--tpl-radius);
+        color: var(--ty-solid-primary-fg);
+        background:
+          radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--tpl-marigold) 40%, transparent), transparent 40%),
+          linear-gradient(135deg, color-mix(in oklab, var(--tpl-rani) 80%, black), black);
+      }
+
+      /* ---------- Booking wizard ---------- */
+
+      .wizard-step {
+        display: grid;
+        align-content: start;
+        gap: 16px;
+        padding: 20px;
+      }
+
+      .fields-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      @media (max-width: 560px) {
+        .fields-2 {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .nav-inner {
+          gap: 6px;
+        }
+      }
+
+      .times {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .times label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: var(--tpl-radius-sm);
+        border: 1px solid var(--ty-border-soft);
+        cursor: pointer;
+      }
+
+      .times label:has(ty-radio[checked]) {
+        border-color: var(--ty-color-primary);
+        background: var(--ty-bg-primary);
+      }
+
+      .screen {
+        height: 8px;
+        margin: 4px 12% 14px;
+        border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+        background: linear-gradient(90deg, var(--tpl-rani), var(--tpl-marigold));
+        box-shadow: 0 10px 24px -6px color-mix(in oklab, var(--tpl-marigold) 60%, transparent);
+      }
+
+      .seats {
+        display: grid;
+        grid-template-columns: 18px repeat(5, 28px) 4px repeat(5, 28px);
+        justify-content: center;
+        gap: 6px;
+        overflow-x: auto;
+      }
+
+      .seats span {
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        color: var(--ty-text-faint);
+      }
+
+      .seat {
+        display: grid;
+        place-items: center;
+        height: 28px;
+        border-radius: 7px 7px 4px 4px;
+        border: 1px solid var(--ty-border-soft);
+        cursor: pointer;
+      }
+
+      .seat.is-mine {
+        border-color: var(--ty-color-primary);
+        background: var(--ty-bg-primary-bold);
+      }
+
+      .seat.is-taken {
+        border-color: transparent;
+        background: var(--ty-bg-neutral-bold);
+        cursor: not-allowed;
+      }
+
+      /* The aisle: seat 6 skips the empty 4px column */
+      .seat.aisle {
+        grid-column-start: 8;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px;
+        font-size: 13px;
+        color: var(--ty-text-soft);
+      }
+
+      .snack {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) 110px;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .review {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 8px 18px;
+        margin: 0;
+      }
+
+      .review dt {
+        color: var(--ty-text-soft);
+      }
+
+      .review dd {
+        margin: 0;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .error-line {
+        min-height: 20px;
+        font-size: 13px;
+        color: var(--ty-color-danger);
+        text-align: center;
+      }
+
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: calc(100vw - 40px);
+        padding: 12px 16px;
+        border-radius: var(--tpl-radius);
+        color: var(--ty-text);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-lg);
+        transition:
+          opacity 0.2s,
+          translate 0.2s var(--tpl-ease);
+      }
+
+      .toast[hidden] {
+        display: flex;
+        opacity: 0;
+        translate: 0 12px;
+        pointer-events: none;
+      }
+
+      @media (max-width: 820px) {
+        .links,
+        .hide-sm {
+          display: none;
+        }
+
+        .nav-inner,
+        .page {
+          padding-inline: 16px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!--
+      Patterns in this file:
+      - Top nav: city picker (ty-select with a button trigger), search, profile menu (ty-popup), tooltips   .nav
+      - Hero with a marigold garland, tags and actions, preview in a ty-modal   .hero, #trailer
+      - Tabs (ty-tabs): event poster grid with card menus, coming-soon table with
+        switches, listening queue (ty-sortable) in a ty-scroll-container     #films
+      - Shortlist: horizontal ty-sortable rail in a horizontal ty-scroll-container   #watchlist
+      - Bookings table + FAQ accordion (<details>)                           #bookings, #faq
+      - Booking wizard (ty-wizard + ty-step) in a modal: date with min, radio
+        showtimes, format select, ticket count (number min/max), seat map
+        of ty-checkbox, snack quantities, add-ons (ty-select multiple + chips),
+        promo code pattern + pattern-message + validate, name maxlength,
+        phone pattern, email                                             #book
+      - Toast                                                               #toast
+    -->
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="#">Jhilmil <small lang="hi">झिलमिल</small></a>
+        <nav class="links" aria-label="Main">
+          <a href="#" aria-current="page">Season</a>
+          <a href="#">Listen</a>
+          <a href="#">Visit</a>
+        </nav>
+        <span class="spacer"></span>
+
+        <ty-select value="mumbai" id="city" aria-label="City">
+          <ty-button slot="trigger" size="md" appearance="ghost"><ty-icon slot="start" name="map-pin" size="sm"></ty-icon> <span data-label>Mumbai</span> <ty-icon slot="end" name="chevron-down" size="sm"></ty-icon></ty-button>
+          <ty-option value="mumbai">Mumbai</ty-option>
+          <ty-option value="delhi">Delhi</ty-option>
+          <ty-option value="bengaluru">Bengaluru</ty-option>
+          <ty-option value="pune">Pune</ty-option>
+          <ty-option value="jaipur">Jaipur</ty-option>
+        </ty-select>
+
+        <ty-input type="search" placeholder="Concerts, artists, workshops…" size="sm" id="search" class="hide-sm">
+          <ty-icon slot="start" name="search" size="sm"></ty-icon>
+        </ty-input>
+
+        <ty-button action appearance="ghost" size="md" aria-label="Toggle theme" data-theme-toggle>
+          <ty-icon name="sun"></ty-icon>
+          <ty-tooltip placement="bottom">Lights on or off</ty-tooltip>
+        </ty-button>
+
+        <ty-button action pill appearance="ghost" size="md" aria-label="Your account">
+          <span class="avatar ty-bg-primary ty-text-primary">AR</span>
+          <ty-popup placement="bottom-end">
+            <div class="popover">
+              <div class="popover-header">
+                <strong class="ty-text+">Aarav Rao</strong>
+                <div class="faint" style="font-size: 13px">Gold member · 2,340 points</div>
+              </div>
+              <div class="popover-menu">
+                <ty-button appearance="ghost"><ty-icon slot="start" name="ticket" size="sm"></ty-icon> My tickets</ty-button>
+                <ty-button appearance="ghost"><ty-icon slot="start" name="heart" size="sm"></ty-icon> Shortlist</ty-button>
+                <ty-button appearance="ghost"><ty-icon slot="start" name="settings" size="sm"></ty-icon> Settings</ty-button>
+                <hr />
+                <ty-button appearance="ghost" flavor="danger"><ty-icon slot="start" name="log-out" size="sm"></ty-icon> Sign out</ty-button>
+              </div>
+            </div>
+          </ty-popup>
+        </ty-button>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- Hero -->
+      <section class="hero" aria-label="Featured">
+        <div class="copy">
+          <span class="eyebrow" style="color: inherit; opacity: 0.85">Opens this Friday</span>
+          <h1>Raag Utsav</h1>
+          <span class="hindi" lang="hi">राग उत्सव</span>
+          <div class="meta">
+            <ty-tag size="md">Hindustani &amp; Carnatic</ty-tag>
+            <ty-tag size="md">5 evenings</ty-tag>
+            <ty-tag size="md">Open-air courtyard</ty-tag>
+            <ty-tag size="md">All ages</ty-tag>
+          </div>
+          <p>Five winter evenings of sitar, veena, sarangi and voice in the courtyard, under strings of marigolds and a thousand diyas.</p>
+          <div class="actions">
+            <ty-button size="xl" flavor="primary" data-book="Raag Utsav"><ty-icon slot="start" name="ticket" size="sm"></ty-icon> Book seats</ty-button>
+            <ty-button size="xl" appearance="outlined" id="open-trailer" style="--ty-button-color: currentColor; color: inherit"><ty-icon slot="start" name="play" size="sm"></ty-icon> Listen</ty-button>
+            <ty-button size="xl" action appearance="ghost" aria-label="Add Raag Utsav to your shortlist" data-watch="Raag Utsav" style="--ty-button-color: currentColor; color: inherit">
+              <ty-icon name="heart"></ty-icon>
+              <ty-tooltip>Add to your shortlist</ty-tooltip>
+            </ty-button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Films: tabs -->
+      <section id="films" aria-label="Films and music">
+        <ty-tabs height="580px" active="now" id="film-tabs">
+          <ty-tab id="now" label="This season">
+            <div class="tab-panel">
+              <div class="posters" id="posters">
+                <article class="film" data-title="Raag Utsav">
+                  <div class="poster p-rani"><ty-tag size="sm">New</ty-tag><ty-button action appearance="ghost" size="sm" aria-label="More for Raag Utsav" data-film-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button><strong>Raag Utsav</strong></div>
+                  <div class="film-info"><div><strong>Raag Utsav</strong><small>Classical music · 5 evenings</small></div><ty-tag size="sm"><ty-icon slot="start" name="calendar" size="xs"></ty-icon>Dec 18–22</ty-tag></div>
+                </article>
+                <article class="film" data-title="Ritu Varnan">
+                  <div class="poster p-teal"><ty-button action appearance="ghost" size="sm" aria-label="More for Ritu Varnan" data-film-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button><strong>Ritu Varnan</strong></div>
+                  <div class="film-info"><div><strong>Ritu Varnan</strong><small>Kathak · dance theatre</small></div><ty-tag size="sm"><ty-icon slot="start" name="calendar" size="xs"></ty-icon>Dec 27</ty-tag></div>
+                </article>
+                <article class="film" data-title="Veena at Dawn">
+                  <div class="poster p-dusk"><ty-tag size="sm">Few seats left</ty-tag><ty-button action appearance="ghost" size="sm" aria-label="More for Veena at Dawn" data-film-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button><strong>Veena at Dawn</strong></div>
+                  <div class="film-info"><div><strong>Veena at Dawn</strong><small>Carnatic · sunrise concert</small></div><ty-tag size="sm"><ty-icon slot="start" name="calendar" size="xs"></ty-icon>Jan 3</ty-tag></div>
+                </article>
+                <article class="film" data-title="Kolam Workshop">
+                  <div class="poster p-ink"><ty-button action appearance="ghost" size="sm" aria-label="More for Kolam Workshop" data-film-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button><strong>Kolam Workshop</strong></div>
+                  <div class="film-info"><div><strong>Kolam Workshop</strong><small>Floor art · all ages</small></div><ty-tag size="sm"><ty-icon slot="start" name="calendar" size="xs"></ty-icon>Jan 10</ty-tag></div>
+                </article>
+                <article class="film" data-title="Film Club: Restored Classics">
+                  <div class="poster p-rani" style="--b: var(--ty-color-success)"><ty-button action appearance="ghost" size="sm" aria-label="More for Film Club: Restored Classics" data-film-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button><strong>Film Club: Restored Classics</strong></div>
+                  <div class="film-info"><div><strong>Film Club: Restored Classics</strong><small>Screenings · Hindi, Bengali</small></div><ty-tag size="sm"><ty-icon slot="start" name="calendar" size="xs"></ty-icon>Jan 14</ty-tag></div>
+                </article>
+              </div>
+            </div>
+          </ty-tab>
+
+          <ty-tab id="soon" label="Coming soon">
+            <div class="tab-panel">
+              <div class="card table-wrap" style="margin-top: 18px">
+                <table class="table" id="coming">
+                  <thead><tr><th>Event</th><th>Date</th><th>Kind</th><th class="shrink">Remind me</th></tr></thead>
+                  <tbody>
+                    <tr><td class="strong">Bharatanatyam: Navarasa</td><td>Feb 7</td><td><ty-tag size="sm">Dance</ty-tag></td><td><ty-switch flavor="primary" aria-label="Remind me about Bharatanatyam: Navarasa" data-remind="Bharatanatyam: Navarasa"></ty-switch></td></tr>
+                    <tr><td class="strong">Qawwali by Candlelight</td><td>Feb 21</td><td><ty-tag size="sm">Sufi music</ty-tag></td><td><ty-switch flavor="primary" checked aria-label="Remind me about Qawwali by Candlelight" data-remind="Qawwali by Candlelight"></ty-switch></td></tr>
+                    <tr><td class="strong">Holi Colours Mela</td><td>Mar 3</td><td><ty-tag size="sm">Festival</ty-tag></td><td><ty-switch flavor="primary" aria-label="Remind me about Holi Colours Mela" data-remind="Holi Colours Mela"></ty-switch></td></tr>
+                    <tr><td class="strong">Sitar and Strings</td><td>Mar 20</td><td><ty-tag size="sm">Fusion</ty-tag></td><td><ty-switch flavor="primary" aria-label="Remind me about Sitar and Strings" data-remind="Sitar and Strings"></ty-switch></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </ty-tab>
+
+          <ty-tab id="music" label="Listen">
+            <div class="tab-panel">
+              <div class="card" style="margin-top: 18px; overflow: hidden">
+                <div class="now-playing" id="now-playing">
+                  <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <div style="min-width: 0">
+                    <strong class="ty-text+" id="np-title">Miyan ki Malhar · alaap</strong>
+                    <div class="faint" style="font-size: 13px">Raag Utsav · preview</div>
+                  </div>
+                  <span class="spacer"></span>
+                  <ty-button action appearance="ghost" size="lg" aria-label="Pause" id="play-toggle"><ty-icon name="pause"></ty-icon></ty-button>
+                  <ty-button action appearance="ghost" size="lg" aria-label="Next song" id="next-song"><ty-icon name="skip-forward"></ty-icon><ty-tooltip>Next</ty-tooltip></ty-button>
+                </div>
+                <!-- Up next: drag the grip to reorder, the list scrolls inside the card -->
+                <ty-scroll-container max-height="420px">
+                  <ty-sortable id="queue" class="queue" label="Up next">
+                    <div data-key="s1" aria-current="true"><ty-button action appearance="ghost" size="sm" data-handle aria-label="Move Miyan ki Malhar · alaap"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="no"></span><span class="song"><strong>Miyan ki Malhar · alaap</strong><small>Arjun Kale, sitar</small></span><span class="faint">4:12</span><ty-tag size="sm">Opening night</ty-tag></div>
+                    <div data-key="s2"><ty-button action appearance="ghost" size="sm" data-handle aria-label="Move Megh · drut gat"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="no"></span><span class="song"><strong>Megh · drut gat</strong><small>Nandini Rao, sarod</small></span><span class="faint">3:48</span><span></span></div>
+                    <div data-key="s3"><ty-button action appearance="ghost" size="sm" data-handle aria-label="Move Kajri"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="no"></span><span class="song"><strong>Kajri</strong><small>Farida Qureshi, vocal</small></span><span class="faint">5:05</span><ty-tag size="sm" flavor="primary">Folk</ty-tag></div>
+                    <div data-key="s4"><ty-button action appearance="ghost" size="sm" data-handle aria-label="Move Desh"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="no"></span><span class="song"><strong>Desh</strong><small>Imran Khatri, sarangi</small></span><span class="faint">6:20</span><span></span></div>
+                    <div data-key="s5"><ty-button action appearance="ghost" size="sm" data-handle aria-label="Move Ritu Varnan suite"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="no"></span><span class="song"><strong>Ritu Varnan suite</strong><small>Courtyard Kathak Ensemble</small></span><span class="faint">7:41</span><span></span></div>
+                    <div data-key="s6"><ty-button action appearance="ghost" size="sm" data-handle aria-label="Move Thumri in Mishra Pilu"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="no"></span><span class="song"><strong>Thumri in Mishra Pilu</strong><small>Savita Joshi, vocal</small></span><span class="faint">5:37</span><span></span></div>
+                  </ty-sortable>
+                </ty-scroll-container>
+              </div>
+            </div>
+          </ty-tab>
+        </ty-tabs>
+      </section>
+
+      <!-- Shortlist rail -->
+      <section id="watchlist" aria-label="Shortlist">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Your shortlist</span>
+            <h2>Plan your season</h2>
+          </div>
+          <span class="spacer"></span>
+          <span class="faint hide-sm" style="font-size: 13px">Drag to set the order</span>
+        </div>
+        <ty-scroll-container overflow-x hide-scrollbar style="display: block">
+          <ty-sortable id="watch-rail" class="rail" axis="horizontal" label="Shortlist">
+            <div class="chip" data-key="Ritu Varnan"><span class="poster p-teal"></span><span><strong>Ritu Varnan</strong><small>Kathak · Dec 27</small></span></div>
+            <div class="chip" data-key="Veena at Dawn"><span class="poster p-dusk"></span><span><strong>Veena at Dawn</strong><small>Carnatic · Jan 3</small></span></div>
+            <div class="chip" data-key="Kolam Workshop"><span class="poster p-ink"></span><span><strong>Kolam Workshop</strong><small>Floor art · Jan 10</small></span></div>
+          </ty-sortable>
+        </ty-scroll-container>
+      </section>
+
+      <!-- Bookings + FAQ -->
+      <div class="split">
+        <section id="bookings" aria-label="Your bookings">
+          <div class="section-head"><div><span class="eyebrow">Tickets</span><h2>Your bookings</h2></div></div>
+          <div class="card table-wrap">
+            <table class="table">
+              <thead><tr><th>Event</th><th>Show</th><th>Seats</th><th>Status</th></tr></thead>
+              <tbody id="booking-rows">
+                <tr><td class="strong">Diwali Lights Mela</td><td>Nov 8 · 18:30</td><td>F7, F8</td><td><ty-tag size="sm">Attended</ty-tag></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section id="faq" aria-label="Questions">
+          <div class="section-head"><div><span class="eyebrow">Help</span><h2>Good to know</h2></div></div>
+          <div class="card accordion">
+            <details name="faq" open>
+              <summary>Can I cancel a booking?</summary>
+              <div class="accordion-body">Up to two hours before the event. The amount goes back as Jhilmil credit, or to your bank in 5–7 days.</div>
+            </details>
+            <details name="faq">
+              <summary>How do promo codes work?</summary>
+              <div class="accordion-body">Six letters or digits, one per booking. Gold members get a new one each month.</div>
+            </details>
+            <details name="faq">
+              <summary>Is food served to the seat?</summary>
+              <div class="accordion-body">Yes, for front rows and floor cushions. Elsewhere, pick them up at the chai stall with your booking code.</div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Film card menu: cloned into each poster's ⋯ button -->
+    <template id="film-menu">
+      <ty-popup placement="bottom-end">
+        <div class="popover popover-menu">
+          <ty-button appearance="ghost" data-film-action="book"><ty-icon slot="start" name="ticket" size="sm"></ty-icon> Book tickets</ty-button>
+          <ty-button appearance="ghost" data-film-action="watch"><ty-icon slot="start" name="heart" size="sm"></ty-icon> Add to shortlist</ty-button>
+          <ty-button appearance="ghost" data-film-action="share"><ty-icon slot="start" name="share-2" size="sm"></ty-icon> Share</ty-button>
+          <hr />
+          <ty-button appearance="ghost" data-film-action="hide"><ty-icon slot="start" name="eye-off" size="sm"></ty-icon> Not interested</ty-button>
+        </div>
+      </ty-popup>
+    </template>
+
+    <!-- Preview -->
+    <ty-modal id="trailer" label="Raag Utsav preview">
+      <div class="modal-panel" style="width: min(860px, calc(100vw - 32px)); padding: 12px">
+        <div class="trailer"><ty-icon name="circle-play" size="xl"></ty-icon></div>
+      </div>
+    </ty-modal>
+
+    <!-- Booking wizard -->
+    <ty-modal id="book" label="Book tickets" sheet>
+      <form class="modal-panel" id="book-form" novalidate>
+        <header>
+          <span class="eyebrow">Book tickets</span>
+          <h2 id="book-title">Raag Utsav</h2>
+          <p>Courtyard stage · Mumbai</p>
+        </header>
+        <div class="modal-body">
+          <ty-wizard id="wizard" active="show" orientation="horizontal">
+            <ty-step id="show" label="Show">
+              <div class="wizard-step">
+                <div class="fields-2">
+                  <ty-date-picker name="date" label="Date" native value="2026-12-19" min="2026-12-17" max="2027-03-31" required size="md"></ty-date-picker>
+                  <ty-select name="format" label="Seating" value="chairs" size="md" no-clear>
+                    <ty-option value="lawn">Lawn · ₹300</ty-option>
+                    <ty-option value="cushions">Floor cushions · ₹450</ty-option>
+                    <ty-option value="chairs">Courtyard chairs · ₹650</ty-option>
+                    <ty-option value="front">Front rows · ₹1,200</ty-option>
+                  </ty-select>
+                </div>
+                <ty-radio-group name="time" label="Time" value="19:00" required>
+                  <div class="times">
+                    <label><ty-radio value="06:00"></ty-radio> 06:00 · dawn</label>
+                    <label><ty-radio value="17:30"></ty-radio> 17:30</label>
+                    <label><ty-radio value="19:00"></ty-radio> 19:00</label>
+                    <label><ty-radio value="20:30"></ty-radio> 20:30</label>
+                  </div>
+                </ty-radio-group>
+                <ty-input name="tickets" type="number" label="Tickets" value="2" min="1" max="10" required size="md" style="max-width: 180px"></ty-input>
+              </div>
+            </ty-step>
+            <ty-step id="seats" label="Seats">
+              <div class="wizard-step">
+                <div class="screen" aria-hidden="true"></div>
+                <!-- One ty-checkbox per seat; taken seats are disabled -->
+                <div class="seats" id="seat-map" role="group" aria-label="Seats"></div>
+                <div class="legend" aria-hidden="true">
+                  <span class="row" style="gap: 6px"><span class="seat" style="width: 22px; height: 22px"></span> Free</span>
+                  <span class="row" style="gap: 6px"><span class="seat is-mine" style="width: 22px; height: 22px"></span> Yours</span>
+                  <span class="row" style="gap: 6px"><span class="seat is-taken" style="width: 22px; height: 22px"></span> Taken</span>
+                </div>
+                <label class="row" style="justify-content: center"><ty-checkbox name="wheelchair" flavor="primary"></ty-checkbox> I need a wheelchair space next to these seats</label>
+                <div class="error-line" id="seat-error" role="alert"></div>
+              </div>
+            </ty-step>
+            <ty-step id="snacks" label="Food">
+              <div class="wizard-step">
+                <div class="snack"><ty-icon name="coffee" class="ty-text-warning"></ty-icon><span><strong class="ty-text+">Masala chai</strong><br /><small class="muted">Kulhad cup · ₹60</small></span><ty-input name="chai" type="number" value="0" min="0" max="6" size="md" aria-label="Masala chai"></ty-input></div>
+                <div class="snack"><ty-icon name="gift" class="ty-text-warning"></ty-icon><span><strong class="ty-text+">Mithai box</strong><br /><small class="muted">Six sweets · ₹240</small></span><ty-input name="mithai" type="number" value="0" min="0" max="6" size="md" aria-label="Mithai box"></ty-input></div>
+                <ty-select name="addons" id="addons" label="Add-ons" multiple size="md" placeholder="None" no-search>
+                  <ty-option value="blanket">Blanket · ₹50</ty-option>
+                  <ty-option value="parking">Parking · ₹100</ty-option>
+                  <ty-option value="booklet">Programme booklet · ₹80</ty-option>
+                  <ty-option value="insurance">Ticket protection · ₹25</ty-option>
+                </ty-select>
+                <div class="row" style="flex-wrap: wrap; gap: 6px"><ty-selected-options for="addons"></ty-selected-options></div>
+                <!-- pattern checks the shape, validate checks it against the known codes -->
+                <ty-input name="promo" label="Promo code" placeholder="FILMI5" maxlength="6" pattern="[A-Z0-9]{6}" pattern-message="Six capital letters or digits" size="md" style="max-width: 260px"></ty-input>
+              </div>
+            </ty-step>
+            <ty-step id="contact" label="Contact">
+              <div class="wizard-step">
+                <ty-input name="name" label="Name on the booking" value="Aarav Rao" required maxlength="50" size="md"></ty-input>
+                <div class="fields-2">
+                  <ty-input name="phone" type="tel" label="Mobile" placeholder="98765 43210" required pattern="[6-9][0-9]{4} ?[0-9]{5}" pattern-message="A 10-digit Indian mobile number" size="md">
+                    <span slot="start" class="faint">+91</span>
+                  </ty-input>
+                  <ty-input name="email" type="email" label="Email" value="aarav@example.in" required size="md"></ty-input>
+                </div>
+              </div>
+            </ty-step>
+            <ty-step id="review" label="Review">
+              <div class="wizard-step">
+                <dl class="review" id="review"></dl>
+              </div>
+            </ty-step>
+          </ty-wizard>
+        </div>
+        <footer>
+          <ty-button type="button" size="lg" appearance="ghost" id="wizard-back" disabled>Back</ty-button>
+          <span class="spacer"></span>
+          <strong class="ty-text+" id="total"></strong>
+          <ty-button type="button" size="lg" flavor="primary" id="wizard-next">Next</ty-button>
+        </footer>
+      </form>
+    </ty-modal>
+
+    <div class="toast" id="toast" role="status" hidden><ty-icon name="sparkles" size="sm" class="ty-text-warning"></ty-icon><span></span></div>
+
+    <script type="module">
+      // Theme: dark unless light was picked (the <head> applies it before first paint).
+      const themeToggle = document.querySelector("[data-theme-toggle]");
+      const syncThemeIcon = () =>
+        themeToggle.querySelector("ty-icon").setAttribute("name", document.documentElement.classList.contains("dark") ? "sun" : "moon");
+      themeToggle.addEventListener("click", () => {
+        localStorage.setItem("theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
+        syncThemeIcon();
+      });
+      syncThemeIcon();
+
+      // Menus: picking an item closes every popup it sits in, like a native menu.
+      document.addEventListener("click", (e) => {
+        const item = e.target.closest(".popover-menu ty-button");
+        if (!item || item.querySelector(":scope > ty-popup")) return;
+        for (let popup = item.closest("ty-popup"); popup; popup = popup.parentElement?.closest("ty-popup")) popup.closePopup();
+      });
+
+      const toast = document.getElementById("toast");
+      let toastTimer;
+      function notify(message) {
+        toast.querySelector("span").textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toast.hidden = true), 3400);
+      }
+
+      // City picker: a select with a button trigger shows its own label.
+      const city = document.getElementById("city");
+      city.addEventListener("change", (e) => {
+        city.querySelector("[data-label]").textContent = city.querySelector(`ty-option[value="${e.detail.value}"]`).textContent;
+      });
+
+      // Search filters the posters.
+      document.getElementById("search").addEventListener("input", (e) => {
+        const q = (e.detail.value ?? "").toLowerCase();
+        document.querySelectorAll("#posters .film").forEach((f) => (f.hidden = !f.dataset.title.toLowerCase().includes(q)));
+      });
+
+      // ---------- Shortlist: a horizontal ty-sortable ----------
+      // ty-sortable reports the new order (ty-sortable-change); the page moves the chips.
+      const rail = document.getElementById("watch-rail");
+      rail.addEventListener("ty-sortable-change", (e) => {
+        for (const key of e.detail.value.order[rail.id]) rail.append(rail.querySelector(`[data-key="${CSS.escape(key)}"]`));
+      });
+      function addToWatchlist(title) {
+        if (rail.querySelector(`[data-key="${CSS.escape(title)}"]`)) return notify(`${title} is already on your shortlist`);
+        const film = document.querySelector(`#posters .film[data-title="${CSS.escape(title)}"]`);
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.dataset.key = title;
+        chip.innerHTML = `<span></span><span><strong></strong><small></small></span>`;
+        chip.firstChild.className = film.querySelector(".poster").className;
+        chip.firstChild.style.cssText = film.querySelector(".poster").style.cssText;
+        chip.querySelector("strong").textContent = title;
+        chip.querySelector("small").textContent = film.querySelector(".film-info small").textContent;
+        rail.prepend(chip);
+        notify(`${title} added to your shortlist`);
+      }
+      document.querySelectorAll("[data-watch]").forEach((b) => b.addEventListener("click", () => addToWatchlist(b.dataset.watch)));
+
+      // ---------- Posters: card menus ----------
+      const filmMenu = document.getElementById("film-menu");
+      document.querySelectorAll("[data-film-menu]").forEach((b) => b.append(filmMenu.content.cloneNode(true)));
+      document.getElementById("posters").addEventListener("click", (e) => {
+        const action = e.target.closest("[data-film-action]")?.dataset.filmAction;
+        if (!action) return;
+        const film = e.target.closest(".film");
+        const title = film.dataset.title;
+        if (action === "book") openBooking(title);
+        if (action === "watch") addToWatchlist(title);
+        if (action === "share") notify(`Link to ${title} copied`);
+        if (action === "hide") film.remove();
+      });
+
+      // Coming soon: reminders
+      document.getElementById("coming").addEventListener("change", (e) => {
+        const event = e.target.dataset?.remind;
+        if (event) notify(e.detail.checked ? `We'll remind you before ${event}` : `Reminder for ${event} off`);
+      });
+
+      // ---------- Soundtrack queue ----------
+      const queue = document.getElementById("queue");
+      const number = () => queue.querySelectorAll(".no").forEach((n, i) => (n.textContent = i + 1));
+      queue.addEventListener("ty-sortable-change", (e) => {
+        for (const key of e.detail.value.order[queue.id]) queue.append(queue.querySelector(`[data-key="${key}"]`));
+        number();
+      });
+      number();
+      const nowPlaying = document.getElementById("now-playing");
+      const playToggle = document.getElementById("play-toggle");
+      playToggle.addEventListener("click", () => {
+        const paused = nowPlaying.classList.toggle("paused");
+        playToggle.querySelector("ty-icon").setAttribute("name", paused ? "play" : "pause");
+        playToggle.setAttribute("aria-label", paused ? "Play" : "Pause");
+      });
+      document.getElementById("next-song").addEventListener("click", () => {
+        const current = queue.querySelector('[aria-current="true"]');
+        const next = current.nextElementSibling ?? queue.firstElementChild;
+        current.removeAttribute("aria-current");
+        next.setAttribute("aria-current", "true");
+        document.getElementById("np-title").textContent = next.querySelector(".song strong").textContent;
+      });
+
+      // ---------- Preview ----------
+      const trailer = document.getElementById("trailer");
+      document.getElementById("open-trailer").addEventListener("click", () => trailer.show());
+
+      // ---------- Booking wizard ----------
+      const modal = document.getElementById("book");
+      const form = document.getElementById("book-form");
+      const wizard = document.getElementById("wizard");
+      const steps = [...wizard.querySelectorAll("ty-step")].map((s) => s.id);
+      const done = new Set();
+      const back = document.getElementById("wizard-back");
+      const next = document.getElementById("wizard-next");
+      const prices = { lawn: 300, cushions: 450, chairs: 650, front: 1200 };
+      const extras = { chai: 60, mithai: 240, blanket: 50, parking: 100, booklet: 80, insurance: 25 };
+
+      // Seat map: rows A–H, 10 seats, an aisle after seat 5. Taken seats are fixed per show here.
+      const seatMap = document.getElementById("seat-map");
+      const taken = new Set(["A3", "A4", "C5", "C6", "D1", "D2", "E7", "E8", "E9", "F5", "G2", "H6", "H7"]);
+      for (const row of "ABCDEFGH") {
+        seatMap.insertAdjacentHTML("beforeend", `<span>${row}</span>`);
+        for (let n = 1; n <= 10; n++) {
+          const id = `${row}${n}`;
+          const seat = document.createElement("ty-checkbox");
+          seat.setAttribute("name", "seat");
+          seat.setAttribute("value", id);
+          seat.setAttribute("flavor", "primary");
+          seat.setAttribute("aria-label", `Seat ${id}`);
+          const box = document.createElement("label");
+          box.className = "seat";
+          if (taken.has(id)) seat.setAttribute("disabled", ""), seat.setAttribute("checked", ""), box.classList.add("is-taken");
+          if (n === 6) box.classList.add("aisle");
+          box.append(seat);
+          seatMap.append(box);
+        }
+      }
+      seatMap.addEventListener("change", (e) => {
+        e.target.closest(".seat")?.classList.toggle("is-mine", e.target.checked);
+        document.getElementById("seat-error").textContent = "";
+      });
+      const pickedSeats = () => [...seatMap.querySelectorAll("ty-checkbox[name=seat]")].filter((s) => s.checked && !s.disabled).map((s) => s.value);
+
+      // Promo: the pattern checks the shape, validate checks the code exists.
+      const codes = { FILMI5: 0.05, GOLD10: 0.1 };
+      form.querySelector('[name="promo"]').validate = (value) => (value && !(value in codes) ? `${value} isn't a valid code` : null);
+
+      function total() {
+        const data = new FormData(form);
+        const tickets = Number(data.get("tickets") || 0) * prices[data.get("format")];
+        const food = ["chai", "mithai"].reduce((s, k) => s + Number(data.get(k) || 0) * extras[k], 0);
+        const addons = data.getAll("addons").reduce((s, k) => s + extras[k], 0);
+        const sum = (tickets + food + addons) * (1 - (codes[data.get("promo")] ?? 0));
+        return Math.round(sum);
+      }
+      const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+      const showTotal = () => (document.getElementById("total").textContent = rupees.format(total()));
+      form.addEventListener("change", showTotal);
+      form.addEventListener("input", showTotal);
+
+      function goTo(id) {
+        wizard.setAttribute("active", id);
+        wizard.setAttribute("completed", [...done].join(","));
+        back.disabled = id === steps[0];
+        next.textContent = id === "review" ? "Pay & book" : "Next";
+        if (id === "review") renderReview();
+        showTotal();
+      }
+      function renderReview() {
+        const data = new FormData(form);
+        const rows = [
+          ["Film", document.getElementById("book-title").textContent],
+          ["Show", `${new Date(`${data.get("date")}T12:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })} · ${data.get("time")} · ${form.querySelector('[name="format"] ty-option[value="' + data.get("format") + '"]').textContent.split(" ·")[0]}`],
+          ["Seats", pickedSeats().join(", ")],
+          ["Food", ["chai", "mithai"].filter((k) => Number(data.get(k))).map((k) => `${data.get(k)} × ${k}`).join(", ") || "none"],
+          ["Contact", `${data.get("name")} · +91 ${data.get("phone")}`],
+          ["Total", rupees.format(total())],
+        ];
+        const review = document.getElementById("review");
+        review.replaceChildren();
+        for (const [k, v] of rows) {
+          const dt = document.createElement("dt");
+          const dd = document.createElement("dd");
+          dt.textContent = k;
+          dd.textContent = v;
+          review.append(dt, dd);
+        }
+      }
+      next.addEventListener("click", () => {
+        const step = wizard.querySelector(`ty-step[id="${wizard.getAttribute("active")}"]`);
+        const fields = [...step.querySelectorAll("ty-input, ty-select, ty-date-picker, ty-radio-group")];
+        if (!fields.every((f) => f.reportValidity())) return;
+        if (step.id === "seats") {
+          const want = Number(form.querySelector('[name="tickets"]').value);
+          const have = pickedSeats().length;
+          document.getElementById("seat-error").textContent = have === want ? "" : `Pick ${want} seat${want === 1 ? "" : "s"} (${have} picked)`;
+          if (have !== want) return;
+        }
+        done.add(step.id);
+        if (step.id !== "review") return goTo(steps[steps.indexOf(step.id) + 1]);
+        book();
+      });
+      back.addEventListener("click", () => goTo(steps[Math.max(0, steps.indexOf(wizard.getAttribute("active")) - 1)]));
+      wizard.addEventListener("ty-wizard-step-change", (e) => done.has(e.detail.activeId) && goTo(e.detail.activeId));
+
+      function openBooking(title) {
+        document.getElementById("book-title").textContent = title;
+        form.reset();
+        seatMap.querySelectorAll("ty-checkbox:not([disabled])").forEach((s) => (s.checked = false));
+        seatMap.querySelectorAll(".is-mine").forEach((s) => s.classList.remove("is-mine"));
+        document.getElementById("seat-error").textContent = "";
+        done.clear();
+        goTo("show");
+        modal.show();
+      }
+      document.querySelectorAll("[data-book]").forEach((b) => b.addEventListener("click", () => openBooking(b.dataset.book)));
+
+      function book() {
+        const data = new FormData(form);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="strong"></td><td></td><td></td><td><ty-tag size="sm" flavor="success">Confirmed</ty-tag></td>`;
+        tr.cells[0].textContent = document.getElementById("book-title").textContent;
+        tr.cells[1].textContent = `${new Date(`${data.get("date")}T12:00`).toLocaleDateString("en", { month: "short", day: "numeric" })} · ${data.get("time")}`;
+        tr.cells[2].textContent = pickedSeats().join(", ");
+        document.getElementById("booking-rows").prepend(tr);
+        modal.hide();
+        notify(`Booked! ${pickedSeats().length} seats, ${rupees.format(total())}. Enjoy the evening.`);
+      }
+    </script>
+    <!-- Gallery link, only when the page is opened on its own (not inside the gallery viewer). Delete it in your app. -->
+    <a href="../index.html" id="gallery-link" hidden
+       style="position: fixed; left: 50%; bottom: 16px; z-index: 50; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font: 550 12px/16px system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0; text-decoration: none; color: var(--ty-text); background: var(--ty-surface-floating); border: 1px solid var(--ty-floating-border); box-shadow: var(--ty-shadow-lg)">
+      <ty-icon name="arrow-left" size="sm"></ty-icon> All starters
+    </a>
+    <script>
+      if (window === window.top) document.getElementById("gallery-link").hidden = false;
+    </script>
+  </body>
+</html>

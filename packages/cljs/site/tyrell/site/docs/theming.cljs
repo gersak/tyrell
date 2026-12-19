@@ -529,11 +529,14 @@
 (defn- font-stack [font]
   (some (fn [[k _ v]] (when (= k font) v)) font-presets))
 
-(defn- tp-chip [selected? label on-click]
-  [:ty-button {:size "xs" :flavor "neutral"
-               :appearance (if selected? "solid" "outlined")
-               :on {:click on-click}}
-   label])
+(defn- tp-chip
+  ([selected? label on-click] (tp-chip selected? label on-click nil))
+  ([selected? label on-click style]
+   [:ty-button {:size "xs" :flavor "neutral"
+                :appearance (if selected? "solid" "outlined")
+                :style style
+                :on {:click on-click}}
+    label]))
 
 ;; ---------------------------------------------------------------------------
 ;; v2 page — hero, quick start, playground studio, live formula, flavor
@@ -1191,12 +1194,14 @@
         (kicker "Radius")
         [:div.flex.flex-wrap {:class ["gap-1.5"]}
          (for [[v _] radius-presets]
-           (tp-chip (= v radius) (if (= v "9999") "pill" v) (fn [_] (tp-set! :radius v))))]]
+           ;; Each chip wears the corner it stands for.
+           (tp-chip (= v radius) (if (= v "9999") "pill" v) (fn [_] (tp-set! :radius v))
+                    {"--ty-radius-md" (str v "px")}))]]
        (mini-code (str ":root {\n"
                        (when stack (str "  --ty-font-sans: " stack ";\n"))
                        "  --ty-radius-base: " px ";\n"
                        "  --ty-radius-md: " px ";\n}"))]
-      [:div.flex-1.min-w-0.flex.flex-col.justify-center.gap-4.p-8
+      [:div.flex-1.min-w-0.flex.flex-col.justify-center.gap-4.p-5.sm:p-8
        {:style (cond-> {"--ty-radius-base" px "--ty-radius-md" px}
                  stack (assoc "--ty-font-sans" stack))}
        [:h3.text-2xl.font-semibold.ty-text++.scroll-mt-6
@@ -1204,10 +1209,14 @@
         "Book the reading room"]
        [:p.ty-text-.leading-relaxed {:style {:font-family "var(--ty-font-sans)"}}
         "Same components, a different voice and corners — two tokens."]
-       [:div.flex.flex-wrap.items-end.gap-3
-        [:div.flex-1 {:style {:min-width "12rem"}}
-         [:ty-date-picker {:label "When" :size "md" :value "2026-10-03"}]]
-        [:ty-button {:flavor "primary" :size "lg"} "Reserve"]]]])))
+       ;; Stacked and full-width on a phone, side by side from there up.
+       [:div.flex.flex-col.sm:flex-row.sm:items-end.gap-3
+        [:div.flex-1.min-w-0
+         ;; No outer inset: the label lines up with the heading above.
+         [:ty-date-picker {:label "When" :size "md" :value "2026-10-03"
+                           :style {"--ty-field-outer-pad-x" "0px"}}]]
+        [:div.w-full.sm:w-auto
+         [:ty-button {:flavor "primary" :size "md" :wide true} "Reserve"]]]]])))
 
 ;; --- Page ------------------------------------------------------------------------
 

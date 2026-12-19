@@ -304,11 +304,14 @@ export class TyScrollContainer extends HTMLElement {
     }
 
     if (this.overflowX) {
+      // Physical distance from the left edge: right-to-left, scrollLeft runs 0 (start, at the right) down to -max.
+      const maxLeft = scrollWidth - clientWidth
+      const fromLeft = this._isRtl() ? maxLeft + scrollLeft : scrollLeft
       if (this._shadowLeft) {
-        this._shadowLeft.classList.toggle('visible', scrollLeft > threshold)
+        this._shadowLeft.classList.toggle('visible', fromLeft > threshold)
       }
       if (this._shadowRight) {
-        this._shadowRight.classList.toggle('visible', scrollLeft + clientWidth < scrollWidth - threshold)
+        this._shadowRight.classList.toggle('visible', fromLeft < maxLeft - threshold)
       }
     }
 
@@ -361,14 +364,21 @@ export class TyScrollContainer extends HTMLElement {
     }
   }
 
+  /** Physical left edge, in either direction (right-to-left, left: 0 is the right edge). */
   scrollToLeft(smooth = true): void {
-    this._scrollWrapper?.scrollTo({ left: 0, behavior: smooth ? 'smooth' : 'auto' })
+    if (this._scrollWrapper) {
+      this._scrollWrapper.scrollTo({ left: this._isRtl() ? -this._scrollWrapper.scrollWidth : 0, behavior: smooth ? 'smooth' : 'auto' })
+    }
   }
 
   scrollToRight(smooth = true): void {
     if (this._scrollWrapper) {
-      this._scrollWrapper.scrollTo({ left: this._scrollWrapper.scrollWidth, behavior: smooth ? 'smooth' : 'auto' })
+      this._scrollWrapper.scrollTo({ left: this._isRtl() ? 0 : this._scrollWrapper.scrollWidth, behavior: smooth ? 'smooth' : 'auto' })
     }
+  }
+
+  private _isRtl(): boolean {
+    return getComputedStyle(this).direction === 'rtl'
   }
 
   /** Scroll a slotted descendant (element or CSS selector) into view. */

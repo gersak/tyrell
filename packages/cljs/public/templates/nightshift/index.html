@@ -13,9 +13,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Space+Grotesk:wght@500..700&display=swap" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/css/tyrell-theme.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.23/dist/tyrell.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/dist/tyrell.js"></script>
     <script type="module" src="icons.js"></script>
 
     <style>
@@ -1180,10 +1180,223 @@
           display: none;
         }
       }
+
+      /* Drawer: a ty-modal pinned to the right edge (a bottom sheet below 768px via `sheet`) */
+      @media (min-width: 768px) {
+        /* The dialog is centered with top/left 50% + translate; pin it right instead */
+        ty-modal.drawer::part(dialog) {
+          top: 0;
+          right: 0;
+          left: auto;
+          transform: none;
+          padding: 0;
+          height: 100dvh;
+          max-height: 100dvh;
+          max-width: 100vw;
+          animation: drawer-in 0.22s var(--tpl-ease);
+        }
+
+        @keyframes drawer-in {
+          from {
+            translate: 100% 0;
+          }
+        }
+
+        ty-modal.drawer .modal-panel {
+          height: 100dvh;
+          border-radius: 0;
+          border-width: 0 0 0 1px;
+        }
+      }
+
+      .drawer .modal-panel {
+        display: flex;
+        flex-direction: column;
+        width: min(460px, 100vw);
+      }
+
+      .drawer .modal-body {
+        flex: 1;
+        overflow-y: auto;
+        display: grid;
+        align-content: start;
+        gap: 16px;
+      }
+
+      .stack-sm {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .chips:not(:has(ty-tag)) {
+        display: none;
+      }
+
+      .fields-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .field-label {
+        font-size: 12px;
+        font-weight: 550;
+        color: var(--ty-text-soft);
+      }
+
+      .checks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+      }
+
+      .checks label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+
+      /* Escalation order: ty-sortable rows with a grip */
+      .escalation > div {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 10px 6px 4px;
+        border: 1px solid var(--ty-floating-border);
+        border-radius: var(--tpl-radius-sm);
+        background: var(--ty-surface-floating);
+      }
+
+      .escalation > div + div {
+        margin-top: 6px;
+      }
+
+      .escalation [data-handle] {
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .escalation .step-no {
+        width: 18px;
+        font-family: var(--tpl-mono);
+        font-size: 12px;
+        color: var(--ty-text-faint);
+      }
+
+      /* Skeleton: values blank out while a new range loads */
+      .stats.is-loading .stat-value,
+      .stats.is-loading .stat-meta {
+        border-radius: 6px;
+        background: linear-gradient(90deg, var(--ty-bg-neutral-soft), var(--ty-bg-neutral), var(--ty-bg-neutral-soft)) 0 0 / 200% 100%;
+        animation: shimmer 1.1s linear infinite;
+      }
+
+      .stats.is-loading .stat-value {
+        width: 70%;
+      }
+
+      /* ty-text-* color classes win over plain rules, hence !important */
+      .stats.is-loading :is(.stat-value, .stat-meta, .stat-meta *) {
+        color: transparent !important;
+      }
+
+      @keyframes shimmer {
+        to {
+          background-position: -200% 0;
+        }
+      }
+
+      /* Rota: calendar + who's on call that day */
+      .rota {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 20px;
+        padding: 16px;
+        align-items: start;
+      }
+
+      @media (max-width: 760px) {
+        .rota {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .log-tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--ty-elevated-border);
+      }
+
+      .log-tools ty-date-picker {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .log-tools ty-select {
+        flex: none;
+        width: auto;
+      }
+
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: calc(100vw - 40px);
+        padding: 10px 14px;
+        border-radius: var(--tpl-radius);
+        color: var(--ty-text);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-lg);
+        transition:
+          opacity 0.2s,
+          translate 0.2s var(--tpl-ease);
+      }
+
+      .toast[hidden] {
+        display: flex;
+        opacity: 0;
+        translate: 0 12px;
+        pointer-events: none;
+      }
     </style>
   </head>
 
   <body>
+    <!--
+      Patterns in this file:
+      - Icon rail with ty-tooltip on every link                             aside.sidebar
+      - Environment picker (ty-select with a tag trigger), command button   header.topbar
+      - Range picker (button trigger) + skeleton loading on the KPI cards   .page-actions, section.stats
+      - Alert banner                                                        .alert
+      - Service cards with uptime bars and a row menu with a submenu        section.services
+      - Tabs: incident accordion (<details>), deploys table, on-call list   #ops-tabs
+      - Live log in a ty-scroll-container, time filter (ty-date-picker with-time),
+        level filter (ty-select multiple)                                   #live-log
+      - On-call rota: ty-calendar with custom day content, incident days in a
+        mini ty-calendar-month                                              #rota
+      - Drawer form (ty-modal styled via ::part(dialog)): required, maxlength,
+        number min/max, url pattern + pattern-message, validate (warning below
+        critical), checkboxes, multi-select + chips (ty-selected-options),
+        escalation order (ty-sortable)                                       #alert-rule
+      - Command palette (⌘K) in a ty-modal                                  #palette
+      - Toast                                                               #toast
+    -->
     <div class="app">
       <!-- Icon rail: every link gets a tooltip -->
       <aside class="sidebar">
@@ -1219,7 +1432,7 @@
             <span class="hide-mobile">Commands</span>
             <kbd slot="end">⌘K</kbd>
           </ty-button>
-          <ty-button action appearance="ghost" size="md" aria-label="Toggle theme" data-theme-toggle><ty-icon name="sun"></ty-icon></ty-button>
+          <ty-button action appearance="ghost" size="md" aria-label="Toggle theme" data-theme-toggle><ty-icon name="sun"></ty-icon><ty-tooltip placement="bottom-end">Light or dark</ty-tooltip></ty-button>
         </header>
 
         <main class="page">
@@ -1236,6 +1449,7 @@
                 <ty-option value="7d">Last 7 days</ty-option>
                 <ty-option value="30d">Last 30 days</ty-option>
               </ty-select>
+              <ty-button size="md" appearance="outlined" id="open-rule"><ty-icon slot="start" name="bell-plus" size="sm"></ty-icon> New alert rule</ty-button>
               <ty-button size="md" flavor="danger"><ty-icon slot="start" name="siren" size="sm"></ty-icon> Declare incident</ty-button>
             </div>
           </div>
@@ -1247,7 +1461,7 @@
             <ty-button size="md" appearance="outlined" flavor="warning" id="goto-incident">Open INC-4192</ty-button>
           </div>
 
-          <section class="stats" aria-label="Golden signals">
+          <section class="stats" aria-label="Golden signals" id="stats" aria-live="polite">
             <div class="card stat">
               <div class="stat-label">Requests / s</div>
               <div class="stat-value" id="rps">18,402</div>
@@ -1355,12 +1569,12 @@
                     <li>
                       <span class="avatar ty-bg-primary ty-text-primary">DO</span>
                       <div class="list-text"><strong>Dami Okafor</strong><small>Primary · until 09:00 UTC</small></div>
-                      <ty-button size="md"><ty-icon slot="start" name="phone" size="sm"></ty-icon> Page</ty-button>
+                      <ty-button size="md" data-page="Dami Okafor"><ty-icon slot="start" name="phone" size="sm"></ty-icon> Page</ty-button>
                     </li>
                     <li>
                       <span class="avatar ty-bg-neutral ty-text-neutral">SL</span>
                       <div class="list-text"><strong>Sara Lindqvist</strong><small>Secondary · until 09:00 UTC</small></div>
-                      <ty-button size="md"><ty-icon slot="start" name="phone" size="sm"></ty-icon> Page</ty-button>
+                      <ty-button size="md" data-page="Sara Lindqvist"><ty-icon slot="start" name="phone" size="sm"></ty-icon> Page</ty-button>
                     </li>
                     <li>
                       <span class="avatar ty-bg-neutral ty-text-neutral">MC</span>
@@ -1372,7 +1586,7 @@
               </ty-tabs>
             </section>
 
-            <section class="card" aria-label="Live log">
+            <section class="card" aria-label="Live log" id="live-log">
               <div class="card-header">
                 <span class="dot ty-text-success pulse" style="width: 6px; height: 6px"></span>
                 <h3>Live log</h3>
@@ -1380,9 +1594,44 @@
                   <label class="row" style="gap: 8px; font-size: 12px"><span class="muted">Follow</span><ty-switch id="follow" checked size="xs" flavor="primary"></ty-switch></label>
                 </div>
               </div>
-              <ty-scroll-container max-height="380px">
+              <div class="log-tools">
+                <ty-date-picker id="log-since" with-time native size="sm" aria-label="Show lines since" placeholder="Since…" value="2026-12-16T02:00"></ty-date-picker>
+                <ty-select id="log-levels" multiple compact size="sm" placeholder="Levels" value="INFO,WARN,ERR" aria-label="Log levels" no-search>
+                  <ty-option value="INFO">INFO</ty-option>
+                  <ty-option value="WARN">WARN</ty-option>
+                  <ty-option value="ERR">ERR</ty-option>
+                </ty-select>
+              </div>
+              <ty-scroll-container max-height="324px">
                 <ol class="log" id="log"></ol>
               </ty-scroll-container>
+            </section>
+          </div>
+
+          <!-- On-call rota: ty-calendar draws each day's primary with dayContentFn;
+               picking a day lists that day's rota. -->
+          <div class="split">
+            <section class="card" id="rota" aria-label="On-call rota">
+              <div class="card-header">
+                <h3>On-call rota</h3>
+                <div class="card-actions"><span class="faint" style="font-size: 12px">Weekly handover, Mondays 09:00 UTC</span></div>
+              </div>
+              <div class="rota">
+                <ty-calendar id="rota-calendar" value="2026-12-16" size="sm"></ty-calendar>
+                <div class="stack-sm">
+                  <div class="eyebrow" id="rota-day">Wednesday, Dec 16</div>
+                  <ul class="list" id="rota-list"></ul>
+                </div>
+              </div>
+            </section>
+            <section class="card" aria-label="Incident days">
+              <div class="card-header">
+                <h3>Incident days</h3>
+                <div class="card-actions"><span class="faint" style="font-size: 12px">December</span></div>
+              </div>
+              <div style="padding: 16px; display: grid; justify-items: center">
+                <ty-calendar-month id="incident-month" display-year="2026" display-month="12" size="sm"></ty-calendar-month>
+              </div>
             </section>
           </div>
         </main>
@@ -1439,6 +1688,98 @@
         </footer>
       </div>
     </ty-modal>
+
+    <!-- New alert rule: a drawer on desktop, a bottom sheet on phones -->
+    <ty-modal id="alert-rule" class="drawer" label="New alert rule" sheet>
+      <form class="modal-panel" id="rule-form">
+        <header>
+          <h2>New alert rule</h2>
+          <p>Pages the escalation chain when a metric stays over the line.</p>
+        </header>
+        <div class="modal-body">
+          <ty-input name="name" label="Name" placeholder="payments-api latency" required maxlength="60" size="md"></ty-input>
+          <div class="fields-2">
+            <ty-select name="service" label="Service" value="payments-api" size="md" required no-clear>
+              <ty-option value="api-gateway">api-gateway</ty-option>
+              <ty-option value="payments-api">payments-api</ty-option>
+              <ty-option value="auth">auth</ty-option>
+              <ty-option value="search">search</ty-option>
+              <ty-option value="workers">workers</ty-option>
+            </ty-select>
+            <ty-select name="metric" label="Metric" value="p95" size="md" no-clear>
+              <ty-option value="p95">p95 latency (ms)</ty-option>
+              <ty-option value="errors">Error rate (‰)</ty-option>
+              <ty-option value="queue">Queue depth</ty-option>
+            </ty-select>
+            <ty-input name="warn" type="number" label="Warning at" value="500" min="1" max="10000" required size="md"></ty-input>
+            <!-- validate: critical has to sit above warning, a rule across two fields -->
+            <ty-input name="crit" type="number" label="Critical at" value="800" min="1" max="10000" required size="md"></ty-input>
+            <ty-input name="for" type="number" label="For (minutes)" value="5" min="1" max="60" required size="md"></ty-input>
+          </div>
+          <ty-input
+            name="webhook"
+            type="url"
+            label="Webhook"
+            placeholder="https://hooks.example.com/ops"
+            pattern="https://.+"
+            pattern-message="Use an https:// address"
+            size="md"
+          ></ty-input>
+
+          <div class="stack-sm">
+            <span class="field-label">Notify by</span>
+            <div class="checks">
+              <label><ty-checkbox name="via" value="push" checked flavor="primary"></ty-checkbox> Push</label>
+              <label><ty-checkbox name="via" value="sms" flavor="primary"></ty-checkbox> SMS</label>
+              <label><ty-checkbox name="via" value="call" flavor="primary"></ty-checkbox> Phone call</label>
+            </div>
+          </div>
+          <ty-select name="channels" id="rule-channels" label="Post to channels" multiple value="incidents,payments" size="md" placeholder="Pick channels">
+            <ty-option value="incidents">#incidents</ty-option>
+            <ty-option value="payments">#payments</ty-option>
+            <ty-option value="platform">#platform</ty-option>
+            <ty-option value="sre">#sre-oncall</ty-option>
+            <ty-option value="status">#status-page</ty-option>
+          </ty-select>
+          <!-- ty-selected-options is display: contents, so the wrapper lays the chips out -->
+          <div class="chips"><ty-selected-options for="rule-channels"></ty-selected-options></div>
+
+          <div class="stack-sm">
+            <span class="field-label">Escalate in this order</span>
+            <ty-sortable id="escalation" class="escalation" label="Escalation order">
+              <div data-key="primary">
+                <ty-button type="button" action appearance="ghost" size="sm" data-handle aria-label="Move Primary on-call"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button>
+                <span class="step-no"></span>
+                <span>Primary on-call</span>
+                <span class="spacer"></span>
+                <ty-tag size="sm">5 min</ty-tag>
+              </div>
+              <div data-key="secondary">
+                <ty-button type="button" action appearance="ghost" size="sm" data-handle aria-label="Move Secondary on-call"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button>
+                <span class="step-no"></span>
+                <span>Secondary on-call</span>
+                <span class="spacer"></span>
+                <ty-tag size="sm">10 min</ty-tag>
+              </div>
+              <div data-key="lead">
+                <ty-button type="button" action appearance="ghost" size="sm" data-handle aria-label="Move Engineering lead"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button>
+                <span class="step-no"></span>
+                <span>Engineering lead</span>
+                <span class="spacer"></span>
+                <ty-tag size="sm">20 min</ty-tag>
+              </div>
+            </ty-sortable>
+          </div>
+          <ty-textarea name="runbook" label="Runbook notes" rows="3" maxlength="500" placeholder="First thing to check when this fires"></ty-textarea>
+        </div>
+        <footer>
+          <ty-button type="button" size="lg" appearance="outlined" data-close>Cancel</ty-button>
+          <ty-button type="submit" size="lg" flavor="primary">Create rule</ty-button>
+        </footer>
+      </form>
+    </ty-modal>
+
+    <div class="toast" id="toast" role="status" hidden><ty-icon name="bell-ring" size="sm" class="ty-text-primary"></ty-icon><span></span></div>
 
     <script type="module">
       // Theme: html.dark, remembered across visits (the <head> applies it before first paint).
@@ -1517,6 +1858,7 @@
       function addLine() {
         const [level, flavor, msg] = lines[n++ % lines.length];
         const li = document.createElement("li");
+        li.dataset.level = level;
         li.innerHTML = `<time>${new Date().toISOString().slice(11, 19)}</time><span class="ty-text-${flavor}">${level}</span><span class="msg"></span>`;
         li.querySelector(".msg").textContent = msg;
         log.prepend(li);
@@ -1528,6 +1870,114 @@
       // Requests/s ticker
       const rps = document.getElementById("rps");
       setInterval(() => (rps.textContent = (18000 + Math.round(Math.random() * 900)).toLocaleString("en")), 2000);
+
+      // Toast: one live region, reused.
+      const toast = document.getElementById("toast");
+      let toastTimer;
+      function notify(message) {
+        toast.querySelector("span").textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toast.hidden = true), 3200);
+      }
+      document.getElementById("ops-tabs").addEventListener("click", (e) => {
+        const who = e.target.closest("[data-page]")?.dataset.page;
+        if (who) notify(`Paged ${who}`);
+      });
+
+      // Skeleton: a new range blanks the KPI values until the (fake) fetch lands.
+      const stats = document.getElementById("stats");
+      document.getElementById("range").addEventListener("change", () => {
+        stats.classList.add("is-loading");
+        stats.setAttribute("aria-busy", "true");
+        setTimeout(() => {
+          stats.classList.remove("is-loading");
+          stats.removeAttribute("aria-busy");
+        }, 900);
+      });
+
+      // Log filters: levels from the multi-select (detail.values), time from the picker.
+      const levels = document.getElementById("log-levels");
+      let shownLevels = levels.value.split(",");
+      function filterLog() {
+        for (const li of log.children) li.hidden = !shownLevels.includes(li.dataset.level);
+      }
+      levels.addEventListener("change", (e) => {
+        shownLevels = e.detail.values;
+        filterLog();
+      });
+      new MutationObserver(filterLog).observe(log, { childList: true });
+      document.getElementById("log-since").addEventListener("change", (e) => {
+        notify(e.detail.value ? `Showing lines since ${e.detail.formatted}` : "Showing the whole log");
+      });
+
+      // On-call rota: one primary per week, drawn into the calendar with dayContentFn.
+      // Content renders inside the calendar's shadow root: style it inline (tokens inherit).
+      const rota = [
+        ["DO", "Dami Okafor"],
+        ["SL", "Sara Lindqvist"],
+        ["MC", "Mateus Costa"],
+        ["AH", "Amira Haddad"],
+      ];
+      const weekOf = (d) => Math.floor((d - new Date(2026, 0, 5)) / (7 * 864e5)); // weeks since a Monday
+      const primaryOn = (d) => rota[((weekOf(d) % rota.length) + rota.length) % rota.length];
+      const calendar = document.getElementById("rota-calendar");
+      calendar.dayContentFn = (ctx) => {
+        const el = document.createElement("div");
+        el.style.cssText = "display:flex;flex-direction:column;align-items:center;line-height:1.1;gap:1px";
+        el.innerHTML = `<span>${ctx.dayInMonth}</span><span style="font-size:0.6em;letter-spacing:0.04em;opacity:${ctx.otherMonth ? 0.35 : 0.75}">${primaryOn(new Date(ctx.localValue))[0]}</span>`;
+        return el;
+      };
+      function showRota(date) {
+        const [, primary] = primaryOn(date);
+        const [, secondary] = rota[(rota.findIndex(([, n]) => n === primary) + 1) % rota.length];
+        document.getElementById("rota-day").textContent = date.toLocaleDateString("en", { weekday: "long", month: "short", day: "numeric" });
+        document.getElementById("rota-list").innerHTML = [
+          ["Primary", primary, "primary"],
+          ["Secondary", secondary, "neutral"],
+        ]
+          .map(([role, name, flavor]) => `<li><span class="avatar ty-bg-${flavor} ty-text-${flavor}">${name.split(" ").map((w) => w[0]).join("")}</span><div class="list-text"><strong>${name}</strong><small>${role} · 09:00 → 09:00 UTC</small></div></li>`)
+          .join("");
+      }
+      calendar.addEventListener("change", (e) => showRota(new Date(e.detail.year, e.detail.month - 1, e.detail.day)));
+      showRota(new Date(2026, 11, 16));
+
+      // Incident days: a bare month grid, days with incidents get a dot.
+      const incidentDays = { 2: "warning", 11: "neutral", 14: "warning", 16: "danger" };
+      document.getElementById("incident-month").dayContentFn = (ctx) => {
+        const el = document.createElement("div");
+        const flavor = !ctx.otherMonth && incidentDays[ctx.dayInMonth];
+        el.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1";
+        el.innerHTML = `<span>${ctx.dayInMonth}</span><span style="width:5px;height:5px;border-radius:50%;background:${flavor ? `var(--ty-color-${flavor})` : "transparent"}"></span>`;
+        return el;
+      };
+
+      // Alert rule drawer
+      const ruleModal = document.getElementById("alert-rule");
+      const ruleForm = document.getElementById("rule-form");
+      document.getElementById("open-rule").addEventListener("click", () => ruleModal.show());
+      ruleForm.querySelector("[data-close]").addEventListener("click", () => ruleModal.hide());
+      const warn = ruleForm.querySelector('[name="warn"]');
+      const crit = ruleForm.querySelector('[name="crit"]');
+      const critAboveWarn = (value) => (value !== "" && Number(value) <= Number(warn.value) ? `Set it above the warning line (${warn.value})` : null);
+      crit.validate = critAboveWarn;
+      warn.addEventListener("change", () => (crit.validate = critAboveWarn)); // re-assigning re-checks
+
+      // Escalation order: ty-sortable reports the new key order; the page moves the rows.
+      const escalation = document.getElementById("escalation");
+      const numberSteps = () => escalation.querySelectorAll(".step-no").forEach((n, i) => (n.textContent = `${i + 1}.`));
+      escalation.addEventListener("ty-sortable-change", (e) => {
+        for (const key of e.detail.value.order[escalation.id]) escalation.append(escalation.querySelector(`[data-key="${key}"]`));
+        numberSteps();
+      });
+      numberSteps();
+
+      ruleForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const data = new FormData(ruleForm);
+        ruleModal.hide();
+        notify(`Rule "${data.get("name")}" is live · ${data.getAll("channels").length} channels, ${data.getAll("via").join(", ") || "no"} alerts`);
+      });
 
       // Command palette: ⌘K / Ctrl+K, filter as you type, arrows + Enter.
       const palette = document.getElementById("palette");

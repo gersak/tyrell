@@ -724,7 +724,7 @@ SURFACE UTILITIES
 }
 
 .ty-divide-x > * + * {
-  border-left: var(--ty-divide-width, var(--ty-border-width, 1px)) solid
+  border-inline-start: var(--ty-divide-width, var(--ty-border-width, 1px)) solid
     var(--ty-divide-color, var(--ty-border));
 }
 

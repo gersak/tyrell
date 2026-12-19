@@ -351,7 +351,11 @@ const upload = useRef(null)     // upload.current.files: File[] listed
                   ["placeholder" "string" "\"Drop files here or click to browse\"" "Text inside the drop zone."]
                   ["required" "boolean" "false" "Marks the label and blocks form submission until a file is picked."]
                   ["error" "string" "Message under the zone. Empty string clears it."]
-                  ["disabled" "boolean" "false" "No picking, no dropping."]]
+                  ["disabled" "boolean" "false" "No picking, no dropping."]
+                  "Text"
+                  ["files-selected-label" "string" "\"{n} files selected\"" "Hint once files are picked; {n} is the count. Unset: \"1 file selected\" for one."]
+                  ["accepted-label" "string" "\"Accepted: {accept}\"" "Line under the hint; {accept} is the accept attribute."]
+                  ["remove-label" "string" "\"Remove {name}\"" "Name of a file's × button; {name} is the file name."]]
      :properties (into [["files" "File[]" "The listed files. Read-only; a form reset clears it."]
                         ["form" "HTMLFormElement | null" "The owning form."]]
                        validation-properties)

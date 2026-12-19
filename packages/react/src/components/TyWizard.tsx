@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { hostProps } from '../utils/host-props.js';
+import { textAttrs } from '../utils/text-attrs.js';
 
 export interface TyWizardProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
   /** Wizard width (px or %) */
@@ -25,6 +26,22 @@ export interface TyWizardProps extends Omit<React.HTMLAttributes<HTMLElement>, '
 
   /** Wizard content (TyStep components) */
   children?: React.ReactNode;
+  /** Built-in text, default "Steps" */
+  stepsLabel?: string;
+  /** Built-in text, default "Step {n} of {total}" */
+  stepCountLabel?: string;
+  /** Built-in text, default "Step {n}" */
+  untitledStepLabel?: string;
+  /** Built-in text, default ", step {n} of {total}, {state}" (follows the step label directly) */
+  stepSrLabel?: string;
+  /** Built-in text, default "completed" */
+  stepCompletedLabel?: string;
+  /** Built-in text, default "current" */
+  stepCurrentLabel?: string;
+  /** Built-in text, default "not started" */
+  stepPendingLabel?: string;
+  /** Built-in text, default "has an error" */
+  stepErrorLabel?: string;
 }
 
 export interface WizardStepChangeDetail {
@@ -45,7 +62,7 @@ export const TyWizard = React.forwardRef<HTMLElement, TyWizardProps>(
     orientation,
     onChange,
     onStepChange,
-    ...props
+    stepsLabel, stepCountLabel, untitledStepLabel, stepSrLabel, stepCompletedLabel, stepCurrentLabel, stepPendingLabel, stepErrorLabel, ...props
   }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
 
@@ -77,6 +94,7 @@ export const TyWizard = React.forwardRef<HTMLElement, TyWizardProps>(
 
     const webComponentProps: Record<string, any> = {
       ...hostProps(props),
+      ...textAttrs({ stepsLabel, stepCountLabel, untitledStepLabel, stepSrLabel, stepCompletedLabel, stepCurrentLabel, stepPendingLabel, stepErrorLabel }),
       ref: elementRef,
     };
 

@@ -203,7 +203,11 @@ field.addEventListener('copy-error', (e) => {
                   "Appearance"
                   ["size" "string" "\"sm\"" "xs, sm, md, lg or xl. Same ladder as the other fields."]
                   ["flavor" "string" "\"neutral\"" "Colors the copy icon: primary, success, danger, warning or custom."]
-                  ["disabled" "boolean" "false" "No copying."]]
+                  ["disabled" "boolean" "false" "No copying."]
+                  "Text"
+                  ["copy-label" "string" "\"Copy to clipboard\"" "Name of the copy button."]
+                  ["copied-label" "string" "\"Copied!\"" "Its name after a copy."]
+                  ["copy-failed-label" "string" "\"Copy failed\"" "Its name after a failed copy."]]
      :events [["copy-success" "{value}" "The value is on the clipboard."]
               ["copy-error" "{error}" "Clipboard API and the execCommand fallback both failed."]]
      :keyboard [["Tab" "Focus the copy button."]

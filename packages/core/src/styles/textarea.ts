@@ -70,9 +70,10 @@ ${fieldSizeVars}
 /* Custom scrollbar track positioned to the scroll region (textarea edges) */
 .textarea-scroll .ty-scrollbar-track-y {
   top: 2px;
-  right: 2px;
+  inset-inline-end: 2px;
   bottom: 2px;
-  border-radius: 0 4px 4px 0;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
 }
 
 /* Header / footer slot regions — zero footprint until they have content
@@ -101,7 +102,7 @@ ${fieldSizeVars}
   font-weight: var(--ty-font-medium);
   color: var(--ty-label-color);
   margin-bottom: var(--ty-field-label-gap);
-  padding-left: var(--ty-field-outer-pad-x);
+  padding-inline-start: var(--ty-field-outer-pad-x);
   display: flex;
   align-items: center;
 }
@@ -113,7 +114,7 @@ ${fieldSizeVars}
   color: var(--ty-color-danger);
   width: 12px;
   height: 12px;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   vertical-align: middle;
 }
 
@@ -128,7 +129,7 @@ ${fieldSizeVars}
   letter-spacing: var(--ty-tracking-xs);
   color: var(--ty-color-danger);
   margin-top: 4px;
-  padding-left: var(--ty-field-outer-pad-x);
+  padding-inline-start: var(--ty-field-outer-pad-x);
 }
 
 /* Error state is reflected on .textarea-wrapper (see above). */

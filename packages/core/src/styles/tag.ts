@@ -145,7 +145,7 @@ export const tagStyles = `
   /* sm rung, like the container */
   width: var(--ty-spacing-3);
   height: var(--ty-spacing-3);
-  margin-left: var(--ty-spacing-2);
+  margin-inline-start: var(--ty-spacing-2);
 }
 
 .tag-dismiss:hover {
@@ -169,7 +169,7 @@ export const tagStyles = `
 :host([size="xs"]) .tag-dismiss {
   width: var(--ty-spacing-3);
   height: var(--ty-spacing-3);
-  margin-left: var(--ty-spacing-2);
+  margin-inline-start: var(--ty-spacing-2);
 }
 
 /* sm is the base block above — no explicit [size="sm"] selector needed */
@@ -182,7 +182,7 @@ export const tagStyles = `
 :host([size="md"]) .tag-dismiss {
   width: var(--ty-spacing-4);
   height: var(--ty-spacing-4);
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 
 :host([size="lg"]) .tag-container {
@@ -196,7 +196,7 @@ export const tagStyles = `
 :host([size="lg"]) .tag-dismiss {
   width: var(--ty-spacing-5);
   height: var(--ty-spacing-5);
-  margin-left: var(--ty-spacing-4);
+  margin-inline-start: var(--ty-spacing-4);
 }
 
 :host([size="xl"]) .tag-container {
@@ -210,7 +210,7 @@ export const tagStyles = `
 :host([size="xl"]) .tag-dismiss {
   width: var(--ty-spacing-5);
   height: var(--ty-spacing-5);
-  margin-left: var(--ty-spacing-4);
+  margin-inline-start: var(--ty-spacing-4);
 }
 
 /* Each flavor sets --ty-tag-bg / --ty-tag-color / --ty-tag-border-color on :host.

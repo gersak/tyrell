@@ -22,6 +22,8 @@ const CHECK_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" heigh
 const ERROR_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`
 
 import { REQUIRED_ICON_SVG } from '../utils/icons.js'
+import { escapeHtml } from '../utils/escape.js'
+import { text, textConfig, textProperties } from '../utils/text.js'
 
 /**
  * Component internal state
@@ -53,17 +55,16 @@ export interface TyCopyElement extends HTMLElement {
   required: boolean
 }
 
-/** Escape text for insertion into an innerHTML template. */
-function escapeText(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-}
-
 /**
  * Ty Copy Field Component
  */
+/** Built-in text; each key is an attribute that replaces it. */
+const TEXTS = {
+  'copy-label': 'Copy to clipboard',
+  'copied-label': 'Copied!',
+  'copy-failed-label': 'Copy failed',
+}
+
 export class TyCopy extends TyComponent<CopyState> implements TyCopyElement {
   static formAssociated = true
 
@@ -126,7 +127,12 @@ export class TyCopy extends TyComponent<CopyState> implements TyCopyElement {
       visual: true,
       default: false,
     },
+    ...textConfig(TEXTS),
   }
+
+  declare copyLabel: string
+  declare copiedLabel: string
+  declare copyFailedLabel: string
 
   // Internal state, not managed by PropertyManager
   private _copyTimeout: number | null = null
@@ -251,7 +257,7 @@ export class TyCopy extends TyComponent<CopyState> implements TyCopyElement {
     if (copyButton) {
       copyButton.classList.add('success')
       copyButton.innerHTML = CHECK_ICON_SVG
-      copyButton.setAttribute('aria-label', 'Copied!')
+      copyButton.setAttribute('aria-label', text(this, TEXTS, 'copied-label'))
     }
 
     this._copyTimeout = window.setTimeout(() => this.resetCopyButton(), 2000)
@@ -264,7 +270,7 @@ export class TyCopy extends TyComponent<CopyState> implements TyCopyElement {
     if (btn) {
       btn.classList.remove('success', 'error')
       btn.innerHTML = COPY_ICON_SVG
-      btn.setAttribute('aria-label', 'Copy to clipboard')
+      btn.setAttribute('aria-label', text(this, TEXTS, 'copy-label'))
     }
     this._copyTimeout = null
   }
@@ -283,7 +289,7 @@ export class TyCopy extends TyComponent<CopyState> implements TyCopyElement {
     if (copyButton) {
       copyButton.classList.add('error')
       copyButton.innerHTML = ERROR_ICON_SVG
-      copyButton.setAttribute('aria-label', 'Copy failed')
+      copyButton.setAttribute('aria-label', text(this, TEXTS, 'copy-failed-label'))
     }
 
     this._copyTimeout = window.setTimeout(() => this.resetCopyButton(), 2000)
@@ -314,14 +320,14 @@ export class TyCopy extends TyComponent<CopyState> implements TyCopyElement {
     ].filter(Boolean).join(' ')
     // The value is shown as TEXT: it's often markup or code (`<ty-button>`),
     // which unescaped would render as elements — or run, for untrusted values.
-    const shown = escapeText(this.value || '')
+    const shown = escapeHtml(this.value || '')
     const displayElement = this.format === 'code'
       ? `<code class="${valueClass}">${shown}</code>`
       : `<div class="${valueClass}">${shown}</div>`
 
     const labelHtml = this.label ? `
       <label class="ty-field-label">
-        ${this.label}
+        ${escapeHtml(this.label)}
         ${this.required ? `<span class="required-icon">${REQUIRED_ICON_SVG}</span>` : ''}
       </label>
     ` : ''
@@ -331,7 +337,7 @@ export class TyCopy extends TyComponent<CopyState> implements TyCopyElement {
         ${labelHtml}
         <div class="input-wrapper ${classes}">
           ${displayElement}
-          <button class="copy-button${this._showingSuccess ? ' success' : ''}" type="button" aria-label="${this._showingSuccess ? 'Copied!' : 'Copy to clipboard'}" ${this.disabled ? 'disabled' : ''}>
+          <button class="copy-button${this._showingSuccess ? ' success' : ''}" type="button" aria-label="${escapeHtml(text(this, TEXTS, this._showingSuccess ? 'copied-label' : 'copy-label'))}" ${this.disabled ? 'disabled' : ''}>
             ${this._showingSuccess ? CHECK_ICON_SVG : COPY_ICON_SVG}
           </button>
         </div>
@@ -414,6 +420,8 @@ export class TyCopy extends TyComponent<CopyState> implements TyCopyElement {
     this.setProperty('required', value)
   }
 }
+
+textProperties(TyCopy, TEXTS)
 
 if (!customElements.get('ty-copy')) {
   customElements.define('ty-copy', TyCopy)

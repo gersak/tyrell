@@ -123,12 +123,13 @@ export class CustomScrollbar {
     this._scrollEl.scrollTo({ top: this._scrollEl.scrollHeight, behavior: smooth ? 'smooth' : 'auto' })
   }
 
+  /** Physical left edge, in either direction (right-to-left, left: 0 is the right edge). */
   scrollToLeft(smooth = false): void {
-    this._scrollEl.scrollTo({ left: 0, behavior: smooth ? 'smooth' : 'auto' })
+    this._scrollEl.scrollTo({ left: this._isRtl() ? -this._scrollEl.scrollWidth : 0, behavior: smooth ? 'smooth' : 'auto' })
   }
 
   scrollToRight(smooth = false): void {
-    this._scrollEl.scrollTo({ left: this._scrollEl.scrollWidth, behavior: smooth ? 'smooth' : 'auto' })
+    this._scrollEl.scrollTo({ left: this._isRtl() ? 0 : this._scrollEl.scrollWidth, behavior: smooth ? 'smooth' : 'auto' })
   }
 
   /** Cleanup all listeners and observers */
@@ -229,11 +230,11 @@ export class CustomScrollbar {
   private _updateThumbX(): void {
     if (!this.trackX || !this.thumbX) return
 
-    const { scrollLeft, scrollWidth, clientWidth } = this._scrollEl
+    const { scrollWidth, clientWidth } = this._scrollEl
     const maxScroll = scrollWidth - clientWidth
     if (maxScroll <= 0) return
 
-    const scrollRatio = scrollLeft / maxScroll
+    const scrollRatio = this._fromLeft() / maxScroll
     const trackWidth = this.trackX.clientWidth
     const thumbWidth = this.thumbX.offsetWidth
     const maxThumbLeft = trackWidth - thumbWidth
@@ -356,9 +357,21 @@ export class CustomScrollbar {
     const clickRatio = (e.clientX - trackRect.left) / trackRect.width
     const { scrollWidth, clientWidth } = this._scrollEl
 
+    const maxScroll = scrollWidth - clientWidth
+    const fromLeft = clickRatio * maxScroll
     this._scrollEl.scrollTo({
-      left: clickRatio * (scrollWidth - clientWidth),
+      left: this._isRtl() ? fromLeft - maxScroll : fromLeft,
       behavior: 'smooth'
     })
+  }
+
+  private _isRtl(): boolean {
+    return getComputedStyle(this._scrollEl).direction === 'rtl'
+  }
+
+  /** Physical distance scrolled from the left edge. Right-to-left, scrollLeft runs 0 (start, at the right) down to -max. */
+  private _fromLeft(): number {
+    const { scrollLeft, scrollWidth, clientWidth } = this._scrollEl
+    return this._isRtl() ? scrollWidth - clientWidth + scrollLeft : scrollLeft
   }
 }

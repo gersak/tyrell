@@ -413,7 +413,14 @@ cal.addEventListener('navigate', (e) => {
                   ["locale" "string" "Day and month names, e.g. de-DE. Unset: the nearest lang attribute, then the browser's language."]
                   ["hide-navigation" "boolean" "false" "Drop the title and arrow bar. Bare attribute, like disabled."]
                   "Behavior"
-                  ["stateless" "boolean" "false" "Never updates itself. Clicks fire day-click; the parent sets value."]]
+                  ["stateless" "boolean" "false" "Never updates itself. Clicks fire day-click; the parent sets value."]
+                  "Text"
+                  ["prev-month-label" "string" "\"Previous month\"" "Name of the back arrow in the day view."]
+                  ["next-month-label" "string" "\"Next month\"" "Name of the forward arrow in the day view."]
+                  ["prev-year-label" "string" "\"Previous year\"" "Name of the back arrow in the month view."]
+                  ["next-year-label" "string" "\"Next year\"" "Name of the forward arrow in the month view."]
+                  ["months-view-label" "string" "\"Choose month and year\"" "Name of the title button in the day view."]
+                  ["days-view-label" "string" "\"Back to days\"" "Name of the title button in the month view."]]
      :events [["change" "{year, month, day, action, source, dayContext}" "A day was selected (not fired in stateless mode)."]
               ["navigate" "{year, month, action, source}" "The displayed month changed: arrows, month view or Page Up/Down."]
               ["day-click" "{year, month, day, value, dayContext}" "Stateless mode only: a day was clicked. Cancelable."]]

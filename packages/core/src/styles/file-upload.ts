@@ -19,14 +19,14 @@ export const fileUploadStyles = `
   font-weight: var(--ty-font-medium);
   color: var(--ty-label-color);
   margin-bottom: 6px;
-  padding-left: 4px;
+  padding-inline-start: 4px;
   display: flex;
   align-items: center;
 }
 
 .required-icon {
   color: var(--ty-color-danger);
-  margin-left: 4px;
+  margin-inline-start: 4px;
   font-size: 0.75rem;
   line-height: 1;
 }
@@ -111,6 +111,11 @@ export const fileUploadStyles = `
   pointer-events: none;
 }
 
+/* Built-in English text keeps its order on an RTL page ("2 files selected") */
+.upload-hint strong {
+  unicode-bidi: plaintext;
+}
+
 .browse-link {
   color: var(--ty-color-primary);
   font-weight: var(--ty-font-medium);
@@ -169,6 +174,7 @@ export const fileUploadStyles = `
   color: var(--ty-text-faint);
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
+  unicode-bidi: plaintext; /* "2.3 MB", not "MB 2.3", on an RTL page */
 }
 
 .file-remove {
@@ -188,7 +194,11 @@ export const fileUploadStyles = `
   outline: none;
 }
 
-.file-remove:hover {
+.file-remove:disabled {
+  cursor: not-allowed;
+}
+
+.file-remove:hover:not(:disabled) {
   color: var(--ty-color-danger);
   background: var(--ty-bg-danger-soft);
 }
@@ -207,7 +217,7 @@ export const fileUploadStyles = `
   line-height: var(--ty-leading-xs);
   color: var(--ty-color-danger);
   margin-top: 4px;
-  padding-left: 4px;
+  padding-inline-start: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {

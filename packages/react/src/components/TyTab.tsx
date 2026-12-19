@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { hostProps } from '../utils/host-props.js';
+import { textAttrs } from '../utils/text-attrs.js';
 import { useBooleanProperty, coerceBool } from '../utils/use-boolean-prop.js';
 
 export interface TyTabProps extends React.HTMLAttributes<HTMLElement> {
@@ -20,6 +21,10 @@ export interface TyTabProps extends React.HTMLAttributes<HTMLElement> {
   
   /** Tab content */
   children?: React.ReactNode;
+  /** Built-in text, default "Couldn't load." */
+  loadErrorLabel?: string;
+  /** Built-in text, default "Retry" */
+  retryLabel?: string;
 }
 
 export interface TabLoadDetail {
@@ -35,7 +40,7 @@ export const TyTab = React.forwardRef<HTMLElement, TyTabProps>(
     disabled,
     lazy,
     onTabLoad,
-    ...props 
+    loadErrorLabel, retryLabel, ...props 
   }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
 
@@ -60,6 +65,7 @@ export const TyTab = React.forwardRef<HTMLElement, TyTabProps>(
 
     const webComponentProps: Record<string, any> = {
       ...hostProps(props),
+      ...textAttrs({ loadErrorLabel, retryLabel }),
       ref: elementRef,
     };
 

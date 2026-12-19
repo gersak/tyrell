@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { hostProps } from '../utils/host-props.js';
+import { textAttrs } from '../utils/text-attrs.js';
 import { needsPropertyBridge } from '../utils/react-version.js';
 import { useBooleanProperty } from '../utils/use-boolean-prop.js';
 
@@ -99,6 +100,18 @@ export interface TyCalendarProps extends Omit<React.HTMLAttributes<HTMLElement>,
 
   /** Callback when a day cell is clicked (fires alongside change) */
   onDayClick?: (event: CustomEvent) => void;
+  /** Built-in text, default "Previous month" */
+  prevMonthLabel?: string;
+  /** Built-in text, default "Next month" */
+  nextMonthLabel?: string;
+  /** Built-in text, default "Previous year" */
+  prevYearLabel?: string;
+  /** Built-in text, default "Next year" */
+  nextYearLabel?: string;
+  /** Built-in text, default "Choose month and year" */
+  monthsViewLabel?: string;
+  /** Built-in text, default "Back to days" */
+  daysViewLabel?: string;
 }
 
 export const TyCalendar = React.forwardRef<HTMLElement, TyCalendarProps>(
@@ -125,7 +138,7 @@ export const TyCalendar = React.forwardRef<HTMLElement, TyCalendarProps>(
     onChange,
     onNavigate,
     onDayClick,
-    ...props 
+    prevMonthLabel, nextMonthLabel, prevYearLabel, nextYearLabel, monthsViewLabel, daysViewLabel, ...props 
   }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
     // Epoch milliseconds and a Date go to the element as an ISO instant:
@@ -221,6 +234,7 @@ export const TyCalendar = React.forwardRef<HTMLElement, TyCalendarProps>(
 
     const webComponentProps: Record<string, any> = {
       ...hostProps(props),
+      ...textAttrs({ prevMonthLabel, nextMonthLabel, prevYearLabel, nextYearLabel, monthsViewLabel, daysViewLabel }),
       ref: elementRef,
     };
 

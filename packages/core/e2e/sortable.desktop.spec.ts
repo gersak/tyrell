@@ -73,6 +73,27 @@ async function holdAt(page: Page, at: { x: number; y: number }, ms: number) {
 }
 
 test.describe('ty-sortable desktop', () => {
+  test('a component handle (<ty-button data-handle>) starts a drag from inside its shadow root', async ({ page }) => {
+    const row = (k: string) => `<div data-key="${k}" style="${CARD}"><ty-button data-handle action aria-label="Move ${k}">::</ty-button>${k}</div>`
+    await mount(page, `<ty-sortable id="l" style="display:block;width:240px;--ty-sortable-duration:0ms">${row('h1')}${row('h2')}</ty-sortable>`)
+    await instrument(page)
+    const from = await center(page, '[data-key="h2"] ty-button')
+    await pressAndMove(page, from, { x: from.x, y: from.y - 60 })
+    await page.waitForTimeout(50)
+    await page.mouse.up()
+    expect((await ofType(page, 'ty-sortable-change')).map((e) => e.value.order.l)).toEqual([['h2', 'h1']])
+  })
+
+  test('a component control (<ty-button>) inside an item without handles never starts a drag', async ({ page }) => {
+    const row = (k: string) => `<div data-key="${k}" style="${CARD}">${k}<ty-button action aria-label="Menu ${k}">⋯</ty-button></div>`
+    await mount(page, `<ty-sortable id="l" style="display:block;width:240px;--ty-sortable-duration:0ms">${row('c1')}${row('c2')}</ty-sortable>`)
+    await instrument(page)
+    const from = await center(page, '[data-key="c2"] ty-button')
+    await pressAndMove(page, from, { x: from.x, y: from.y - 60 })
+    await page.mouse.up()
+    expect(await ofType(page, 'ty-sortable-start')).toEqual([])
+  })
+
   test('auto-scroll: holding near the bottom of a ty-scroll-container scrolls it, not the page', async ({ page }) => {
     await mount(page, `
       <ty-scroll-container id="sc" max-height="300px" style="display:block;width:260px">

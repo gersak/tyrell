@@ -1,0 +1,1878 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>دار قمر · قالب Tyrell</title>
+    <script>
+      // Dark first: dark unless the visitor picked light before.
+      if (localStorage.getItem("theme") !== "light") document.documentElement.classList.add("dark");
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.25/dist/tyrell.js"></script>
+    <script type="module" src="icons.js"></script>
+
+    <style>
+      /* Right-to-left first: every rule uses logical properties (inline/block,
+         start/end), so the same CSS would also work for dir="ltr". Colors are
+         --ty-* tokens only; the zellige, arches and night sky mix theme colors. */
+      :root {
+        --ty-primary-seed: oklch(0.55 0.11 200); /* zellige turquoise */
+        --ty-warning-seed: oklch(0.78 0.15 80); /* saffron */
+        --ty-danger-seed: oklch(0.58 0.14 40); /* terracotta */
+        --ty-success-seed: oklch(0.58 0.11 150); /* mint and olive */
+        --ty-neutral-hue: 70; /* warm sand */
+        --ty-surface-chroma: 0.025;
+        --tpl-font: "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
+        --tpl-display: "Amiri", "Noto Naskh Arabic", serif;
+        --tpl-radius: 16px;
+        --tpl-radius-sm: 10px;
+        --tpl-gap: 24px;
+        --tpl-page-max: 1240px;
+        --tpl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+        --tpl-teal: var(--ty-color-primary);
+        --tpl-saffron: var(--ty-color-warning);
+        --tpl-clay: var(--ty-color-danger);
+        /* The night every dark surface is made of: deep teal towards black */
+        --tpl-night: color-mix(in oklab, var(--tpl-teal) 38%, black);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scrollbar-gutter: stable;
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+
+      body {
+        min-height: 100dvh;
+        font-family: var(--tpl-font);
+        font-size: 15px;
+        line-height: 1.7;
+        color: var(--ty-text);
+        background:
+          radial-gradient(60rem 30rem at 15% -10%, color-mix(in oklab, var(--tpl-teal) 16%, transparent), transparent 70%),
+          radial-gradient(40rem 24rem at 110% 30%, color-mix(in oklab, var(--tpl-saffron) 9%, transparent), transparent 70%),
+          var(--ty-surface-canvas);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Arabic letters join: never letter-space or uppercase them. */
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-family: var(--tpl-display);
+        font-weight: 700;
+        color: var(--ty-text-strong);
+        line-height: 1.3;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--ty-color-primary);
+        outline-offset: 2px;
+      }
+
+      .muted {
+        color: var(--ty-text-soft);
+      }
+
+      .faint {
+        color: var(--ty-text-faint);
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .spacer {
+        flex: 1;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      /* ---------- Decorations ---------- */
+
+      /* Khatam: eight-point stars of two squares (a conic quadrant + a diamond cut
+         by four corner gradients), with a small terracotta dot where tiles meet. */
+      .zellige {
+        --s: 40px;
+        --star: var(--tpl-saffron);
+        --ground: var(--tpl-teal);
+        --dot: var(--tpl-clay);
+        background:
+          radial-gradient(circle, var(--ground) 0 9%, transparent 10%) 0 0 / var(--s) var(--s),
+          radial-gradient(circle, var(--dot) 0 10%, transparent 11%) calc(var(--s) / 2) calc(var(--s) / 2) / var(--s) var(--s),
+          conic-gradient(from 270deg at 50% 50%, var(--star) 90deg, transparent 0) calc(var(--s) / 4) calc(var(--s) / 4) / var(--s) var(--s),
+          linear-gradient(135deg, var(--ground) 32%, transparent 0) 0 0 / var(--s) var(--s),
+          linear-gradient(225deg, var(--ground) 32%, transparent 0) 0 0 / var(--s) var(--s),
+          linear-gradient(315deg, var(--ground) 32%, transparent 0) 0 0 / var(--s) var(--s),
+          linear-gradient(45deg, var(--ground) 32%, transparent 0) 0 0 / var(--s) var(--s),
+          var(--star);
+      }
+
+      /* Crescent: an inset shadow on a transparent circle */
+      .crescent {
+        display: inline-block;
+        width: var(--size, 22px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        box-shadow: inset calc(var(--size, 22px) * -0.28) calc(var(--size, 22px) * -0.08) 0 0 var(--tpl-saffron);
+        rotate: -18deg;
+      }
+
+      /* ---------- Top nav ---------- */
+
+      .nav {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 20;
+        background: color-mix(in oklab, var(--ty-surface-canvas) 80%, transparent);
+        backdrop-filter: saturate(1.4) blur(14px);
+        -webkit-backdrop-filter: saturate(1.4) blur(14px);
+        border-block-end: 1px solid var(--ty-content-border);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: var(--tpl-page-max);
+        margin-inline: auto;
+        padding: 10px 24px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--tpl-display);
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--ty-text-strong);
+      }
+
+      .brand small {
+        font-family: var(--tpl-font);
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--ty-text-faint);
+      }
+
+      .links {
+        display: flex;
+        gap: 2px;
+      }
+
+      .links a {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-weight: 500;
+        color: var(--ty-text-soft);
+      }
+
+      .links a:hover {
+        color: var(--ty-text-strong);
+      }
+
+      .links a[aria-current] {
+        color: var(--ty-text-strong);
+        background: var(--ty-bg-primary);
+      }
+
+      .nav ty-input {
+        width: min(240px, 26vw);
+      }
+
+      .avatar {
+        display: inline-grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      /* ---------- Page ---------- */
+
+      .page {
+        display: grid;
+        gap: 48px;
+        max-width: var(--tpl-page-max);
+        margin-inline: auto;
+        padding: 28px 24px 96px;
+      }
+
+      .page > * {
+        min-width: 0;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: end;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        margin-block-end: 16px;
+      }
+
+      .section-head h2 {
+        font-size: 32px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ty-color-warning);
+      }
+
+      .eyebrow::before {
+        content: "✦";
+        font-size: 10px;
+      }
+
+      /* ---------- Hero: night courtyard in a horseshoe arch ---------- */
+
+      .hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 28px 40px;
+        padding: 48px 48px 0;
+        overflow: hidden;
+        border-radius: calc(var(--tpl-radius) + 10px);
+        color: var(--ty-solid-primary-fg);
+        background:
+          radial-gradient(2px 2px at 12% 20%, color-mix(in oklab, white 80%, transparent) 99%, transparent),
+          radial-gradient(1.5px 1.5px at 30% 12%, color-mix(in oklab, white 70%, transparent) 99%, transparent),
+          radial-gradient(1.5px 1.5px at 48% 30%, color-mix(in oklab, white 60%, transparent) 99%, transparent),
+          radial-gradient(2px 2px at 62% 8%, color-mix(in oklab, white 75%, transparent) 99%, transparent),
+          radial-gradient(1.5px 1.5px at 84% 26%, color-mix(in oklab, white 60%, transparent) 99%, transparent),
+          radial-gradient(50rem 26rem at 20% 0%, color-mix(in oklab, var(--tpl-teal) 55%, transparent), transparent 70%),
+          linear-gradient(180deg, var(--tpl-night), color-mix(in oklab, var(--tpl-teal) 22%, black));
+        box-shadow: 0 30px 80px -34px color-mix(in oklab, var(--tpl-teal) 70%, transparent);
+      }
+
+      /* A zellige frieze along the foot of the hero */
+      .hero .frieze {
+        grid-column: 1 / -1;
+        height: 26px;
+        margin-inline: -48px;
+        --s: 26px;
+        border-block-start: 2px solid var(--tpl-saffron);
+      }
+
+      .hero .copy {
+        display: grid;
+        align-content: center;
+        gap: 16px;
+        padding-block-end: 8px;
+      }
+
+      .hero h1 {
+        font-size: clamp(44px, 6.4vw, 78px);
+        color: inherit;
+        text-wrap: balance;
+      }
+
+      .hero p {
+        max-width: 52ch;
+        font-size: 17px;
+        opacity: 0.9;
+      }
+
+      .hero .eyebrow {
+        color: var(--tpl-saffron);
+      }
+
+      /* Tags on the night take the light text of the surface around them */
+      .hero ty-tag {
+        --ty-tag-color: var(--ty-solid-primary-fg);
+        --ty-tag-border-color: color-mix(in oklab, var(--ty-solid-primary-fg) 45%, transparent);
+      }
+
+      .hero .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .arch-window {
+        position: relative;
+        align-self: end;
+        justify-self: center;
+        width: min(330px, 100%);
+        aspect-ratio: 3 / 4;
+        overflow: hidden;
+        background:
+          radial-gradient(1.5px 1.5px at 70% 40%, color-mix(in oklab, white 80%, transparent) 99%, transparent),
+          radial-gradient(1.5px 1.5px at 40% 50%, color-mix(in oklab, white 70%, transparent) 99%, transparent),
+          radial-gradient(2px 2px at 78% 20%, color-mix(in oklab, white 80%, transparent) 99%, transparent),
+          radial-gradient(circle at 34% 26%, color-mix(in oklab, var(--tpl-saffron) 30%, transparent), transparent 30%),
+          linear-gradient(180deg, color-mix(in oklab, var(--tpl-teal) 30%, black), color-mix(in oklab, var(--tpl-teal) 65%, black) 70%);
+        /* Horseshoe arch: a full circle on top, jambs narrower than the circle below */
+        -webkit-mask:
+          radial-gradient(circle closest-side, black 99%, transparent) top / 100% 75% no-repeat,
+          linear-gradient(black 0 0) bottom / 84% 62% no-repeat;
+        mask:
+          radial-gradient(circle closest-side, black 99%, transparent) top / 100% 75% no-repeat,
+          linear-gradient(black 0 0) bottom / 84% 62% no-repeat;
+      }
+
+      .arch-window .crescent {
+        --size: 64px;
+        position: absolute;
+        inset-block-start: 18%;
+        inset-inline-end: 26%;
+        filter: drop-shadow(0 0 18px color-mix(in oklab, var(--tpl-saffron) 70%, transparent));
+      }
+
+      /* Courtyard floor and a fountain basin */
+      .arch-window .zellige {
+        position: absolute;
+        inset: auto 0 0;
+        height: 30%;
+        --s: 34px;
+      }
+
+      .arch-window .fountain {
+        position: absolute;
+        inset-block-end: 18%;
+        inset-inline-start: 50%;
+        translate: 50% 0;
+        width: 46%;
+        height: 9%;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, color-mix(in oklab, var(--tpl-teal) 60%, white) 40%, var(--tpl-teal) 70%, color-mix(in oklab, var(--tpl-saffron) 80%, black) 72%);
+        box-shadow: 0 6px 12px color-mix(in oklab, black 40%, transparent);
+      }
+
+      .arch-window .fountain:dir(ltr) {
+        translate: -50% 0;
+      }
+
+      /* ---------- Booking bar (measured by ty-resize-observer) ---------- */
+
+      .booking-bar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 130px auto;
+        align-items: end;
+        gap: 12px;
+        padding: 16px;
+        border-radius: var(--tpl-radius);
+        color: var(--ty-text);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-lg);
+      }
+
+      .booking-bar.stacked {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .booking-bar.stacked ty-button {
+        width: 100%;
+      }
+
+      /* ---------- Results ---------- */
+
+      .stays {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 22px;
+        padding-block: 20px 8px;
+      }
+
+      .stay {
+        display: grid;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      /* Arch image: tall rounded arch from border radii, a courtyard inside */
+      .arch-img {
+        --a: var(--tpl-teal);
+        --b: var(--tpl-saffron);
+        position: relative;
+        aspect-ratio: 4 / 5;
+        overflow: hidden;
+        border-radius: 50% 50% 12px 12px / 38% 38% 12px 12px;
+        background:
+          radial-gradient(circle at 30% 24%, var(--b) 0 7%, transparent 7.5%),
+          radial-gradient(ellipse 60% 40% at 50% 100%, color-mix(in oklab, var(--b) 35%, transparent), transparent),
+          linear-gradient(180deg, color-mix(in oklab, var(--a) 40%, black), color-mix(in oklab, var(--a) 80%, black));
+        box-shadow: inset 0 0 0 6px color-mix(in oklab, var(--b) 25%, transparent);
+        transition: translate 0.3s var(--tpl-ease);
+      }
+
+      .stay:hover .arch-img {
+        translate: 0 -4px;
+      }
+
+      .arch-img .zellige {
+        position: absolute;
+        inset: auto 0 0;
+        height: 26%;
+        --s: 28px;
+        --ground: var(--a);
+        --star: var(--b);
+        border-block-start: 3px solid var(--b);
+      }
+
+      .arch-img > ty-tag {
+        position: absolute;
+        inset-block-start: 42%;
+        inset-inline-start: 50%;
+        translate: 50% 0;
+        white-space: nowrap;
+        --ty-tag-color: var(--ty-solid-primary-fg);
+        --ty-tag-border-color: color-mix(in oklab, var(--ty-solid-primary-fg) 50%, transparent);
+      }
+
+      .stay-info {
+        display: grid;
+        gap: 6px;
+      }
+
+      .stay-info h3 {
+        font-size: 22px;
+      }
+
+      @media (max-width: 560px) {
+        .stays {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 18px 12px;
+        }
+
+        .stay-info h3 {
+          font-size: 18px;
+        }
+
+        .arch-img > ty-tag {
+          display: none;
+        }
+      }
+
+      .stay-info .row {
+        gap: 4px;
+      }
+
+      .stay-info .amenities {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      .price strong {
+        color: var(--ty-text-strong);
+        font-weight: 700;
+      }
+
+      .rating {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .rating ty-icon {
+        color: var(--ty-color-warning);
+      }
+
+      [data-fav][aria-pressed="true"] {
+        --ty-button-color: var(--ty-color-danger);
+        color: var(--ty-color-danger);
+      }
+
+      /* Palettes: each mixes two theme colors */
+      .p-teal { --a: var(--ty-color-primary); --b: var(--ty-color-warning); }
+      .p-clay { --a: var(--ty-color-danger); --b: var(--ty-color-warning); }
+      .p-mint { --a: var(--ty-color-success); --b: var(--ty-color-warning); }
+      .p-dusk { --a: var(--ty-color-primary); --b: var(--ty-color-danger); }
+      .p-sand { --a: var(--ty-color-neutral); --b: var(--ty-color-warning); }
+
+      .tab-panel {
+        height: 100%;
+        overflow-y: auto;
+      }
+
+      /* ---------- Cards, tables ---------- */
+
+      .card {
+        min-width: 0;
+        border-radius: var(--tpl-radius);
+        background: var(--ty-surface-elevated);
+        border: 1px solid var(--ty-elevated-border);
+      }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 18px;
+        border-block-end: 1px solid var(--ty-elevated-border);
+      }
+
+      .card-head h3 {
+        font-size: 22px;
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: var(--tpl-gap);
+        align-items: start;
+      }
+
+      @media (max-width: 960px) {
+        .split {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+
+      .table th {
+        padding: 10px 16px;
+        text-align: start;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ty-text-faint);
+        border-block-end: 1px solid var(--ty-elevated-border);
+      }
+
+      .table td {
+        padding: 12px 16px;
+        white-space: nowrap;
+        border-block-end: 1px solid var(--ty-elevated-border);
+      }
+
+      .table tr:last-child td {
+        border-block-end: 0;
+      }
+
+      .table .strong {
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .table .shrink {
+        width: 1%;
+      }
+
+      .table .with-icon {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* Map as a list: neighbourhoods and the stays in them */
+      .places h4 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 18px 6px;
+        font-size: 20px;
+      }
+
+      .places li {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 18px;
+        border-block-end: 1px solid var(--ty-elevated-border);
+      }
+
+      .places li strong {
+        display: block;
+        color: var(--ty-text-strong);
+      }
+
+      .places li small {
+        color: var(--ty-text-soft);
+      }
+
+      .pin {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50% 50% 50% 0;
+        rotate: -45deg;
+      }
+
+      .pin > * {
+        rotate: 45deg;
+      }
+
+      /* ---------- Itinerary: two ty-sortable lists sharing a group ---------- */
+
+      .trip {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      @media (max-width: 640px) {
+        .trip {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .trip-list {
+        display: grid;
+        gap: 8px;
+        min-height: 120px;
+        padding: 12px;
+      }
+
+      .trip-list > div {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px 8px 12px;
+        border-radius: var(--tpl-radius-sm);
+        background: var(--ty-surface-content);
+        border: 1px solid var(--ty-elevated-border);
+        border-inline-start: 3px solid var(--tpl-saffron);
+      }
+
+      #trip-ideas > div {
+        border-inline-start-color: var(--ty-border-soft);
+      }
+
+      .trip-list [data-handle] {
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .trip-list strong {
+        display: block;
+        color: var(--ty-text-strong);
+        font-weight: 600;
+        line-height: 1.4;
+      }
+
+      .trip-list small {
+        color: var(--ty-text-soft);
+      }
+
+      .trip-list .day {
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--ty-color-warning);
+      }
+
+      #trip-ideas .day {
+        display: none;
+      }
+
+      #trip-ideas > div {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+
+      /* ---------- Chat and reviews ---------- */
+
+      .chat {
+        display: grid;
+        gap: 10px;
+        padding: 16px 18px;
+      }
+
+      .bubble {
+        max-width: 80%;
+        padding: 10px 14px;
+        border-radius: 16px;
+        border-end-start-radius: 4px;
+        background: var(--ty-surface-content);
+        border: 1px solid var(--ty-elevated-border);
+      }
+
+      .bubble small {
+        display: block;
+        font-size: 12px;
+        color: var(--ty-text-faint);
+      }
+
+      .bubble.me {
+        justify-self: end;
+        border-radius: 16px;
+        border-end-end-radius: 4px;
+        background: var(--ty-bg-primary);
+        border-color: transparent;
+      }
+
+      .composer {
+        display: flex;
+        gap: 8px;
+        padding: 12px 18px 16px;
+        border-block-start: 1px solid var(--ty-elevated-border);
+      }
+
+      .composer ty-input {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .reviews li {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 4px 12px;
+        padding: 14px 18px;
+        border-block-end: 1px solid var(--ty-elevated-border);
+      }
+
+      .reviews li:last-child {
+        border-block-end: 0;
+      }
+
+      .reviews .avatar {
+        grid-row: span 2;
+      }
+
+      .reviews p {
+        color: var(--ty-text-soft);
+      }
+
+      .stars {
+        color: var(--ty-color-warning);
+        letter-spacing: 1px;
+      }
+
+      /* ---------- Accordion ---------- */
+
+      .accordion details + details {
+        border-block-start: 1px solid var(--ty-elevated-border);
+      }
+
+      .accordion summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 18px;
+        list-style: none;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .accordion summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .accordion summary::after {
+        content: "+";
+        margin-inline-start: auto;
+        font-size: 20px;
+        line-height: 1;
+        color: var(--ty-color-primary);
+        transition: rotate 0.25s var(--tpl-ease);
+      }
+
+      .accordion details[open] > summary::after {
+        rotate: 45deg;
+      }
+
+      .accordion-body {
+        padding: 0 18px 16px;
+        color: var(--ty-text-soft);
+      }
+
+      /* ---------- Popups and modals ---------- */
+
+      .popover {
+        min-width: 220px;
+        padding: 6px;
+        border-radius: var(--tpl-radius-sm);
+        color: var(--ty-text);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        box-shadow: var(--ty-shadow-lg);
+      }
+
+      .popover-menu {
+        display: grid;
+        gap: 1px;
+      }
+
+      .popover-menu ty-button {
+        width: 100%;
+        --ty-button-pad-x: 10px;
+      }
+
+      .popover-menu ty-button:not([flavor]) {
+        color: var(--ty-text);
+        --ty-button-color: var(--ty-text);
+      }
+
+      .popover-menu ty-button::part(button) {
+        justify-content: flex-start;
+      }
+
+      .popover hr {
+        height: 1px;
+        margin: 6px 0;
+        border: 0;
+        background: var(--ty-floating-border);
+      }
+
+      .popover-header {
+        padding: 8px 10px 10px;
+        margin-block-end: 4px;
+        border-block-end: 1px solid var(--ty-floating-border);
+      }
+
+      .popover-label {
+        display: block;
+        padding: 6px 10px 2px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ty-text-faint);
+      }
+
+      .popover ty-radio-group {
+        padding: 4px 10px 6px;
+      }
+
+      .popover ty-radio-group label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 0;
+        cursor: pointer;
+      }
+
+      .modal-panel {
+        position: relative;
+        width: min(760px, calc(100vw - 32px));
+        border-radius: calc(var(--tpl-radius) + 4px);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        overflow: hidden;
+      }
+
+      .modal-panel > header {
+        display: grid;
+        gap: 2px;
+        padding: 22px 24px 18px;
+        border-block-end: 3px solid var(--tpl-saffron);
+        color: var(--ty-solid-primary-fg);
+        background:
+          radial-gradient(circle at 12% 30%, color-mix(in oklab, var(--tpl-saffron) 55%, transparent) 0 18px, transparent 19px),
+          linear-gradient(180deg, var(--tpl-night), color-mix(in oklab, var(--tpl-teal) 55%, black));
+      }
+
+      .modal-panel > header h2 {
+        font-size: 30px;
+        color: inherit;
+      }
+
+      .modal-panel > header p {
+        opacity: 0.85;
+      }
+
+      .modal-panel > .modal-body {
+        padding: 14px 20px 4px;
+      }
+
+      .modal-panel > footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 24px;
+        border-block-start: 1px solid var(--ty-floating-border);
+      }
+
+      /* ---------- Booking wizard ---------- */
+
+      .wizard-step {
+        display: grid;
+        align-content: start;
+        gap: 16px;
+        padding: 20px 16px;
+      }
+
+      .fields-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      @media (max-width: 560px) {
+        .fields-2 {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .rooms {
+        display: grid;
+        gap: 8px;
+      }
+
+      .rooms label {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: var(--tpl-radius-sm);
+        border: 1px solid var(--ty-border-soft);
+        cursor: pointer;
+      }
+
+      .rooms label:has(ty-radio[checked]) {
+        border-color: var(--ty-color-primary);
+        background: var(--ty-bg-primary);
+      }
+
+      .rooms strong {
+        display: block;
+        color: var(--ty-text-strong);
+      }
+
+      .rooms small {
+        color: var(--ty-text-soft);
+      }
+
+      .extras {
+        display: grid;
+        gap: 10px;
+      }
+
+      .extras label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+      }
+
+      .extras label .spacer + span {
+        color: var(--ty-text-soft);
+      }
+
+      .review {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 8px 18px;
+        margin: 0;
+      }
+
+      .review dt {
+        color: var(--ty-text-soft);
+      }
+
+      .review dd {
+        margin: 0;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .toast {
+        position: fixed;
+        inset-inline-end: 20px;
+        inset-block-end: 20px;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: calc(100vw - 40px);
+        padding: 12px 16px;
+        border-radius: var(--tpl-radius);
+        color: var(--ty-text);
+        background: var(--ty-surface-floating);
+        border: 1px solid var(--ty-floating-border);
+        border-inline-start: 3px solid var(--tpl-saffron);
+        box-shadow: var(--ty-shadow-lg);
+        transition:
+          opacity 0.2s,
+          translate 0.2s var(--tpl-ease);
+      }
+
+      .toast[hidden] {
+        display: flex;
+        opacity: 0;
+        translate: 0 12px;
+        pointer-events: none;
+      }
+
+      @media (max-width: 860px) {
+        .links,
+        .hide-sm {
+          display: none;
+        }
+
+        .nav-inner,
+        .page {
+          padding-inline: 16px;
+        }
+
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 30px 20px 0;
+        }
+
+        .hero .frieze {
+          margin-inline: -20px;
+        }
+
+        .arch-window {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!--
+      Patterns in this file (RTL: <html dir="rtl">, logical CSS properties throughout,
+      forward arrows flipped with ty-icon flip-rtl, popup start/end are physical sides):
+      - Top nav: search, currency + language popup (ty-popup with a ty-radio-group),
+        icon buttons with tooltips, account menu (ty-popup)               .nav
+      - Hero: night courtyard in a horseshoe arch (CSS mask), zellige frieze
+        (conic + linear gradients), booking bar: check-in / check-out ty-date-picker
+        (validate: check-out after check-in), guests number min/max; the bar
+        measures its own width with ty-resize-observer                  .hero, #booking-bar
+      - Tabs (ty-tabs): stay cards in arches (card menu, favourite toggle,
+        amenity tags), experiences table with "add to trip", map as a list
+        with an "available only" ty-switch                              #results
+      - Trip planner: two ty-sortable lists sharing a group inside
+        ty-scroll-containers; the page applies the order                #trip
+      - Availability: ty-calendar with nightly prices (dayContentFn)    #availability
+      - Host chat (ty-input maxlength, send), address (ty-copy), reviews  #host
+      - Bookings table with ty-copy references + FAQ accordion (<details>)  #bookings, #faq
+      - Booking wizard (ty-wizard + ty-step) in a ty-modal: room ty-radio-group,
+        extras ty-checkbox, experiences ty-select multiple + ty-selected-options,
+        arrival time ty-select, name maxlength, phone pattern, email, passport
+        pattern + pattern-message, ty-file-upload, ty-textarea maxlength, review  #book
+      - Toast                                                           #toast
+    -->
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="#"><span class="crescent" aria-hidden="true"></span>دار قمر <small class="hide-sm">إقامات في المدينة العتيقة</small></a>
+        <nav class="links" aria-label="القائمة الرئيسية">
+          <a href="#results" aria-current="page">الإقامات</a>
+          <a href="#results">التجارب</a>
+          <a href="#trip">رحلتي</a>
+          <a href="#faq">المساعدة</a>
+        </nav>
+        <span class="spacer"></span>
+
+        <ty-input type="search" placeholder="ابحث عن دار أو حيّ…" size="sm" id="search" class="hide-sm" aria-label="بحث">
+          <ty-icon slot="start" name="search" size="sm"></ty-icon>
+        </ty-input>
+
+        <!-- Currency and language. RTL: popup start/end are physical sides, so
+             "bottom-start" lines up the left edges and the panel opens inwards. -->
+        <ty-button appearance="ghost" size="md" id="locale-button" aria-label="العملة واللغة">
+          <ty-icon slot="start" name="globe" size="sm"></ty-icon>
+          <span data-currency-label>MAD</span>
+          <ty-popup placement="bottom-start">
+            <div class="popover">
+              <span class="popover-label">العملة</span>
+              <ty-radio-group name="currency" value="MAD" id="currency">
+                <label><ty-radio value="MAD"></ty-radio> درهم مغربي · MAD</label>
+                <label><ty-radio value="EUR"></ty-radio> يورو · EUR</label>
+                <label><ty-radio value="USD"></ty-radio> دولار أمريكي · USD</label>
+              </ty-radio-group>
+              <hr />
+              <span class="popover-label">اللغة</span>
+              <div class="popover-menu">
+                <ty-button appearance="ghost" data-lang="العربية"><ty-icon slot="start" name="check" size="sm"></ty-icon> العربية</ty-button>
+                <ty-button appearance="ghost" data-lang="English" lang="en">English</ty-button>
+                <ty-button appearance="ghost" data-lang="Français" lang="fr">Français</ty-button>
+                <ty-button appearance="ghost" data-lang="ⵜⴰⵎⴰⵣⵉⵖⵜ" lang="zgh">ⵜⴰⵎⴰⵣⵉⵖⵜ</ty-button>
+              </div>
+            </div>
+          </ty-popup>
+        </ty-button>
+
+        <ty-button action appearance="ghost" size="md" aria-label="المفضلة" class="hide-sm" id="open-favs">
+          <ty-icon name="heart"></ty-icon>
+          <ty-tooltip placement="bottom">المفضلة</ty-tooltip>
+        </ty-button>
+
+        <ty-button action appearance="ghost" size="md" aria-label="تبديل الوضع" data-theme-toggle>
+          <ty-icon name="sun"></ty-icon>
+          <ty-tooltip placement="bottom">الوضع الليلي أو النهاري</ty-tooltip>
+        </ty-button>
+
+        <ty-button action pill appearance="ghost" size="md" aria-label="حسابك">
+          <span class="avatar ty-bg-warning ty-text-warning">س</span>
+          <ty-popup placement="bottom-start">
+            <div class="popover">
+              <div class="popover-header">
+                <strong class="ty-text+">سلمى العمراني</strong>
+                <div class="faint" style="font-size: 13px">ضيفة منذ 2023 · 4 رحلات</div>
+              </div>
+              <div class="popover-menu">
+                <ty-button appearance="ghost" data-go="#bookings"><ty-icon slot="start" name="calendar-check" size="sm"></ty-icon> حجوزاتي</ty-button>
+                <ty-button appearance="ghost" data-go="#trip"><ty-icon slot="start" name="map" size="sm"></ty-icon> رحلتي</ty-button>
+                <ty-button appearance="ghost" data-go="#host"><ty-icon slot="start" name="message-circle" size="sm"></ty-icon> الرسائل</ty-button>
+                <ty-button appearance="ghost"><ty-icon slot="start" name="settings" size="sm"></ty-icon> الإعدادات</ty-button>
+                <hr />
+                <ty-button appearance="ghost" flavor="danger"><ty-icon slot="start" name="log-out" size="sm" flip-rtl></ty-icon> تسجيل الخروج</ty-button>
+              </div>
+            </div>
+          </ty-popup>
+        </ty-button>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- Hero -->
+      <section class="hero" aria-label="ابحث عن إقامة">
+        <div class="copy">
+          <span class="eyebrow">ليالي الشتاء في نُوران العتيقة</span>
+          <h1>ليالٍ تحت القمر</h1>
+          <p>دُورٌ ورياضٌ تقليدية حول أفنية هادئة، فيها نافورة وشجرة برتقال، على بُعد خطوات من الأسواق. اختر إقامتك وأضف إليها حمّامًا أو درس طبخ أو ليلة في الصحراء.</p>
+          <div class="meta">
+            <ty-tag size="md"><ty-icon slot="start" name="coffee" size="xs"></ty-icon>فطور تقليدي</ty-tag>
+            <ty-tag size="md"><ty-icon slot="start" name="key-round" size="xs"></ty-icon>مضيفون من أهل المدينة</ty-tag>
+            <ty-tag size="md"><ty-icon slot="start" name="shield-check" size="xs"></ty-icon>إلغاء مجاني قبل 48 ساعة</ty-tag>
+          </div>
+        </div>
+        <div class="arch-window" aria-hidden="true">
+          <span class="crescent"></span>
+          <span class="fountain"></span>
+          <div class="zellige"></div>
+        </div>
+
+        <!-- The bar stacks when its own width (not the viewport) gets narrow -->
+        <ty-resize-observer id="booking-bar-size" debounce="30" style="grid-column: 1 / -1; display: block">
+          <form class="booking-bar" id="booking-bar" novalidate>
+            <ty-date-picker name="checkin" id="checkin" label="تاريخ الوصول" locale="ar-MA" value="2026-12-24" min="2026-12-17" max="2027-06-30" required size="md" placeholder="اختر تاريخًا" prev-month-label="الشهر السابق" next-month-label="الشهر التالي" prev-year-label="السنة السابقة" next-year-label="السنة التالية" months-view-label="اختر الشهر والسنة" days-view-label="العودة إلى الأيام"></ty-date-picker>
+            <ty-date-picker name="checkout" id="checkout" label="تاريخ المغادرة" locale="ar-MA" value="2026-12-27" min="2026-12-18" max="2027-07-31" required size="md" placeholder="اختر تاريخًا" prev-month-label="الشهر السابق" next-month-label="الشهر التالي" prev-year-label="السنة السابقة" next-year-label="السنة التالية" months-view-label="اختر الشهر والسنة" days-view-label="العودة إلى الأيام"></ty-date-picker>
+            <ty-input name="guests" id="guests" type="number" label="الضيوف" value="2" min="1" max="8" required size="md"></ty-input>
+            <ty-button type="submit" flavor="primary" size="lg"><ty-icon slot="start" name="search" size="sm"></ty-icon> ابحث</ty-button>
+          </form>
+        </ty-resize-observer>
+        <div class="frieze zellige" aria-hidden="true"></div>
+      </section>
+
+      <!-- Results: tabs -->
+      <section id="results" aria-label="النتائج">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" id="results-meta">الليالي: 3 · الضيوف: 2</span>
+            <h2>دُور تنتظرك</h2>
+          </div>
+        </div>
+        <ty-tabs height="660px" active="stays" id="result-tabs" more-tabs-label="{n} علامات تبويب">
+          <ty-tab id="stays" label="الإقامات">
+            <div class="tab-panel">
+              <div class="stays" id="stay-grid">
+                <article class="stay" data-stay="yasmin" data-name="دار الياسمين" data-area="حي القصبة" data-price="1250">
+                  <div class="arch-img p-teal"><ty-tag size="sm">الأعلى تقييمًا</ty-tag><div class="zellige"></div></div>
+                  <div class="stay-info">
+                    <div class="row"><h3>دار الياسمين</h3><span class="spacer"></span>
+                      <ty-button action appearance="ghost" size="sm" aria-label="أضف دار الياسمين إلى المفضلة" aria-pressed="false" data-fav><ty-icon name="heart" size="sm"></ty-icon><ty-tooltip>أضف إلى المفضلة</ty-tooltip></ty-button>
+                      <ty-button action appearance="ghost" size="sm" aria-label="خيارات دار الياسمين" data-stay-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                    </div>
+                    <div class="row muted"><ty-icon name="map-pin" size="xs"></ty-icon> حي القصبة · <span class="rating"><ty-icon name="star" size="xs"></ty-icon>4.9</span><span class="faint">(128)</span></div>
+                    <div class="amenities"><ty-tag size="sm">فطور</ty-tag><ty-tag size="sm">حمّام</ty-tag><ty-tag size="sm">سطح</ty-tag></div>
+                    <div class="price"><strong data-price="1250"></strong> <span class="faint">/ الليلة</span></div>
+                  </div>
+                </article>
+                <article class="stay" data-stay="nakhla" data-name="رياض النخلة" data-area="حي الصبّاغين" data-price="980">
+                  <div class="arch-img p-mint"><div class="zellige"></div></div>
+                  <div class="stay-info">
+                    <div class="row"><h3>رياض النخلة</h3><span class="spacer"></span>
+                      <ty-button action appearance="ghost" size="sm" aria-label="أضف رياض النخلة إلى المفضلة" aria-pressed="false" data-fav><ty-icon name="heart" size="sm"></ty-icon><ty-tooltip>أضف إلى المفضلة</ty-tooltip></ty-button>
+                      <ty-button action appearance="ghost" size="sm" aria-label="خيارات رياض النخلة" data-stay-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                    </div>
+                    <div class="row muted"><ty-icon name="map-pin" size="xs"></ty-icon> حي الصبّاغين · <span class="rating"><ty-icon name="star" size="xs"></ty-icon>4.8</span><span class="faint">(94)</span></div>
+                    <div class="amenities"><ty-tag size="sm">فطور</ty-tag><ty-tag size="sm">نافورة</ty-tag><ty-tag size="sm">واي فاي</ty-tag></div>
+                    <div class="price"><strong data-price="980"></strong> <span class="faint">/ الليلة</span></div>
+                  </div>
+                </article>
+                <article class="stay" data-stay="saru" data-name="دار السرو" data-area="باب البحر" data-price="1560">
+                  <div class="arch-img p-dusk"><ty-tag size="sm">مسبح في الفناء</ty-tag><div class="zellige"></div></div>
+                  <div class="stay-info">
+                    <div class="row"><h3>دار السرو</h3><span class="spacer"></span>
+                      <ty-button action appearance="ghost" size="sm" aria-label="أضف دار السرو إلى المفضلة" aria-pressed="false" data-fav><ty-icon name="heart" size="sm"></ty-icon><ty-tooltip>أضف إلى المفضلة</ty-tooltip></ty-button>
+                      <ty-button action appearance="ghost" size="sm" aria-label="خيارات دار السرو" data-stay-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                    </div>
+                    <div class="row muted"><ty-icon name="map-pin" size="xs"></ty-icon> باب البحر · <span class="rating"><ty-icon name="star" size="xs"></ty-icon>4.7</span><span class="faint">(61)</span></div>
+                    <div class="amenities"><ty-tag size="sm">مسبح</ty-tag><ty-tag size="sm">فطور</ty-tag><ty-tag size="sm">مدفأة</ty-tag></div>
+                    <div class="price"><strong data-price="1560"></strong> <span class="faint">/ الليلة</span></div>
+                  </div>
+                </article>
+                <article class="stay" data-stay="fusayfisa" data-name="رياض الفسيفساء" data-area="باب البحر" data-price="2100">
+                  <div class="arch-img p-clay"><div class="zellige"></div></div>
+                  <div class="stay-info">
+                    <div class="row"><h3>رياض الفسيفساء</h3><span class="spacer"></span>
+                      <ty-button action appearance="ghost" size="sm" aria-label="أضف رياض الفسيفساء إلى المفضلة" aria-pressed="false" data-fav><ty-icon name="heart" size="sm"></ty-icon><ty-tooltip>أضف إلى المفضلة</ty-tooltip></ty-button>
+                      <ty-button action appearance="ghost" size="sm" aria-label="خيارات رياض الفسيفساء" data-stay-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                    </div>
+                    <div class="row muted"><ty-icon name="map-pin" size="xs"></ty-icon> باب البحر · <span class="rating"><ty-icon name="star" size="xs"></ty-icon>4.9</span><span class="faint">(203)</span></div>
+                    <div class="amenities"><ty-tag size="sm">حمّام</ty-tag><ty-tag size="sm">سطح</ty-tag><ty-tag size="sm">عشاء</ty-tag></div>
+                    <div class="price"><strong data-price="2100"></strong> <span class="faint">/ الليلة</span></div>
+                  </div>
+                </article>
+                <article class="stay" data-stay="rayhan" data-name="دار الريحان" data-area="حي الصبّاغين" data-price="760">
+                  <div class="arch-img p-sand"><div class="zellige"></div></div>
+                  <div class="stay-info">
+                    <div class="row"><h3>دار الريحان</h3><span class="spacer"></span>
+                      <ty-button action appearance="ghost" size="sm" aria-label="أضف دار الريحان إلى المفضلة" aria-pressed="false" data-fav><ty-icon name="heart" size="sm"></ty-icon><ty-tooltip>أضف إلى المفضلة</ty-tooltip></ty-button>
+                      <ty-button action appearance="ghost" size="sm" aria-label="خيارات دار الريحان" data-stay-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                    </div>
+                    <div class="row muted"><ty-icon name="map-pin" size="xs"></ty-icon> حي الصبّاغين · <span class="rating"><ty-icon name="star" size="xs"></ty-icon>4.6</span><span class="faint">(47)</span></div>
+                    <div class="amenities"><ty-tag size="sm">فطور</ty-tag><ty-tag size="sm">واي فاي</ty-tag></div>
+                    <div class="price"><strong data-price="760"></strong> <span class="faint">/ الليلة</span></div>
+                  </div>
+                </article>
+                <article class="stay" data-stay="najma" data-name="رياض النجمة" data-area="حي القصبة" data-price="1340">
+                  <div class="arch-img p-teal" style="--b: var(--ty-color-danger)"><ty-tag size="sm">جديد</ty-tag><div class="zellige"></div></div>
+                  <div class="stay-info">
+                    <div class="row"><h3>رياض النجمة</h3><span class="spacer"></span>
+                      <ty-button action appearance="ghost" size="sm" aria-label="أضف رياض النجمة إلى المفضلة" aria-pressed="false" data-fav><ty-icon name="heart" size="sm"></ty-icon><ty-tooltip>أضف إلى المفضلة</ty-tooltip></ty-button>
+                      <ty-button action appearance="ghost" size="sm" aria-label="خيارات رياض النجمة" data-stay-menu><ty-icon name="ellipsis" size="sm"></ty-icon></ty-button>
+                    </div>
+                    <div class="row muted"><ty-icon name="map-pin" size="xs"></ty-icon> حي القصبة · <span class="rating"><ty-icon name="star" size="xs"></ty-icon>4.8</span><span class="faint">(12)</span></div>
+                    <div class="amenities"><ty-tag size="sm">سطح</ty-tag><ty-tag size="sm">نافورة</ty-tag><ty-tag size="sm">فطور</ty-tag></div>
+                    <div class="price"><strong data-price="1340"></strong> <span class="faint">/ الليلة</span></div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </ty-tab>
+
+          <ty-tab id="experiences" label="التجارب">
+            <div class="tab-panel">
+              <div class="card table-wrap" style="margin-block-start: 18px">
+                <table class="table" id="experience-table">
+                  <thead><tr><th>التجربة</th><th>المدة</th><th>السعر للشخص</th><th class="shrink"><span class="sr-only">أضف</span></th></tr></thead>
+                  <tbody>
+                    <tr data-exp="hammam"><td class="strong"><span class="with-icon"><ty-icon name="bath" class="ty-text-primary"></ty-icon>حمّام تقليدي وتدليك</span></td><td>ساعتان</td><td data-price="300"></td><td><ty-button size="sm" appearance="outlined" data-add-trip><ty-icon slot="start" name="plus" size="xs"></ty-icon> إلى رحلتي</ty-button></td></tr>
+                    <tr data-exp="cooking"><td class="strong"><span class="with-icon"><ty-icon name="chef-hat" class="ty-text-warning"></ty-icon>درس طبخ: طاجين وخبز</span></td><td>4 ساعات</td><td data-price="450"></td><td><ty-button size="sm" appearance="outlined" data-add-trip><ty-icon slot="start" name="plus" size="xs"></ty-icon> إلى رحلتي</ty-button></td></tr>
+                    <tr data-exp="desert"><td class="strong"><span class="with-icon"><ty-icon name="tent" class="ty-text-danger"></ty-icon>ليلة في الصحراء تحت النجوم</span></td><td>ليلة واحدة</td><td data-price="1900"></td><td><ty-button size="sm" appearance="outlined" data-add-trip><ty-icon slot="start" name="plus" size="xs"></ty-icon> إلى رحلتي</ty-button></td></tr>
+                    <tr data-exp="souk"><td class="strong"><span class="with-icon"><ty-icon name="footprints" class="ty-text-success"></ty-icon>جولة في الأسواق مع دليل</span></td><td>3 ساعات</td><td data-price="200"></td><td><ty-button size="sm" appearance="outlined" data-add-trip><ty-icon slot="start" name="plus" size="xs"></ty-icon> إلى رحلتي</ty-button></td></tr>
+                    <tr data-exp="zellige"><td class="strong"><span class="with-icon"><ty-icon name="palette" class="ty-text-primary"></ty-icon>ورشة الزليج</span></td><td>نصف يوم</td><td data-price="380"></td><td><ty-button size="sm" appearance="outlined" data-add-trip><ty-icon slot="start" name="plus" size="xs"></ty-icon> إلى رحلتي</ty-button></td></tr>
+                    <tr data-exp="sunset"><td class="strong"><span class="with-icon"><ty-icon name="sunset" class="ty-text-warning"></ty-icon>شاي الغروب على السطح</span></td><td>ساعة</td><td data-price="90"></td><td><ty-button size="sm" appearance="outlined" data-add-trip><ty-icon slot="start" name="plus" size="xs"></ty-icon> إلى رحلتي</ty-button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </ty-tab>
+
+          <ty-tab id="map" label="الخريطة">
+            <div class="tab-panel">
+              <div class="card places" style="margin-block-start: 18px" id="places">
+                <div class="card-head">
+                  <ty-icon name="list" class="ty-text-primary"></ty-icon>
+                  <span class="muted">الإقامات حسب الحيّ، من الساحة الكبرى</span>
+                  <span class="spacer"></span>
+                  <label class="row" style="gap: 8px; font-size: 14px"><ty-switch flavor="primary" id="available-only" aria-label="المتاحة فقط"></ty-switch> المتاحة فقط</label>
+                </div>
+                <h4><ty-icon name="map-pin" size="sm" class="ty-text-warning"></ty-icon> حي القصبة</h4>
+                <ul>
+                  <li><span class="pin ty-bg-primary ty-text-primary"><ty-icon name="moon-star" size="sm"></ty-icon></span><span><strong>دار الياسمين</strong><small>5 دقائق مشيًا</small></span><ty-tag size="sm" flavor="success">متاحة</ty-tag></li>
+                  <li data-booked><span class="pin ty-bg-primary ty-text-primary"><ty-icon name="moon-star" size="sm"></ty-icon></span><span><strong>رياض النجمة</strong><small>8 دقائق مشيًا</small></span><ty-tag size="sm" flavor="danger">محجوزة</ty-tag></li>
+                </ul>
+                <h4><ty-icon name="map-pin" size="sm" class="ty-text-warning"></ty-icon> حي الصبّاغين</h4>
+                <ul>
+                  <li><span class="pin ty-bg-success ty-text-success"><ty-icon name="moon-star" size="sm"></ty-icon></span><span><strong>رياض النخلة</strong><small>10 دقائق مشيًا</small></span><ty-tag size="sm" flavor="success">متاحة</ty-tag></li>
+                  <li><span class="pin ty-bg-success ty-text-success"><ty-icon name="moon-star" size="sm"></ty-icon></span><span><strong>دار الريحان</strong><small>12 دقيقة مشيًا</small></span><ty-tag size="sm" flavor="success">متاحة</ty-tag></li>
+                </ul>
+                <h4><ty-icon name="map-pin" size="sm" class="ty-text-warning"></ty-icon> باب البحر</h4>
+                <ul>
+                  <li data-booked><span class="pin ty-bg-danger ty-text-danger"><ty-icon name="moon-star" size="sm"></ty-icon></span><span><strong>دار السرو</strong><small>15 دقيقة مشيًا</small></span><ty-tag size="sm" flavor="danger">محجوزة</ty-tag></li>
+                  <li><span class="pin ty-bg-danger ty-text-danger"><ty-icon name="moon-star" size="sm"></ty-icon></span><span><strong>رياض الفسيفساء</strong><small>18 دقيقة مشيًا</small></span><ty-tag size="sm" flavor="success">متاحة</ty-tag></li>
+                </ul>
+              </div>
+            </div>
+          </ty-tab>
+        </ty-tabs>
+      </section>
+
+      <!-- Trip planner + availability -->
+      <div class="split">
+        <section id="trip" aria-label="رحلتي">
+          <div class="section-head">
+            <div><span class="eyebrow">رحلتي</span><h2>رتّب أيامك</h2></div>
+            <span class="spacer"></span>
+            <span class="faint" style="font-size: 13px">اسحب البطاقات بين القائمتين</span>
+          </div>
+          <!-- Both lists share group="trip", so items move between them. ty-sortable
+               only reports the move (ty-sortable-change); the script applies it. -->
+          <div class="trip">
+            <div class="card">
+              <div class="card-head"><ty-icon name="calendar-days" class="ty-text-warning"></ty-icon><h3>البرنامج</h3></div>
+              <ty-scroll-container max-height="360px">
+                <ty-sortable id="trip-days" class="trip-list" group="trip" label="البرنامج">
+                  <div data-key="arrival"><ty-button action appearance="ghost" size="sm" data-handle aria-label="انقل: الوصول"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="day"></span><span><strong>الوصول وشاي الترحيب</strong><small>استقبال عند باب المدينة</small></span><ty-icon name="plane-landing" size="sm" class="faint"></ty-icon></div>
+                  <div data-key="souk"><ty-button action appearance="ghost" size="sm" data-handle aria-label="انقل: جولة الأسواق"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="day"></span><span><strong>جولة في الأسواق مع دليل</strong><small>3 ساعات · صباحًا</small></span><ty-icon name="footprints" size="sm" class="faint"></ty-icon></div>
+                  <div data-key="hammam"><ty-button action appearance="ghost" size="sm" data-handle aria-label="انقل: الحمّام"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="day"></span><span><strong>حمّام تقليدي وتدليك</strong><small>ساعتان · مساءً</small></span><ty-icon name="bath" size="sm" class="faint"></ty-icon></div>
+                  <div data-key="desert"><ty-button action appearance="ghost" size="sm" data-handle aria-label="انقل: ليلة الصحراء"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="day"></span><span><strong>ليلة في الصحراء تحت النجوم</strong><small>الانطلاق ظهرًا</small></span><ty-icon name="tent" size="sm" class="faint"></ty-icon></div>
+                </ty-sortable>
+              </ty-scroll-container>
+            </div>
+            <div class="card">
+              <div class="card-head"><ty-icon name="sparkles" class="ty-text-primary"></ty-icon><h3>أفكار</h3></div>
+              <ty-scroll-container max-height="360px">
+                <ty-sortable id="trip-ideas" class="trip-list" group="trip" label="أفكار">
+                  <div data-key="cooking"><ty-button action appearance="ghost" size="sm" data-handle aria-label="انقل: درس الطبخ"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="day"></span><span><strong>درس طبخ: طاجين وخبز</strong><small>4 ساعات</small></span><ty-icon name="chef-hat" size="sm" class="faint"></ty-icon></div>
+                  <div data-key="zellige"><ty-button action appearance="ghost" size="sm" data-handle aria-label="انقل: ورشة الزليج"><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="day"></span><span><strong>ورشة الزليج</strong><small>نصف يوم</small></span><ty-icon name="palette" size="sm" class="faint"></ty-icon></div>
+                </ty-sortable>
+              </ty-scroll-container>
+            </div>
+          </div>
+        </section>
+
+        <section id="availability" aria-label="التوافر">
+          <div class="section-head"><div><span class="eyebrow">دار الياسمين</span><h2>ليالٍ متاحة</h2></div></div>
+          <div class="card" style="padding: 14px">
+            <!-- Each day shows the nightly price (dayContentFn renders in the
+                 calendar's shadow root: inline styles only). A click sets check-in. -->
+            <ty-calendar id="nights-calendar" locale="ar-MA" value="2026-12-24" min="2026-12-17" size="sm" prev-month-label="الشهر السابق" next-month-label="الشهر التالي" prev-year-label="السنة السابقة" next-year-label="السنة التالية" months-view-label="اختر الشهر والسنة" days-view-label="العودة إلى الأيام"></ty-calendar>
+            <p class="faint" style="font-size: 13px; margin-block-start: 8px">اضغط على يوم لتبدأ إقامتك منه. الأيام المشطوبة محجوزة.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Host chat + reviews -->
+      <div class="split" id="host">
+        <section aria-label="المضيفة">
+          <div class="section-head"><div><span class="eyebrow">مضيفتك</span><h2>خديجة، دار الياسمين</h2></div></div>
+          <div class="card">
+            <div class="chat" id="chat" aria-live="polite">
+              <div class="bubble">أهلًا وسهلًا! سننتظركم عند باب الدار. هل تحتاجون نقلًا من المطار؟<small>خديجة · 10:24</small></div>
+              <div class="bubble me">شكرًا جزيلًا! نعم، نصل يوم الخميس قرابة الساعة 18:00.<small>أنتِ · 10:31</small></div>
+              <div class="bubble">ممتاز، سأرتّب ذلك. وسيكون الشاي بالنعناع في انتظاركم.<small>خديجة · 10:33</small></div>
+            </div>
+            <form class="composer" id="composer">
+              <ty-input name="message" placeholder="اكتب رسالة…" maxlength="300" size="md" aria-label="رسالة إلى المضيفة"></ty-input>
+              <ty-button type="submit" action flavor="primary" size="md" aria-label="إرسال"><ty-icon name="send-horizontal" flip-rtl></ty-icon><ty-tooltip>إرسال</ty-tooltip></ty-button>
+            </form>
+            <div style="padding: 0 18px 16px">
+              <ty-copy label="عنوان الدار" value="12 درب الياسمين، حي القصبة، نُوران" size="md" copy-label="نسخ" copied-label="تم النسخ" copy-failed-label="تعذّر النسخ"></ty-copy>
+            </div>
+          </div>
+        </section>
+        <section aria-label="آراء الضيوف">
+          <div class="section-head"><div><span class="eyebrow">آراء الضيوف</span><h2>قالوا عن الدار</h2></div></div>
+          <div class="card">
+            <ul class="reviews">
+              <li><span class="avatar ty-bg-primary ty-text-primary">ي</span><div class="row"><strong class="ty-text+">يوسف</strong><span class="stars" aria-label="5 من 5">★★★★★</span><span class="spacer"></span><small class="faint">نونبر 2026</small></div><p>فطور على السطح كل صباح، وهدوء تامّ رغم أن السوق على بُعد دقيقتين.</p></li>
+              <li><span class="avatar ty-bg-warning ty-text-warning">م</span><div class="row"><strong class="ty-text+">مريم</strong><span class="stars" aria-label="5 من 5">★★★★★</span><span class="spacer"></span><small class="faint">أكتوبر 2026</small></div><p>الحمّام كان أجمل ما في الرحلة، وخديجة ساعدتنا في كل شيء.</p></li>
+              <li><span class="avatar ty-bg-success ty-text-success">ل</span><div class="row"><strong class="ty-text+">لينا</strong><span class="stars" aria-label="4 من 5">★★★★☆</span><span class="spacer"></span><small class="faint">شتنبر 2026</small></div><p>غرفة السطح جميلة جدًّا، لكن الدرج ضيّق قليلًا مع الحقائب الكبيرة.</p></li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bookings + FAQ -->
+      <div class="split">
+        <section id="bookings" aria-label="حجوزاتك">
+          <div class="section-head"><div><span class="eyebrow">الحجوزات</span><h2>حجوزاتك</h2></div></div>
+          <div class="card table-wrap">
+            <table class="table">
+              <thead><tr><th>الإقامة</th><th>التواريخ</th><th>رقم الحجز</th><th>الحالة</th></tr></thead>
+              <tbody id="booking-rows">
+                <tr><td class="strong">دار الريحان</td><td>12–15 نونبر</td><td><ty-copy value="QMR-4821" size="sm" format="code" copy-label="نسخ" copied-label="تم النسخ" copy-failed-label="تعذّر النسخ"></ty-copy></td><td><ty-tag size="sm">مكتملة</ty-tag></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section id="faq" aria-label="أسئلة شائعة">
+          <div class="section-head"><div><span class="eyebrow">المساعدة</span><h2>أسئلة شائعة</h2></div></div>
+          <div class="card accordion">
+            <details name="faq" open>
+              <summary>كيف أصل إلى الدار داخل المدينة العتيقة؟</summary>
+              <div class="accordion-body">السيارات لا تدخل الأزقّة. ينتظرك أحد أفراد الدار عند أقرب باب للمدينة، ومعه عربة صغيرة للحقائب.</div>
+            </details>
+            <details name="faq">
+              <summary>هل الفطور مشمول في السعر؟</summary>
+              <div class="accordion-body">نعم، في كل الدُّور: خبز وزيت زيتون وعسل وشاي بالنعناع، في الفناء أو على السطح.</div>
+            </details>
+            <details name="faq">
+              <summary>ما سياسة الإلغاء؟</summary>
+              <div class="accordion-body">الإلغاء مجاني حتى 48 ساعة قبل الوصول. بعد ذلك تُحتسب الليلة الأولى فقط.</div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Stay card menu: cloned into each card's ⋯ button. The button sits at the
+         card's left edge in RTL, so the menu aligns left edges (bottom-start). -->
+    <template id="stay-menu">
+      <ty-popup placement="bottom-start">
+        <div class="popover popover-menu">
+          <ty-button appearance="ghost" data-stay-action="book"><ty-icon slot="start" name="calendar-check" size="sm"></ty-icon> احجز الآن</ty-button>
+          <ty-button appearance="ghost" data-stay-action="calendar"><ty-icon slot="start" name="calendar-days" size="sm"></ty-icon> الليالي المتاحة</ty-button>
+          <ty-button appearance="ghost" data-stay-action="share"><ty-icon slot="start" name="link" size="sm"></ty-icon> انسخ الرابط</ty-button>
+          <hr />
+          <ty-button appearance="ghost" data-stay-action="hide"><ty-icon slot="start" name="eye-off" size="sm"></ty-icon> إخفاء</ty-button>
+        </div>
+      </ty-popup>
+    </template>
+
+    <!-- Booking wizard -->
+    <ty-modal id="book" label="احجز إقامتك" sheet close-label="إغلاق">
+      <form class="modal-panel" id="book-form" novalidate>
+        <header>
+          <span class="eyebrow" style="color: inherit; opacity: 0.85">احجز إقامتك</span>
+          <h2 id="book-title">دار الياسمين</h2>
+          <p id="book-sub"></p>
+        </header>
+        <div class="modal-body">
+          <ty-wizard id="wizard" active="room" orientation="horizontal" steps-label="الخطوات" step-count-label="الخطوة {n} من {total}" untitled-step-label="الخطوة {n}" step-sr-label="، الخطوة {n} من {total}، {state}" step-completed-label="مكتملة" step-current-label="الحالية" step-pending-label="لم تبدأ" step-error-label="بها خطأ">
+            <ty-step id="room" label="الغرفة">
+              <div class="wizard-step">
+                <ty-radio-group name="room" label="اختر الغرفة" value="courtyard" required>
+                  <div class="rooms">
+                    <label><ty-radio value="courtyard"></ty-radio><span><strong>غرفة الفناء</strong><small>سرير مزدوج · تطلّ على النافورة</small></span><span class="faint">مشمولة</span></label>
+                    <label><ty-radio value="fountain"></ty-radio><span><strong>جناح النافورة</strong><small>صالون صغير ومدفأة · حتى 3 ضيوف</small></span><span class="faint" data-room-extra="350"></span></label>
+                    <label><ty-radio value="roof"></ty-radio><span><strong>غرفة السطح</strong><small>شرفة خاصة تطلّ على المآذن</small></span><span class="faint" data-room-extra="520"></span></label>
+                  </div>
+                </ty-radio-group>
+              </div>
+            </ty-step>
+            <ty-step id="extras" label="الإضافات">
+              <div class="wizard-step">
+                <div class="extras">
+                  <label><ty-checkbox name="extra" value="transfer" flavor="primary"></ty-checkbox> نقل من المطار <span class="spacer"></span><span data-price="250"></span></label>
+                  <label><ty-checkbox name="extra" value="dinner" flavor="primary"></ty-checkbox> عشاء على السطح أول ليلة <span class="spacer"></span><span data-price="380"></span></label>
+                  <label><ty-checkbox name="extra" value="bed" flavor="primary"></ty-checkbox> سرير إضافي <span class="spacer"></span><span data-price="200"></span></label>
+                </div>
+                <ty-select name="experiences" id="exp-select" label="تجارب للضيوف" multiple size="md" placeholder="لا شيء" no-search search-placeholder="ابحث..." loading-label="جارٍ البحث…" no-options-message="لا توجد خيارات" selected-label="المختارة" available-label="المتاحة" clear-label="مسح الاختيار" close-label="إغلاق" remove-label="إزالة {name}">
+                  <ty-option value="hammam">حمّام تقليدي وتدليك</ty-option>
+                  <ty-option value="cooking">درس طبخ: طاجين وخبز</ty-option>
+                  <ty-option value="souk">جولة في الأسواق مع دليل</ty-option>
+                  <ty-option value="desert">ليلة في الصحراء</ty-option>
+                </ty-select>
+                <!-- ty-selected-options is display: contents, so the wrapper lays the chips out -->
+                <div class="row" style="flex-wrap: wrap; gap: 6px"><ty-selected-options for="exp-select" remove-label="إزالة {label}"></ty-selected-options></div>
+                <ty-select name="arrival" label="وقت الوصول التقريبي" value="16" size="md" no-clear style="max-width: 300px" search-placeholder="ابحث..." loading-label="جارٍ البحث…" no-options-message="لا توجد خيارات" selected-label="المختارة" available-label="المتاحة" clear-label="مسح الاختيار" close-label="إغلاق" remove-label="إزالة {name}">
+                  <ty-option value="14">14:00 – 16:00</ty-option>
+                  <ty-option value="16">16:00 – 18:00</ty-option>
+                  <ty-option value="18">18:00 – 20:00</ty-option>
+                  <ty-option value="late">بعد 20:00</ty-option>
+                </ty-select>
+              </div>
+            </ty-step>
+            <ty-step id="guest" label="بياناتك">
+              <div class="wizard-step">
+                <ty-input name="name" label="الاسم الكامل" value="سلمى العمراني" required maxlength="60" size="md"></ty-input>
+                <div class="fields-2">
+                  <ty-input name="phone" type="tel" label="رقم الهاتف" placeholder="6 12 34 56 78" required pattern="[0-9 ]{8,16}" pattern-message="أرقام فقط، من 8 إلى 15 رقمًا" size="md">
+                    <span slot="start" class="faint">+</span>
+                  </ty-input>
+                  <ty-input name="email" type="email" label="البريد الإلكتروني" value="salma@example.com" required size="md"></ty-input>
+                </div>
+                <ty-input name="passport" label="رقم جواز السفر" placeholder="AB1234567" required maxlength="9" pattern="[A-Z0-9]{6,9}" pattern-message="من 6 إلى 9 أحرف لاتينية كبيرة أو أرقام" size="md" style="max-width: 300px"></ty-input>
+                <ty-file-upload name="passport-scan" label="صورة جواز السفر (اختياري)" accept="image/*,.pdf" placeholder="اسحب الملف إلى هنا أو انقر للاختيار" accepted-label="المقبول: {accept}" files-selected-label="الملفات المختارة: {n}" remove-label="إزالة {name}"></ty-file-upload>
+                <ty-textarea name="requests" label="طلبات خاصة" rows="3" maxlength="300" placeholder="حساسية من طعام، احتفال بمناسبة، سرير للطفل…"></ty-textarea>
+              </div>
+            </ty-step>
+            <ty-step id="review" label="المراجعة">
+              <div class="wizard-step">
+                <dl class="review" id="review-list"></dl>
+              </div>
+            </ty-step>
+          </ty-wizard>
+        </div>
+        <footer>
+          <ty-button type="button" size="lg" appearance="ghost" id="wizard-back" disabled><ty-icon slot="start" name="chevron-right" size="sm"></ty-icon> رجوع</ty-button>
+          <span class="spacer"></span>
+          <strong class="ty-text+" id="total"></strong>
+          <ty-button type="button" size="lg" flavor="primary" id="wizard-next"><span data-next-label>التالي</span> <ty-icon slot="end" name="chevron-left" size="sm"></ty-icon></ty-button>
+        </footer>
+      </form>
+    </ty-modal>
+
+    <div class="toast" id="toast" role="status" hidden><span class="crescent" style="--size: 18px" aria-hidden="true"></span><span></span></div>
+
+    <script type="module">
+      // Theme: dark unless light was picked (the <head> applies it before first paint).
+      const themeToggle = document.querySelector("[data-theme-toggle]");
+      const syncThemeIcon = () =>
+        themeToggle.querySelector("ty-icon").setAttribute("name", document.documentElement.classList.contains("dark") ? "sun" : "moon");
+      themeToggle.addEventListener("click", () => {
+        localStorage.setItem("theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
+        syncThemeIcon();
+      });
+      syncThemeIcon();
+
+      // Menus: picking an item closes every popup it sits in, like a native menu.
+      document.addEventListener("click", (e) => {
+        const item = e.target.closest(".popover-menu ty-button");
+        if (!item || item.querySelector(":scope > ty-popup")) return;
+        for (let popup = item.closest("ty-popup"); popup; popup = popup.parentElement?.closest("ty-popup")) popup.closePopup();
+      });
+      document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => document.querySelector(b.dataset.go).scrollIntoView({ behavior: "smooth" })));
+
+      const toast = document.getElementById("toast");
+      let toastTimer;
+      function notify(message) {
+        toast.querySelector("span:last-child").textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toast.hidden = true), 3400);
+      }
+
+      // ---------- Money and dates: one locale, Western digits ----------
+      // "ar-MA" formats with Arabic words and Western digits; every price goes through money().
+      const LOCALE = "ar-MA";
+      const rates = { MAD: 1, EUR: 0.092, USD: 0.1 };
+      let currency = "MAD";
+      const money = (mad) => new Intl.NumberFormat(LOCALE, { style: "currency", currency, maximumFractionDigits: 0 }).format(mad * rates[currency]);
+      // ty-date-picker's value is an ISO instant (local midnight in UTC); calendar days here are "YYYY-MM-DD".
+      const toDate = (v) => new Date(v.length === 10 ? `${v}T00:00` : v);
+      const dayMonth = (v) => toDate(v).toLocaleDateString(LOCALE, { day: "numeric", month: "long" });
+      function paintPrices() {
+        document.querySelectorAll("[data-price]:not(article)").forEach((el) => (el.textContent = money(Number(el.dataset.price))));
+        document.querySelectorAll("[data-room-extra]").forEach((el) => (el.textContent = `+ ${money(Number(el.dataset.roomExtra))} / الليلة`));
+        calendar.dayContentFn = calendar.dayContentFn; // redraw the prices
+        showTotal();
+      }
+
+      // Currency picker: a radio group inside the popup
+      document.getElementById("currency").addEventListener("change", (e) => {
+        currency = e.detail.value;
+        document.querySelector("[data-currency-label]").textContent = currency;
+        paintPrices();
+      });
+      document.querySelectorAll("[data-lang]").forEach((b) =>
+        b.addEventListener("click", () => b.dataset.lang !== "العربية" && notify(`النسخة ${b.dataset.lang} قريبًا`)),
+      );
+
+      // ---------- Booking bar ----------
+      // validate returns a message (invalid) or null. Re-assigning it re-checks the
+      // field, so a new check-in re-validates the check-out.
+      const checkin = document.getElementById("checkin");
+      const checkout = document.getElementById("checkout");
+      const guests = document.getElementById("guests");
+      const checkoutAfterCheckin = (value) => (value && checkin.value && value <= checkin.value ? "يجب أن يكون تاريخ المغادرة بعد تاريخ الوصول" : null);
+      checkout.validate = checkoutAfterCheckin;
+      checkin.addEventListener("change", () => (checkout.validate = checkoutAfterCheckin));
+      const nights = () => Math.max(1, Math.round((new Date(checkout.value) - new Date(checkin.value)) / 864e5) || 1);
+
+      const bar = document.getElementById("booking-bar");
+      bar.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (![checkin, checkout, guests].every((f) => f.reportValidity())) return;
+        document.getElementById("results-meta").textContent = `الليالي: ${nights()} · الضيوف: ${guests.value}`;
+        document.getElementById("result-tabs").setAttribute("active", "stays");
+        document.getElementById("results").scrollIntoView({ behavior: "smooth" });
+        notify(`من ${dayMonth(checkin.value)} إلى ${dayMonth(checkout.value)} · الإقامات المتاحة: ${document.querySelectorAll("#stay-grid .stay:not([hidden])").length}`);
+      });
+      // The bar stacks by its own width, so it also fits a narrow sidebar.
+      const fitBar = (size) => size && bar.classList.toggle("stacked", size.width < 700);
+      window.tyResizeObserver.onResize("booking-bar-size", fitBar);
+      fitBar(window.tyResizeObserver.getSize("booking-bar-size"));
+
+      // Search filters the stay cards by name or neighbourhood.
+      document.getElementById("search").addEventListener("input", (e) => {
+        const q = (e.detail.value ?? "").trim();
+        document.querySelectorAll("#stay-grid .stay").forEach((s) => (s.hidden = !!q && !(s.dataset.name + s.dataset.area).includes(q)));
+      });
+
+      // ---------- Stay cards: favourites and the ⋯ menu ----------
+      const stays = document.getElementById("stay-grid");
+      const menu = document.getElementById("stay-menu");
+      stays.querySelectorAll("[data-stay-menu]").forEach((b) => b.append(menu.content.cloneNode(true)));
+      stays.addEventListener("click", (e) => {
+        const stay = e.target.closest(".stay");
+        const fav = e.target.closest("[data-fav]");
+        if (fav) {
+          const on = fav.getAttribute("aria-pressed") !== "true";
+          fav.setAttribute("aria-pressed", on);
+          fav.querySelector("ty-tooltip").textContent = on ? "أزل من المفضلة" : "أضف إلى المفضلة";
+          return notify(on ? `تمت إضافة ${stay.dataset.name} إلى المفضلة` : `تمت إزالة ${stay.dataset.name} من المفضلة`);
+        }
+        const action = e.target.closest("[data-stay-action]")?.dataset.stayAction;
+        if (action === "book") openBooking(stay);
+        if (action === "calendar") showAvailability(stay);
+        if (action === "share") notify(`تم نسخ رابط ${stay.dataset.name}`);
+        if (action === "hide") stay.remove();
+      });
+      document.getElementById("open-favs").addEventListener("click", () => {
+        const names = [...stays.querySelectorAll('[data-fav][aria-pressed="true"]')].map((b) => b.closest(".stay").dataset.name);
+        notify(names.length ? `المفضلة: ${names.join("، ")}` : "لا توجد إقامات في المفضلة بعد");
+      });
+
+      // Map tab: only available stays
+      document.getElementById("available-only").addEventListener("change", (e) => {
+        document.querySelectorAll("#places li[data-booked]").forEach((li) => (li.hidden = e.detail.checked));
+      });
+
+      // ---------- Trip planner: two lists in one group ----------
+      // A drop fires ty-sortable-change; `order` holds the new key order of every
+      // list it touched. The page applies it, then renumbers the days.
+      const tripDays = document.getElementById("trip-days");
+      const tripIdeas = document.getElementById("trip-ideas");
+      // Screen-reader announcements in Arabic: {item} {position} {total} {list}
+      tripDays.labels = tripIdeas.labels = {
+        pickedUp: "تم التقاط {item}. الموضع {position} من {total} في {list}. الأسهم للتحريك، والمسافة للإفلات، ومفتاح الهروب للإلغاء.",
+        moved: "{item}: الموضع {position} من {total} في {list}.",
+        blocked: "{list} لا تقبل {item}.",
+        dropped: "نُقل {item} إلى الموضع {position} من {total} في {list}.",
+        rejected: "لم يُحفظ النقل. عاد {item} إلى الموضع {position} في {list}.",
+        reconciled: "{item} الآن في الموضع {position} من {total} في {list}.",
+        removed: "أُزيل {item}.",
+        unknown: "ربما لم يُحفظ نقل {item}.",
+        cancelled: "أُلغي النقل. عاد {item} إلى الموضع {position} في {list}.",
+        pending: "جارٍ الحفظ، يُرجى الانتظار.",
+      };
+      const numberDays = () => tripDays.querySelectorAll(".day").forEach((d, i) => (d.textContent = `اليوم ${i + 1}`));
+      document.getElementById("trip").addEventListener("ty-sortable-change", (e) => {
+        for (const [id, keys] of Object.entries(e.detail.value.order)) {
+          const list = document.getElementById(id);
+          for (const key of keys) list.append(document.querySelector(`.trip-list [data-key="${CSS.escape(key)}"]`));
+        }
+        numberDays();
+      });
+      numberDays();
+      // Experiences table: "to my trip" adds an idea card (once).
+      document.getElementById("experience-table").addEventListener("click", (e) => {
+        const tr = e.target.closest("[data-add-trip]")?.closest("tr");
+        if (!tr) return;
+        const key = tr.dataset.exp;
+        const title = tr.cells[0].textContent.trim();
+        if (document.querySelector(`.trip-list [data-key="${key}"]`)) return notify(`${title} في رحلتك بالفعل`);
+        const item = document.createElement("div");
+        item.dataset.key = key;
+        item.innerHTML = `<ty-button action appearance="ghost" size="sm" data-handle><ty-icon name="grip-vertical" size="sm"></ty-icon></ty-button><span class="day"></span><span><strong></strong><small></small></span><span></span>`;
+        item.querySelector("[data-handle]").setAttribute("aria-label", `انقل: ${title}`);
+        item.querySelector("strong").textContent = title;
+        item.querySelector("small").textContent = tr.cells[1].textContent;
+        const icon = tr.querySelector("td ty-icon").cloneNode();
+        icon.className = "faint";
+        icon.setAttribute("size", "sm");
+        item.lastChild.append(icon);
+        tripIdeas.append(item);
+        notify(`تمت إضافة ${title} إلى أفكار رحلتك`);
+      });
+
+      // ---------- Availability calendar ----------
+      // Nightly price per day; weekends cost more, a few nights are taken.
+      const calendar = document.getElementById("nights-calendar");
+      let basePrice = 1250;
+      const taken = new Set(["2026-12-20", "2026-12-21", "2026-12-31", "2027-01-01", "2027-01-09"]);
+      const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const nightly = (d) => Math.round(basePrice * ([5, 6].includes(d.getDay()) ? 1.15 : 1));
+      const shortMoney = (mad) => new Intl.NumberFormat(LOCALE, { notation: "compact", maximumFractionDigits: 1 }).format(mad * rates[currency]);
+      calendar.dayContentFn = (ctx) => {
+        const d = new Date(ctx.localValue);
+        const isTaken = taken.has(iso(d));
+        const el = document.createElement("div");
+        el.style.cssText = `display:flex;flex-direction:column;align-items:center;line-height:1.1;gap:1px;opacity:${ctx.otherMonth ? 0.35 : 1}`;
+        el.innerHTML = `<span style="${isTaken ? "text-decoration:line-through;opacity:0.5" : ""}">${ctx.dayInMonth}</span><span style="font-size:0.62em;opacity:0.7">${isTaken ? "—" : shortMoney(nightly(d))}</span>`;
+        return el;
+      };
+      calendar.addEventListener("change", (e) => {
+        const start = new Date(e.detail.year, e.detail.month - 1, e.detail.day);
+        if (taken.has(iso(start))) return notify("هذه الليلة محجوزة، اختر يومًا آخر");
+        const end = new Date(start);
+        end.setDate(end.getDate() + nights());
+        checkin.value = iso(start);
+        checkout.value = iso(end);
+        checkout.validate = checkoutAfterCheckin;
+        notify(`الوصول ${dayMonth(iso(start))}، المغادرة ${dayMonth(iso(end))}`);
+      });
+      function showAvailability(stay) {
+        basePrice = Number(stay.dataset.price);
+        document.querySelector("#availability .eyebrow").textContent = stay.dataset.name;
+        calendar.dayContentFn = calendar.dayContentFn;
+        document.getElementById("availability").scrollIntoView({ behavior: "smooth" });
+      }
+
+      // ---------- Host chat ----------
+      const chat = document.getElementById("chat");
+      const composer = document.getElementById("composer");
+      const time = () => new Date().toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit", hour12: false });
+      function bubble(text, me) {
+        const b = document.createElement("div");
+        b.className = me ? "bubble me" : "bubble";
+        b.textContent = text;
+        const small = document.createElement("small");
+        small.textContent = `${me ? "أنتِ" : "خديجة"} · ${time()}`;
+        b.append(small);
+        chat.append(b);
+      }
+      composer.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = composer.querySelector("ty-input");
+        const text = (input.value ?? "").trim();
+        if (!text) return;
+        bubble(text, true);
+        input.value = "";
+        setTimeout(() => bubble("شكرًا على رسالتك، سأردّ عليك بعد قليل.", false), 900);
+      });
+
+      // ---------- Booking wizard ----------
+      const modal = document.getElementById("book");
+      const form = document.getElementById("book-form");
+      const wizard = document.getElementById("wizard");
+      const steps = [...wizard.querySelectorAll("ty-step")].map((s) => s.id);
+      const done = new Set();
+      const back = document.getElementById("wizard-back");
+      const next = document.getElementById("wizard-next");
+      const roomExtra = { courtyard: 0, fountain: 350, roof: 520 };
+      const extraPrice = { transfer: 250, dinner: 380, bed: 200 };
+      const experiencePrice = { hammam: 300, cooking: 450, souk: 200, desert: 1900 }; // per guest
+      let stayPrice = 1250;
+
+      function total() {
+        const data = new FormData(form);
+        const room = (stayPrice + roomExtra[data.get("room")] || stayPrice) * nights();
+        const extras = data.getAll("extra").reduce((s, k) => s + extraPrice[k], 0);
+        const experiences = data.getAll("experiences").reduce((s, k) => s + experiencePrice[k], 0) * Number(guests.value || 1);
+        return room + extras + experiences;
+      }
+      const showTotal = () => (document.getElementById("total").textContent = money(total()));
+      form.addEventListener("change", showTotal);
+
+      function goTo(id) {
+        wizard.setAttribute("active", id);
+        wizard.setAttribute("completed", [...done].join(","));
+        back.disabled = id === steps[0];
+        next.querySelector("[data-next-label]").textContent = id === "review" ? "احجز وادفع" : "التالي";
+        if (id === "review") renderReview();
+        showTotal();
+      }
+      function renderReview() {
+        const data = new FormData(form);
+        const label = (name, value) => form.querySelector(`[name="${name}"] ty-option[value="${value}"]`)?.textContent;
+        const rows = [
+          ["الإقامة", document.getElementById("book-title").textContent],
+          ["التواريخ", `${dayMonth(checkin.value)} – ${dayMonth(checkout.value)} · الليالي: ${nights()}`],
+          ["الغرفة", form.querySelector(`ty-radio[value="${data.get("room")}"]`).closest("label").querySelector("strong").textContent],
+          ["الإضافات", data.getAll("extra").map((k) => form.querySelector(`ty-checkbox[value="${k}"]`).closest("label").childNodes[1].textContent.trim()).join("، ") || "لا شيء"],
+          ["التجارب", data.getAll("experiences").map((k) => label("experiences", k)).join("، ") || "لا شيء"],
+          ["الوصول", label("arrival", data.get("arrival"))],
+          ["الضيف", `${data.get("name")} · \u2066+${data.get("phone")}\u2069`], // LTR isolate keeps the + in front of the number
+          ["المجموع", money(total())],
+        ];
+        const review = document.getElementById("review-list");
+        review.replaceChildren();
+        for (const [k, v] of rows) {
+          const dt = document.createElement("dt");
+          const dd = document.createElement("dd");
+          dt.textContent = k;
+          dd.textContent = v;
+          review.append(dt, dd);
+        }
+      }
+      next.addEventListener("click", () => {
+        const step = wizard.querySelector(`ty-step[id="${wizard.getAttribute("active")}"]`);
+        const fields = [...step.querySelectorAll("ty-input, ty-select, ty-textarea, ty-radio-group")];
+        if (!fields.every((f) => f.reportValidity())) return;
+        done.add(step.id);
+        if (step.id !== "review") return goTo(steps[steps.indexOf(step.id) + 1]);
+        book();
+      });
+      back.addEventListener("click", () => goTo(steps[Math.max(0, steps.indexOf(wizard.getAttribute("active")) - 1)]));
+      wizard.addEventListener("ty-wizard-step-change", (e) => done.has(e.detail.activeId) && goTo(e.detail.activeId));
+
+      function openBooking(stay) {
+        if (![checkin, checkout, guests].every((f) => f.reportValidity())) return bar.scrollIntoView({ behavior: "smooth" });
+        stayPrice = Number(stay.dataset.price);
+        document.getElementById("book-title").textContent = stay.dataset.name;
+        document.getElementById("book-sub").textContent = `${stay.dataset.area} · ${dayMonth(checkin.value)} – ${dayMonth(checkout.value)} · الضيوف: ${guests.value}`;
+        form.reset();
+        done.clear();
+        goTo("room");
+        modal.show();
+      }
+
+      function book() {
+        const ref = `QMR-${Math.floor(1000 + Math.random() * 9000)}`;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="strong"></td><td></td><td><ty-copy size="sm" format="code" copy-label="نسخ" copied-label="تم النسخ" copy-failed-label="تعذّر النسخ"></ty-copy></td><td><ty-tag size="sm" flavor="success">مؤكَّدة</ty-tag></td>`;
+        tr.cells[0].textContent = document.getElementById("book-title").textContent;
+        tr.cells[1].textContent = `${dayMonth(checkin.value)} – ${dayMonth(checkout.value)}`;
+        tr.querySelector("ty-copy").setAttribute("value", ref);
+        document.getElementById("booking-rows").prepend(tr);
+        modal.hide();
+        notify(`تمّ الحجز! رقم حجزك ${ref} · ${money(total())}`);
+      }
+
+      paintPrices();
+
+      // The browser words min/max messages in its own language: give number fields the page's language
+      document.querySelectorAll("ty-input[type=number][max]").forEach((input) => {
+        if (input.validate) return;
+        const { min, max } = input;
+        input.validate = (value, state) => (state.rangeUnderflow || state.rangeOverflow ? `أدخل رقمًا بين ${min} و${max}` : null);
+      });
+    </script>
+    <!-- Gallery link, only when the page is opened on its own (not inside the gallery viewer). Delete it in your app. -->
+    <a href="../index.html" id="gallery-link" hidden
+       style="position: fixed; left: 50%; bottom: 16px; z-index: 50; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font: 550 12px/16px system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0; text-decoration: none; color: var(--ty-text); background: var(--ty-surface-floating); border: 1px solid var(--ty-floating-border); box-shadow: var(--ty-shadow-lg)">
+      <ty-icon name="arrow-right" size="sm"></ty-icon> كل القوالب
+    </a>
+    <script>
+      if (window === window.top) document.getElementById("gallery-link").hidden = false;
+    </script>
+  </body>
+</html>

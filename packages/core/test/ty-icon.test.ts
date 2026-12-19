@@ -277,4 +277,26 @@ describe('ty-icon', () => {
       expect(el.classList.contains('icon-bogus-leftover')).to.be.false;
     });
   });
+
+  describe('flip-rtl', () => {
+    it('reflects between attribute and property', async () => {
+      const el = (await fixture(html`<ty-icon name="x"></ty-icon>`)) as any;
+      expect(el.flipRtl).to.equal(false);
+      el.flipRtl = true;
+      expect(el.hasAttribute('flip-rtl')).to.equal(true);
+      el.removeAttribute('flip-rtl');
+      expect(el.flipRtl).to.equal(false);
+    });
+
+    it('mirrors only in an rtl context', async () => {
+      const wrap = (await fixture(html`<div>
+        <div dir="rtl"><ty-icon id="a" flip-rtl></ty-icon><ty-icon id="b"></ty-icon></div>
+        <div dir="ltr"><ty-icon id="c" flip-rtl></ty-icon></div>
+      </div>`)) as HTMLElement;
+      const scale = (id: string) => getComputedStyle(wrap.querySelector(`#${id}`)!).scale;
+      expect(scale('a')).to.equal('-1 1');
+      expect(scale('b')).to.equal('none');
+      expect(scale('c')).to.equal('none');
+    });
+  });
 });

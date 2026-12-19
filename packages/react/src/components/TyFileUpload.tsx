@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { hostProps } from '../utils/host-props.js';
+import { textAttrs } from '../utils/text-attrs.js';
 import { useBooleanProperty } from '../utils/use-boolean-prop.js';
 
 export interface TyFileUploadProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
@@ -32,6 +33,12 @@ export interface TyFileUploadProps extends Omit<React.HTMLAttributes<HTMLElement
    * Maps to the native 'change' event from ty-file-upload.
    */
   onChange?: (event: CustomEvent<TyFileUploadEventDetail>) => void;
+  /** Built-in text, default "{n} files selected" */
+  filesSelectedLabel?: string;
+  /** Built-in text, default "Accepted: {accept}" */
+  acceptedLabel?: string;
+  /** Built-in text, default "Remove {name}" */
+  removeLabel?: string;
 }
 
 export interface TyFileUploadEventDetail {
@@ -51,7 +58,7 @@ export const TyFileUpload = React.forwardRef<HTMLElement, TyFileUploadProps>(
     required,
     error,
     onChange,
-    ...props
+    filesSelectedLabel, acceptedLabel, removeLabel, ...props
   }, ref) => {
     const elementRef = useRef<HTMLElement>(null);
 
@@ -87,6 +94,7 @@ export const TyFileUpload = React.forwardRef<HTMLElement, TyFileUploadProps>(
 
     const webComponentProps: Record<string, any> = {
       ...hostProps(props),
+      ...textAttrs({ filesSelectedLabel, acceptedLabel, removeLabel }),
       ref: elementRef,
     };
 

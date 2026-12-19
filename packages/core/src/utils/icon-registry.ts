@@ -55,27 +55,6 @@ async function clearOldCaches(): Promise<void> {
 }
 
 /**
- * Cache an icon in Cache API (non-blocking background operation)
- * @param name Icon name
- * @param svg SVG string
- */
-async function cacheIcon(name: string, svg: string): Promise<void> {
-  if (!('caches' in window)) return
-
-  try {
-    const cache = await caches.open(CACHE_NAME)
-    const response = new Response(svg, {
-      headers: { 'Content-Type': 'image/svg+xml' }
-    })
-    // Cache API requires valid URLs
-    await cache.put(`${CACHE_URL_BASE}${name}`, response)
-  } catch (err) {
-    // Silent fail - caching is an optimization, not critical
-    console.warn(`[ty-icons] Failed to cache icon "${name}":`, err)
-  }
-}
-
-/**
  * Read icon directly from cache (for immediate rendering)
  * This is the key function that prevents icon twitching!
  * @param name Icon name
@@ -210,9 +189,8 @@ function scheduleNotification(changedIcons: Set<string>): void {
 
   changedIcons.forEach(name => pendingNotifications!.add(name))
 
-  if (notificationTimer !== null) {
-    clearTimeout(notificationTimer)
-  }
+  // A flush is already queued and will pick up these names too
+  if (notificationTimer !== null) return
 
   const scheduleCallback = typeof requestIdleCallback !== 'undefined'
     ? requestIdleCallback

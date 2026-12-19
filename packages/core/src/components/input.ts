@@ -19,12 +19,20 @@ import {
 } from '../utils/number-format.js'
 import { getEffectiveLocale, observeLocaleChanges } from '../utils/locale.js'
 
-import { REQUIRED_ICON_SVG } from '../utils/icons.js'
+import { fillFieldLabel } from '../utils/icons.js'
+import { text, textConfig, textProperties } from '../utils/text.js'
 import { nativeMessage, nativeValidity, lengthValidity, toLimit, withValidator, type Validator } from '../utils/validity.js'
 
 /** Password reveal toggle icons (Lucide eye / eye-off) */
 const EYE_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`
 const EYE_OFF_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>`
+const PASSWORD_TOGGLE_HTML = `<button class="password-toggle" type="button" aria-pressed="false">${EYE_ICON_SVG}</button>`
+
+/** Built-in text; each key is an attribute that replaces it. */
+const TEXTS = {
+  'show-password-label': 'Show password',
+  'hide-password-label': 'Hide password',
+}
 
 interface InputState {
   // Shadow value - parsed numeric value for formatting
@@ -190,7 +198,7 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
     locale: {
       type: 'string' as const,
       visual: true,
-      default: 'en-US'
+      default: ''
     },
     precision: {
       type: 'number' as const,
@@ -219,8 +227,12 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
         if (isNaN(num)) return 0
         return Math.max(0, Math.min(5000, Math.floor(num)))
       }
-    }
+    },
+    ...textConfig(TEXTS),
   }
+
+  declare showPasswordLabel: string
+  declare hidePasswordLabel: string
 
   // INTERNAL STATE - Not managed by PropertyManager
   // NOTE: _internals provided by TyComponent base class
@@ -405,18 +417,16 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
   }
 
   private getDisplayValue(): string {
-    if (this.shouldFormat()) {
-      let valueToFormat = this._shadowValue as number
-
-      // For percent: divide by 100 (user enters 15, displays as 15%)
-      if (this.type === 'percent') {
-        valueToFormat = valueToFormat / 100
-      }
-
-      return formatNumber(valueToFormat, this.getFormatConfig())
-    }
-
+    if (this.shouldFormat()) return this.formattedValue()!
     return this._shadowValue !== null ? String(this._shadowValue) : ''
+  }
+
+  /** The formatted text for a numeric value, focused or not (event detail). */
+  private formattedValue(): string | null {
+    if (!shouldFormatType(this.type) || typeof this._shadowValue !== 'number') return null
+    // For percent: divide by 100 (user enters 15, displays as 15%)
+    const v = this.type === 'percent' ? this._shadowValue / 100 : this._shadowValue
+    return formatNumber(v, this.getFormatConfig())
   }
 
   // PROPERTY ACCESSORS
@@ -537,7 +547,7 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
     this.dispatchEvent(new CustomEvent('input', {
       detail: {
         value: this._shadowValue,
-        formattedValue: this.shouldFormat() ? this.getDisplayValue() : null,
+        formattedValue: this.formattedValue(),
         rawValue: rawValue,
         originalEvent: originalEvent
       },
@@ -550,7 +560,7 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
     this.dispatchEvent(new CustomEvent('change', {
       detail: {
         value: this._shadowValue,
-        formattedValue: this.shouldFormat() ? this.getDisplayValue() : null,
+        formattedValue: this.formattedValue(),
         rawValue: rawValue,
         originalEvent: originalEvent
       },
@@ -836,6 +846,15 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
 
       this.syncConstraintAttributes(existingInput)
 
+      // type can switch to or from password after the first render
+      const toggle = shadow.querySelector('.password-toggle')
+      if (inputType === 'password' && !toggle) {
+        existingWrapper.insertAdjacentHTML('beforeend', PASSWORD_TOGGLE_HTML)
+        this.setupPasswordToggle()
+      } else if (inputType !== 'password' && toggle) {
+        toggle.remove()
+      }
+
       // a11y: the shadow <label> isn't programmatically linked to this input,
       // so give the control an accessible name directly.
       if (this.label) existingInput.setAttribute('aria-label', this.label)
@@ -844,13 +863,13 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
       // ===== BUG FIX: Dynamic label creation =====
       if (this.label) {
         if (existingLabel) {
-          existingLabel.innerHTML = `${this.label}${this.required ? `<span class="required-icon">${REQUIRED_ICON_SVG}</span>` : ''}`
+          fillFieldLabel(existingLabel as HTMLElement, this.label, this.required)
             ; (existingLabel as HTMLElement).style.display = 'flex'
         } else {
           // Label doesn't exist but we need one - CREATE IT!
           const labelEl = document.createElement('label')
           labelEl.className = 'ty-field-label'
-          labelEl.innerHTML = `${this.label}${this.required ? `<span class="required-icon">${REQUIRED_ICON_SVG}</span>` : ''}`
+          fillFieldLabel(labelEl, this.label, this.required)
 
           // Insert label BEFORE the input-wrapper
           const container = shadow.querySelector('.input-container')
@@ -876,41 +895,33 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
       }
     } else {
 
-      const labelHtml = this.label ? `
-          <label class="ty-field-label">
-            ${this.label}
-            ${this.required ? `<span class="required-icon">${REQUIRED_ICON_SVG}</span>` : ''}
-          </label>
-        ` : ''
-
-      const errorHtml = this.error ? `
-          <div class="error-message">${this.error}</div>
-        ` : ''
-
+      // User text (label, error, value, placeholder, name) goes in as
+      // text/properties below, never through innerHTML
       shadow.innerHTML = `
           <div class="input-container">
-            ${labelHtml}
+            ${this.label ? '<label class="ty-field-label"></label>' : ''}
             <div class="input-wrapper ${classes}">
               <slot name="start"></slot>
               <input
                 type="${inputType}"
-                value="${displayValue}"
-                placeholder="${this.placeholder}"
-                name="${this.name}"
                 ${inputMode ? `inputmode="${inputMode}"` : ''}
               />
               <slot name="end"></slot>
-              ${inputType === 'password' ? `
-              <button class="password-toggle" type="button"
-                      aria-label="Show password" aria-pressed="false">
-                ${EYE_ICON_SVG}
-              </button>` : ''}
+              ${inputType === 'password' ? PASSWORD_TOGGLE_HTML : ''}
             </div>
-            ${errorHtml}
+            ${this.error ? '<div class="error-message"></div>' : ''}
           </div>
         `
 
+      const labelEl = shadow.querySelector('.ty-field-label') as HTMLElement | null
+      if (labelEl) fillFieldLabel(labelEl, this.label, this.required)
+      const errorEl = shadow.querySelector('.error-message')
+      if (errorEl) errorEl.textContent = this.error
+
       const inputEl = shadow.querySelector('input')!
+      inputEl.value = displayValue
+      inputEl.placeholder = this.placeholder
+      inputEl.name = this.name
       inputEl.disabled = this.disabled
       inputEl.required = this.required
       this.syncConstraintAttributes(inputEl)
@@ -922,8 +933,16 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
       this.setupEventListeners()
     }
 
+    this.syncToggleLabel()
+
     // Reflect constraint validation (required, etc.) to the owning <form>.
     this.updateValidity()
+  }
+
+  /** The reveal toggle's name: show-password-label, or hide- while revealed. */
+  private syncToggleLabel(): void {
+    const toggle = this.shadowRoot!.querySelector('.password-toggle')
+    toggle?.setAttribute('aria-label', text(this, TEXTS, toggle.getAttribute('aria-pressed') === 'true' ? 'hide-password-label' : 'show-password-label'))
   }
 
   /**
@@ -951,8 +970,8 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
         inputEl.setSelectionRange(selectionStart, selectionEnd, selectionDirection ?? undefined)
       }
       toggle.innerHTML = reveal ? EYE_OFF_ICON_SVG : EYE_ICON_SVG
-      toggle.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password')
       toggle.setAttribute('aria-pressed', String(reveal))
+      this.syncToggleLabel()
     })
   }
 
@@ -1038,6 +1057,8 @@ export class TyInput extends TyComponent<InputState> implements TyInputElement {
     this.applyValidity(result.flags, result.message, inputEl ?? undefined)
   }
 }
+
+textProperties(TyInput, TEXTS)
 
 if (!customElements.get('ty-input')) {
   customElements.define('ty-input', TyInput)

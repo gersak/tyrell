@@ -305,6 +305,15 @@
                   ["orientation" "string" "\"horizontal\"" "Rail on top (horizontal) or on the left (vertical)."]
                   ["width" "string" "\"100%\"" "Wizard width."]
                   ["height" "string" "Panel height, header excluded. Unset: panels size to the tallest step."]
+                  "ty-wizard text"
+                  ["steps-label" "string" "\"Steps\"" "Name of the step rail."]
+                  ["step-count-label" "string" "\"Step {n} of {total}\"" "Compact header count."]
+                  ["untitled-step-label" "string" "\"Step {n}\"" "Label of a step with no label."]
+                  ["step-sr-label" "string" "\", step {n} of {total}, {state}\"" "Screen-reader text right after each step label, separator included; {state} is one of the four below."]
+                  ["step-completed-label" "string" "\"completed\"" "{state} of a finished step."]
+                  ["step-current-label" "string" "\"current\"" "{state} of the active step."]
+                  ["step-pending-label" "string" "\"not started\"" "{state} of a step not reached yet."]
+                  ["step-error-label" "string" "\"has an error\"" "{state} of a step with status=\"error\"."]
                   "ty-step"
                   ["id" "string" "Required. What active and completed refer to."]
                   ["label" "string" "Indicator label."]

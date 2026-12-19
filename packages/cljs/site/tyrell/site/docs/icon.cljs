@@ -122,14 +122,27 @@ size=\"12 | 16 | 20 | 24 | 32 | 48 | 64\""}
       [:div.flex.flex-wrap.items-center.gap-6
        [:span.flex.items-center.gap-2.text-sm.ty-text [:ty-icon.ty-text-primary {:name "loader" :spin ""}] "Syncing"]
        [:span.flex.items-center.gap-2.text-sm.ty-text [:ty-icon.ty-text-success {:name "circle" :pulse "" :size "sm"}] "Live"]
-       [:span.flex.items-center.gap-2.text-sm.ty-text [:ty-icon.ty-text-danger {:name "circle" :pulse "" :tempo "fast" :size "sm"}] "Recording"]])))
+       [:span.flex.items-center.gap-2.text-sm.ty-text [:ty-icon.ty-text-danger {:name "circle" :pulse "" :tempo "fast" :size "sm"}] "Recording"]])
+
+     (example
+      {:title "Right-to-left"
+       :span 6
+       :description [:span [:code "flip-rtl"] " mirrors the glyph when the icon sits in a right-to-left context. Use it on icons that point along the text: arrows, send, log out."]
+       :code "<div dir=\"rtl\">
+  <ty-icon name=\"arrow-right\" flip-rtl></ty-icon>
+</div>"}
+      [:div.flex.flex-wrap.items-center.gap-6.text-sm.ty-text
+       [:span.flex.items-center.gap-2 [:ty-icon {:name "arrow-right"}] "ltr"]
+       [:span.flex.items-center.gap-2 {:dir "rtl"} [:ty-icon {:name "arrow-right" :flip-rtl ""}] "rtl, flip-rtl"]
+       [:span.flex.items-center.gap-2 {:dir "rtl"} [:ty-icon {:name "arrow-right"}] "rtl"]])))
 
    (api-section
     {:attributes [["name" "string" "Registered icon name. Ignored when an <svg> is slotted."]
                   ["size" "string" "xs, sm, md, lg, xl, 2xl (em-based) or 12–96 (px). Default: 1em."]
                   ["spin" "boolean" "false" "Rotate continuously."]
                   ["pulse" "boolean" "false" "Fade in and out."]
-                  ["tempo" "string" "slow or fast for spin and pulse."]]
+                  ["tempo" "string" "slow or fast for spin and pulse."]
+                  ["flip-rtl" "boolean" "false" "Mirror the glyph in a right-to-left context."]]
      :properties [["registerIcons(map)" "Record<string, string> => void" "Add SVG strings to the registry. CDN: window.tyIcons.register."]
                   ["hasIcon(name) / getIconNames()" "" "Look up the registry. CDN: window.tyIcons.has / list."]
                   ["icons/register! (ClojureScript)" "{keyword svg}" "Same registry from tyrell.icons."]]

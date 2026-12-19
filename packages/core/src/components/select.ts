@@ -28,7 +28,9 @@ import {
   CustomScrollbar,
   isCustomScrollbarEnabled,
 } from "../utils/custom-scrollbar.js";
-import { REQUIRED_ICON_SVG } from "../utils/icons.js";
+import { fillFieldLabel } from "../utils/icons.js";
+import { escapeHtml } from "../utils/escape.js";
+import { text, textConfig, textProperties } from "../utils/text.js";
 import { nativeMessage, withValidator, type Validator } from "../utils/validity.js";
 
 /** Ids for labels, listboxes and the scroll lock. */
@@ -39,6 +41,14 @@ let selectCount = 0;
  * caps at 16rem, about seven rows, so this is where the list starts scrolling.
  */
 const SEARCH_AUTO_THRESHOLD = 7;
+
+/** Built-in text; each key is an attribute that replaces it. {name}: the option's label. */
+const TEXTS = {
+  "loading-label": "Searching…",
+  "clear-label": "Clear selection",
+  "close-label": "Close",
+  "remove-label": "Remove {name}",
+};
 
 const TABBABLE =
   'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -208,6 +218,12 @@ export class TySelect extends TyComponent<SelectState> {
       visual: true,
       default: "",
     },
+    // Search box placeholder; empty keeps the built-in English one
+    searchPlaceholder: {
+      type: "string" as const,
+      visual: true,
+      default: "",
+    },
     disabled: {
       type: "boolean" as const,
       visual: true,
@@ -329,6 +345,7 @@ export class TySelect extends TyComponent<SelectState> {
       visual: true,
       default: "No options available",
     },
+    ...textConfig(TEXTS),
     loading: {
       type: "boolean" as const,
       visual: true,
@@ -686,6 +703,8 @@ export class TySelect extends TyComponent<SelectState> {
     // the uncapped content height, which made "fits below?" always false.
     // 440px ≈ options max-height (24rem) + search header.
     const MAX_POPUP_ESTIMATE = 440;
+    // Measure the natural height: drop the previous clamp first
+    dialog.style.removeProperty("--ty-dropdown-options-max");
     const dialogRect = dialog.getBoundingClientRect();
     const estimatedHeight = Math.min(
       dialogRect.height || 200,
@@ -710,6 +729,7 @@ export class TySelect extends TyComponent<SelectState> {
       popupWidth,
       popupHeight: estimatedHeight,
       align: anchored.align,
+      rtl: getComputedStyle(this).direction === "rtl",
       side: anchored.side,
       gap: 8, // unified trigger→popup offset (select/date-picker/popup)
     });
@@ -725,6 +745,14 @@ export class TySelect extends TyComponent<SelectState> {
     dialog.style.setProperty("--ty-dropdown-y", `${y}px`);
     dialog.style.setProperty("--ty-dropdown-width", `${width}px`);
     dialog.style.setProperty("--ty-dropdown-padding", `${wrapPadding}px`);
+
+    // Fits neither side: shrink the list to the room on the chosen side
+    // (the box may exceed it by the transparent wrap).
+    const excess = dialog.offsetHeight - (pos.maxHeight + wrapPadding + wrapPadding);
+    const options = shadow.querySelector(".dropdown-options") as HTMLElement | null;
+    if (excess > 0 && options) {
+      dialog.style.setProperty("--ty-dropdown-options-max", `${Math.max(0, options.offsetHeight - excess)}px`);
+    }
 
     dialog.classList.toggle("position-below", positionBelow);
     dialog.classList.toggle("position-above", !positionBelow);
@@ -1051,11 +1079,19 @@ export class TySelect extends TyComponent<SelectState> {
     const queryLower = query.toLowerCase();
     const allTags = this.getTagElements().map((el) => this.getTagData(el));
 
-    // Dedup: typed text exactly matches an existing option (by value or
-    // display text) — select it instead of minting a duplicate.
+    const rawLabel = query;
+    // Commas are stripped: value is a comma-joined list.
+    const defaultValue = (
+      this.createTransform === "slug" ? slugify(rawLabel) : rawLabel
+    ).replace(/,/g, "");
+    const valueLower = defaultValue.toLowerCase();
+
+    // Dedup: typed text exactly matches an existing option (by value, the value
+    // it would get, or display text) — select it instead of minting a duplicate.
     const existing = allTags.find(
       (t) =>
         t.value.toLowerCase() === queryLower ||
+        (valueLower !== "" && t.value.toLowerCase() === valueLower) ||
         t.text.toLowerCase() === queryLower,
     );
     if (existing) {
@@ -1063,9 +1099,6 @@ export class TySelect extends TyComponent<SelectState> {
       return true;
     }
 
-    const rawLabel = query;
-    const defaultValue =
-      this.createTransform === "slug" ? slugify(rawLabel) : rawLabel;
     if (!defaultValue) return true; // slugified to nothing — handled no-op
 
     const detail: CreateEventDetail = { value: defaultValue, label: rawLabel };
@@ -1078,7 +1111,15 @@ export class TySelect extends TyComponent<SelectState> {
     this.dispatchEvent(event);
     if (event.defaultPrevented) return true; // consumer takes over entirely
 
-    const finalValue = detail.value;
+    const finalValue = String(detail.value ?? "").replace(/,/g, "");
+    if (!finalValue) return true;
+
+    // The listener may have picked a value that already exists.
+    const taken = allTags.find((t) => t.value === finalValue);
+    if (taken) {
+      this.selectByTag(taken.element);
+      return true;
+    }
     const option = document.createElement("ty-option");
     option.setAttribute("value", finalValue);
     option.textContent = rawLabel;
@@ -1353,6 +1394,12 @@ export class TySelect extends TyComponent<SelectState> {
 
   // RENDERING
 
+  /** Separator for joined labels: the Arabic comma in Arabic-script languages. */
+  private listSeparator(): string {
+    const lang = this.closest("[lang]")?.getAttribute("lang") ?? "";
+    return /^(ar|fa|ur|ps|ckb)\b/i.test(lang) ? "، " : ", ";
+  }
+
   /** One sync of everything the state shows; idempotent. */
   protected render(): void {
     if (!this.shadowRoot!.querySelector(".select-container")) this.build();
@@ -1360,6 +1407,7 @@ export class TySelect extends TyComponent<SelectState> {
     this.syncTrigger();
     if (this._state.open) this.refreshOpenList();
     this.updateSearchVisibility();
+    this.syncTexts();
     this.applyLoadingState();
     this.syncFieldChrome();
     this.syncTriggerSlot();
@@ -1404,7 +1452,7 @@ export class TySelect extends TyComponent<SelectState> {
         label.id = labelId;
         container.prepend(label);
       }
-      label.innerHTML = `${labelText}${required ? `<span class="required-icon">${REQUIRED_ICON_SVG}</span>` : ""}`;
+      fillFieldLabel(label, labelText, required);
     } else {
       label?.remove();
     }
@@ -1629,7 +1677,7 @@ export class TySelect extends TyComponent<SelectState> {
       <div class="dropdown-loading" aria-hidden="true">
         <slot name="loading">
           <span class="dropdown-loading-spinner"></span>
-          <span class="dropdown-loading-text">Searching…</span>
+          <span class="dropdown-loading-text"></span>
         </slot>
       </div>`;
 
@@ -1637,7 +1685,7 @@ export class TySelect extends TyComponent<SelectState> {
       <dialog class="dropdown-dialog">
         <div class="dropdown-header">
           <div class="dropdown-search-icon" aria-hidden="true">${SEARCH_ICON_SVG}</div>
-          <input class="dropdown-search-input" type="text" placeholder="Search..." />
+          <input class="dropdown-search-input" type="text" />
           <div class="dropdown-search-chevron">${CHEVRON_DOWN_SVG}</div>
         </div>
         <div class="dropdown-options-wrapper">
@@ -1653,12 +1701,11 @@ export class TySelect extends TyComponent<SelectState> {
       <dialog class="mobile-dialog">
         <div class="mobile-dialog-content">
           <div class="mobile-search-header">
-            ${label ? `<span class="mobile-header-label">${label}</span>` : ""}
+            ${label ? `<span class="mobile-header-label">${escapeHtml(label)}</span>` : ""}
             <div class="mobile-header-content">
               <div class="dropdown-search-icon" aria-hidden="true">${SEARCH_ICON_SVG}</div>
-              <input class="mobile-search-input" type="text"
-                     placeholder="${label ? `Search ${label}...` : "Search..."}" autofocus />
-              <button class="mobile-close-button" type="button" aria-label="Close">${CLEAR_ICON_SVG}</button>
+              <input class="mobile-search-input" type="text" autofocus />
+              <button class="mobile-close-button" type="button">${CLEAR_ICON_SVG}</button>
             </div>
           </div>
           <div class="mobile-body" data-expanded="available">
@@ -1700,7 +1747,7 @@ export class TySelect extends TyComponent<SelectState> {
               <span class="dropdown-placeholder"></span>
               <span class="select-count" hidden></span>
               <slot name="end"></slot>
-              <button class="select-clear" type="button" aria-label="Clear selection" hidden>
+              <button class="select-clear" type="button" hidden>
                 ${CLEAR_ICON_SVG}
               </button>
               <div class="dropdown-chevron">${CHEVRON_DOWN_SVG}</div>
@@ -1849,7 +1896,7 @@ export class TySelect extends TyComponent<SelectState> {
       chip.type = "button";
       chip.className = "mobile-selected-chip";
       chip.dataset.value = value;
-      chip.setAttribute("aria-label", `Remove ${label}`);
+      chip.setAttribute("aria-label", text(this, TEXTS, "remove-label", { name: label }));
       chip.innerHTML = `<span class="chip-label"></span>${CLEAR_ICON_SVG}`;
       (chip.querySelector(".chip-label") as HTMLElement).textContent = label;
       chip.addEventListener("click", (e) => {
@@ -1873,9 +1920,23 @@ export class TySelect extends TyComponent<SelectState> {
     return this.getTagElements().length > SEARCH_AUTO_THRESHOLD;
   }
 
+  /** Built-in text from its attributes (loading-label, clear-label, close-label). */
+  private syncTexts(): void {
+    const shadow = this.shadowRoot!;
+    const loading = shadow.querySelector(".dropdown-loading-text");
+    if (loading) loading.textContent = text(this, TEXTS, "loading-label");
+    shadow.querySelector(".select-clear")?.setAttribute("aria-label", text(this, TEXTS, "clear-label"));
+    shadow.querySelector(".mobile-close-button")?.setAttribute("aria-label", text(this, TEXTS, "close-label"));
+  }
+
   /** Toggle the search row (desktop header / mobile input) per shouldShowSearch. */
   private updateSearchVisibility(): void {
     const shadow = this.shadowRoot!;
+    const custom = this.getProperty("searchPlaceholder");
+    const desktopInput = shadow.querySelector(".dropdown-search-input") as HTMLInputElement | null;
+    if (desktopInput) desktopInput.placeholder = custom || "Search...";
+    const mobileInput = shadow.querySelector(".mobile-search-input") as HTMLInputElement | null;
+    if (mobileInput) mobileInput.placeholder = custom || (this.label ? `Search ${this.label}...` : "Search...");
     const show = this.shouldShowSearch();
     const header = shadow.querySelector(".dropdown-header") as HTMLElement | null;
     if (header) header.hidden = !show;
@@ -1912,7 +1973,7 @@ export class TySelect extends TyComponent<SelectState> {
     const text =
       this._state.open || count === 0 || (this.multiple && this.compact)
         ? null
-        : this.getSelectedItems(values).map((i) => i.label).join(", ");
+        : this.getSelectedItems(values).map((i) => i.label).join(this.listSeparator());
     textEl.textContent = text ?? this.placeholder;
     textEl.classList.toggle("placeholder-shown", text === null);
   }
@@ -1977,6 +2038,19 @@ export class TySelect extends TyComponent<SelectState> {
 
   get placeholder(): string {
     return this.getProperty("placeholder");
+  }
+
+  declare loadingLabel: string;
+  declare clearLabel: string;
+  declare closeLabel: string;
+  declare removeLabel: string;
+
+  get searchPlaceholder(): string {
+    return this.getProperty("searchPlaceholder");
+  }
+
+  set searchPlaceholder(value: string) {
+    this.setProperty("searchPlaceholder", value);
   }
 
   set placeholder(val: string) {
@@ -2125,6 +2199,8 @@ export class TySelect extends TyComponent<SelectState> {
     return this._internals.form;
   }
 }
+
+textProperties(TySelect, TEXTS);
 
 if (!customElements.get("ty-select")) {
   customElements.define("ty-select", TySelect);

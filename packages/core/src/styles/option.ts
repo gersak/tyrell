@@ -73,7 +73,7 @@ export const optionStyles = `
   flex-shrink: 0;
   width: 14px;
   height: 14px;
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--ty-color-primary);
 }
 
@@ -85,7 +85,8 @@ export const optionStyles = `
   display: none;
 }
 
-.option-content[selected]:hover {
+.option-content[selected]:hover,
+.option-content[selected][highlighted] {
   background: var(--ty-bg-neutral-soft);
 }
 

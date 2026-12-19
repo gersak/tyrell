@@ -82,6 +82,10 @@ ${fieldSizeVars}
 
 .dropdown-dialog {
   position: fixed;
+  /* The UA dialog/popover rule sets inset-inline-end: 0, which is right: 0 in RTL
+     and would win over left. Position from top/left only. */
+  right: auto;
+  bottom: auto;
   width: var(--ty-dropdown-width, 200px);
   max-width: 100vw;
   margin: 0;
@@ -209,7 +213,7 @@ ${fieldSizeVars}
   font-weight: var(--ty-font-normal);
   min-height: var(--ty-size-md);
   padding: var(--ty-spacing-2) var(--ty-spacing-3);
-  padding-right: calc(var(--ty-spacing-3) + 1rem + var(--ty-spacing-2));
+  padding-inline-end: calc(var(--ty-spacing-3) + 1rem + var(--ty-spacing-2));
   transition: var(--ty-transition-all);
   outline: none;
 }
@@ -233,7 +237,7 @@ ${fieldSizeVars}
 .dropdown-search-chevron {
   position: absolute;
   top: 50%;
-  right: var(--ty-spacing-3);
+  inset-inline-end: var(--ty-spacing-3);
   transform: translateY(-50%);
   width: 1rem;
   height: 1rem;
@@ -257,7 +261,8 @@ ${fieldSizeVars}
   flex-wrap: wrap;
   gap: 0.25rem;
   align-items: center;
-  padding: 0 2.5rem 0 0.75rem;
+  padding-block: 0;
+  padding-inline: 0.75rem 2.5rem;
   transition: var(--ty-transition-all), opacity 0.2s ease;
   outline: none;
   background: var(--ty-input-bg);
@@ -281,7 +286,8 @@ ${fieldSizeVars}
    field height. */
 .select-stub {
   min-height: var(--ty-field-height);
-  padding: 0 2.5rem 0 var(--ty-field-pad-x);
+  padding-block: 0;
+  padding-inline: var(--ty-field-pad-x) 2.5rem;
 }
 
 .select-stub:hover {
@@ -355,7 +361,7 @@ ${fieldSizeVars}
   letter-spacing: var(--ty-tracking-xs);
   color: var(--ty-color-danger);
   margin-top: 4px;
-  padding-left: var(--ty-field-outer-pad-x);
+  padding-inline-start: var(--ty-field-outer-pad-x);
   contain: inline-size;
 }
 
@@ -369,7 +375,7 @@ ${fieldSizeVars}
   width: max(100%, 20em);
 }
 :host([has-trigger]) .error-message {
-  padding-left: 0;
+  padding-inline-start: 0;
 }
 
 /* Border, hover and open/focus ring: the danger accent errorLook sets.
@@ -381,7 +387,7 @@ ${fieldSizeVars}
 .dropdown-chevron {
   position: absolute;
   top: 50%;
-  right: var(--ty-spacing-3);
+  inset-inline-end: var(--ty-spacing-3);
   transform: translateY(-50%);
   width: 1rem;
   height: 1rem;
@@ -428,7 +434,7 @@ ${fieldSizeVars}
   background: var(--ty-surface-floating);
   border: 1px solid var(--ty-floating-border);
   border-radius: var(--ty-radius-lg);
-  max-height: 16rem;
+  max-height: min(16rem, var(--ty-dropdown-options-max, 16rem));
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
@@ -496,7 +502,7 @@ ${fieldSizeVars}
   font-weight: var(--ty-font-medium);
   color: var(--ty-label-color);
   margin-bottom: var(--ty-field-label-gap);
-  padding-left: var(--ty-field-outer-pad-x);
+  padding-inline-start: var(--ty-field-outer-pad-x);
   display: flex;
   align-items: center;
 }
@@ -508,7 +514,7 @@ ${fieldSizeVars}
   width: 12px;
   height: 12px;
   vertical-align: middle;
-  margin-left: 4px;
+  margin-inline-start: 4px;
 }
 
 .required-icon svg {
@@ -616,7 +622,7 @@ ${fieldSizeVars}
 .dropdown-mode-mobile .mobile-header-label {
   position: absolute;
   bottom: 100%;
-  left: 2px;
+  inset-inline-start: 2px;
   margin-bottom: 8px; /* was 4px — too tight against the search row */
   font-size: var(--ty-font-base); /* was --ty-font-lg — read as oversized/heavy paired with 700 */
   line-height: var(--ty-leading-base);
@@ -746,7 +752,7 @@ ${fieldSizeVars}
 .dropdown-mode-mobile .section-header .section-count {
   font-weight: 500;
   color: var(--ty-text-faint);
-  margin-left: 0.25rem;
+  margin-inline-start: 0.25rem;
 }
 
 /* The two sections are an accordion: exactly one is open, the other is its
@@ -826,7 +832,7 @@ ${fieldSizeVars}
   border: none;
   background: transparent;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -860,7 +866,8 @@ ${fieldSizeVars}
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.25rem 0.5rem 0.25rem 0.625rem;
+  padding-block: 0.25rem;
+  padding-inline: 0.625rem 0.5rem;
   border: 1px solid var(--ty-border);
   border-radius: 9999px;
   background: var(--ty-surface-content);

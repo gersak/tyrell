@@ -52,7 +52,8 @@ ${fieldSizeVars}
 :host {
   display: block;
   width: auto;
-  min-width: 200px;
+  /* 200px, but never wider than a narrower container */
+  min-width: min(200px, 100%);
   font-family: inherit;
 
   /* Theming tokens — date-picker stub. Thin shim over --ty-input-*: override
@@ -99,7 +100,7 @@ ${fieldSizeVars}
   font-weight: var(--ty-font-medium);
   color: var(--ty-label-color);
   margin-bottom: var(--ty-field-label-gap);
-  padding-left: var(--ty-field-outer-pad-x);
+  padding-inline-start: var(--ty-field-outer-pad-x);
   display: flex;
   align-items: center;
 }
@@ -111,7 +112,7 @@ ${fieldSizeVars}
   width: 12px;
   height: 12px;
   vertical-align: middle;
-  margin-left: 4px;
+  margin-inline-start: 4px;
 }
 
 .dropdown-wrapper {
@@ -125,7 +126,7 @@ ${fieldSizeVars}
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin-right: 0.5rem;
+  margin-inline-end: 0.5rem;
   color: var(--ty-text-soft);
 }
 
@@ -151,9 +152,14 @@ ${fieldSizeVars}
   line-height: var(--ty-field-leading);
   min-height: var(--ty-field-height);
   padding: 0 var(--ty-field-pad-x);
-  padding-right: calc(var(--ty-field-pad-x) + 1rem + var(--ty-field-pad-x));
+  padding-inline-end: calc(var(--ty-field-pad-x) + 1rem + var(--ty-field-pad-x));
   transition: var(--ty-transition-all), opacity 0.2s ease;
   outline: none;
+}
+
+/* Room for the clear button too, so the text ellipsizes before it */
+.date-picker-stub:has(.stub-clear) {
+  padding-inline-end: calc(var(--ty-field-pad-x) + 2rem + var(--ty-spacing-1) + var(--ty-field-pad-x));
 }
 
 .date-picker-stub:hover:not([disabled]):not(.open) {
@@ -183,7 +189,7 @@ ${FLAVORS.filter((f) => f !== "neutral").map((f) => datePickerFlavor(f, undefine
   letter-spacing: var(--ty-tracking-xs);
   color: var(--ty-color-danger);
   margin-top: 4px;
-  padding-left: var(--ty-field-outer-pad-x);
+  padding-inline-start: var(--ty-field-outer-pad-x);
 }
 
 /* Border, hover, focus ring and icon: the danger accent errorLook sets.
@@ -194,12 +200,21 @@ ${FLAVORS.filter((f) => f !== "neutral").map((f) => datePickerFlavor(f, undefine
 
 .stub-text {
   flex: 1;
+  min-width: 0;
+  /* Direction from the text itself: an English placeholder keeps its
+     ellipsis at the end in RTL */
+  unicode-bidi: plaintext;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   user-select: none;
   color: inherit;
   pointer-events: none;
+}
+
+/* plaintext would align LTR text left; keep it on the field's start edge */
+:host(:dir(rtl)) .stub-text {
+  text-align: right;
 }
 
 .stub-text.placeholder {
@@ -211,7 +226,7 @@ ${FLAVORS.filter((f) => f !== "neutral").map((f) => datePickerFlavor(f, undefine
   align-items: center;
   gap: var(--ty-spacing-1);
   position: absolute;
-  right: var(--ty-spacing-3);
+  inset-inline-end: var(--ty-spacing-3);
   top: 50%;
   transform: translateY(-50%);
   height: 1rem;
@@ -266,6 +281,10 @@ ${FLAVORS.filter((f) => f !== "neutral").map((f) => datePickerFlavor(f, undefine
 /* Calendar dialog (showModal positioning system) */
 .calendar-dialog {
   position: fixed;
+  /* The UA dialog/popover rule sets inset-inline-end: 0, which is right: 0 in RTL
+     and would win over left. Position from top/left only. */
+  right: auto;
+  bottom: auto;
   flex-direction: column;
   max-width: 90vw;
   margin: 0;
@@ -399,6 +418,8 @@ ${FLAVORS.filter((f) => f !== "neutral").map((f) => datePickerFlavor(f, undefine
 }
 
 .time-fields {
+  /* Clock times read HH : MM in RTL locales too */
+  direction: ltr;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -450,6 +471,8 @@ ${FLAVORS.filter((f) => f !== "neutral").map((f) => datePickerFlavor(f, undefine
 }
 
 .time-summary-iso {
+  direction: ltr;
+  unicode-bidi: isolate;
   font-family: var(--ty-font-mono, ui-monospace, SFMono-Regular, monospace);
   color: var(--ty-calendar-time-placeholder-color);
 }

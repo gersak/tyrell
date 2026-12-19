@@ -40,6 +40,16 @@ describe('ty-copy', () => {
     await nextFrame();
     expect(el.value).to.equal('hello');
   });
+
+  it('shows label as text, not parsed HTML', async () => {
+    const el = (await fixture(html`<ty-copy value="x" label='<img src=x onerror="window.__copyXss=1">Key' required></ty-copy>`)) as any;
+    await nextFrame();
+    const label = el.shadowRoot.querySelector('label');
+    expect(label.querySelector('img')).to.equal(null);
+    expect(label.textContent).to.contain('<img src=x');
+    expect(label.querySelector('.required-icon')).to.exist;
+    expect((window as any).__copyXss).to.equal(undefined);
+  });
 });
 
 describe('ty-copy flavor', () => {
