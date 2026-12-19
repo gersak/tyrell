@@ -74,6 +74,25 @@ test('starters cover the components', () => {
   expect(PUBLIC.filter((n) => !all.has(n)), 'no starter shows').toEqual([])
 })
 
+// The viewer already has its own bar: the "All starters" pill belongs to a page opened on its own.
+// (Its inline display:flex once overrode `hidden`, so a click in the preview loaded the gallery inside the preview frame.)
+for (const t of (templates as { id: string; path: string }[])) {
+  test(`starter ${t.id}: the gallery pill shows on its own, not inside the viewer`, async ({ page }) => {
+    await page.route('**/npm/tyrell-components@*/**', (route) => route.fulfill({ path: path.join(PKG, new URL(route.request().url()).pathname.replace(/^\/npm\/tyrell-components@[^/]+\//, '')) }))
+    await page.route('**/templates/**', (route) => {
+      const file = path.join(ROOT, new URL(route.request().url()).pathname.replace(/^\/templates\//, ''))
+      if (!file.startsWith(ROOT) || !fs.existsSync(file)) return route.fulfill({ status: 404 })
+      route.fulfill({ path: file, contentType: TYPES[path.extname(file)] })
+    })
+    await page.goto(`/templates/view.html?t=${t.id}`)
+    const frame = page.frameLocator('#frame')
+    await expect(frame.locator('body')).toBeAttached()
+    await expect(frame.locator('#gallery-link')).toBeHidden()
+    await page.goto(`/templates/${t.path}`)
+    await expect(page.locator('#gallery-link')).toBeVisible()
+  })
+}
+
 // An id is used once per page, also after the page's script has run (a ty-tab id repeated on the element inside it broke Ledger's checks once).
 for (const t of (templates as { id: string }[])) {
   test(`starter ${t.id}: every id is unique`, async ({ page }) => {

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Templates: the "All starters" pill no longer shows inside the viewer's preview (its inline `display` overrode `hidden`), so a click there can't load the gallery inside the preview and give a double header.
+
 ## [1.0.0-rc.29] - 2026-12-19
 
 ### Fixed

@@ -1500,10 +1500,11 @@
       }
     </script>
     <!-- Gallery link, only when the page is opened on its own (not inside the gallery viewer). Delete it in your app. -->
-    <a href="../index.html" id="gallery-link" hidden
+    <a href="../index.html" id="gallery-link" target="_top" hidden
        style="position: fixed; left: 50%; bottom: 16px; z-index: 50; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font: 550 12px/16px system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0; text-decoration: none; color: var(--ty-text); background: var(--ty-surface-floating); border: 1px solid var(--ty-floating-border); box-shadow: var(--ty-shadow-lg)">
       <ty-icon name="arrow-left" size="sm"></ty-icon> All starters
     </a>
+    <style>#gallery-link[hidden] { display: none !important; }</style>
     <script>
       if (window === window.top) document.getElementById("gallery-link").hidden = false;
     </script>
