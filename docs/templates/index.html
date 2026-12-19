@@ -103,6 +103,26 @@
         padding-top: 40px;
       }
 
+      [hidden] { display: none !important; }
+
+      .finder {
+        display: grid;
+        gap: 12px;
+        padding-top: 32px;
+      }
+
+      .finder ty-input { max-width: 420px; }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .chips ty-tag { cursor: pointer; }
+
+      .none { color: var(--ty-text-soft); padding: 24px 0; }
+
       .section-head {
         display: flex;
         align-items: baseline;
@@ -150,16 +170,16 @@
         background: var(--ty-surface-canvas);
       }
 
-      .preview iframe {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 1440px;
-        height: 900px;
-        border: 0;
-        transform-origin: 0 0;
-        pointer-events: none;
+      .preview img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
       }
+
+      /* Both themes are in the page; the theme class picks one. */
+      html.dark .thumb-light,
+      html:not(.dark) .thumb-dark { display: none; }
 
       .meta {
         display: grid;
@@ -264,7 +284,14 @@
         <p>Starting layouts that use Tyrell components. Each one is a single HTML file: the components for every control, and plain CSS for cards, tables, menus and accordions. Read them, point your agent at them, and build your own the same way.</p>
       </div>
 
-      <section aria-labelledby="official">
+      <div class="finder">
+        <ty-input type="search" id="q" size="md" placeholder="Search by name, tag, component or pattern" aria-label="Search starters">
+          <ty-icon slot="start" name="search" size="sm"></ty-icon>
+        </ty-input>
+        <div class="tags" id="tags" role="group" aria-label="Filter by tag"></div>
+      </div>
+
+      <section aria-labelledby="official" id="official-section">
         <div class="section-head">
           <h2 id="official">Official</h2>
           <p>Maintained with Tyrell and updated each release.</p>
@@ -272,7 +299,9 @@
         <div class="gallery" id="official-list"></div>
       </section>
 
-      <section aria-labelledby="community">
+      <p class="none" id="none" hidden>No starter matches. Clear the search or a tag.</p>
+
+      <section aria-labelledby="community" id="community-section">
         <div class="section-head">
           <h2 id="community">Community</h2>
           <p>Shared by people building with Tyrell.</p>
@@ -321,7 +350,10 @@ https://github.com/gersak/tyrell/blob/master/packages/cljs/public/templates/ledg
 
     <template id="card">
       <a class="card">
-        <div class="preview"><iframe loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+        <div class="preview">
+          <img class="thumb-light" width="960" height="600" loading="lazy" decoding="async" alt="" />
+          <img class="thumb-dark" width="960" height="600" loading="lazy" decoding="async" alt="" />
+        </div>
         <div class="meta">
           <h3><span data-name></span> <small data-author></small></h3>
           <p data-description></p>
@@ -337,14 +369,8 @@ https://github.com/gersak/tyrell/blob/master/packages/cljs/public/templates/ledg
       themeButton.addEventListener("click", () => {
         localStorage.setItem("theme", root.classList.toggle("dark") ? "dark" : "light");
         syncIcon();
-        document.querySelectorAll(".preview iframe").forEach((f) => f.contentDocument?.documentElement.classList.toggle("dark", root.classList.contains("dark")));
       });
       syncIcon();
-
-      // Scale the 1440px-wide previews to their card.
-      const fit = new ResizeObserver((entries) => {
-        for (const { target, contentRect } of entries) target.querySelector("iframe").style.transform = `scale(${contentRect.width / 1440})`;
-      });
 
       const { templates } = await (await fetch("templates.json")).json();
       const card = document.getElementById("card");
@@ -352,28 +378,87 @@ https://github.com/gersak/tyrell/blob/master/packages/cljs/public/templates/ledg
         const node = card.content.cloneNode(true);
         const link = node.querySelector("a");
         link.href = `view.html?t=${encodeURIComponent(t.id)}`;
-        const frame = node.querySelector("iframe");
-        frame.src = t.path;
-        frame.title = `${t.name} preview`;
-        // Chromium paints backdrop-filter wrong inside a scaled iframe: turn it off in previews only.
-        frame.addEventListener("load", () => {
-          const style = frame.contentDocument.createElement("style");
-          style.textContent = "* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }";
-          frame.contentDocument.head.append(style);
-        });
+        // Stills made by `npm run thumbs` in packages/core: nine live pages made this one sluggish.
+        for (const theme of ["light", "dark"]) {
+          const img = node.querySelector(`.thumb-${theme}`);
+          img.src = `thumbs/${t.id}-${theme}.webp`;
+          img.addEventListener("error", () => img.remove());
+        }
+        link.setAttribute("aria-label", `${t.name}: open the starter`);
         node.querySelector("[data-name]").textContent = t.name;
         node.querySelector("[data-author]").textContent = t.official ? "" : `by ${t.author}`;
         node.querySelector("[data-description]").textContent = t.description;
         for (const tag of t.tags ?? []) {
           const chip = document.createElement("ty-tag");
           chip.setAttribute("size", "sm");
+          chip.dataset.tag = tag;
           chip.textContent = tag;
           node.querySelector(".chips").append(chip);
         }
-        fit.observe(node.querySelector(".preview"));
+        // What the search looks through: everything a visitor or an agent would name a starter by.
+        link.dataset.find = [t.name, t.description, t.author, ...(t.tags ?? []), ...(t.components ?? []), ...(t.patterns ?? [])].join(" ").toLowerCase();
+        link.dataset.tags = JSON.stringify(t.tags ?? []);
         document.getElementById(t.official ? "official-list" : "community-list").append(node);
       }
-      document.getElementById("community-empty").hidden = templates.some((t) => !t.official);
+
+      // Search and tag filters. State lives in the URL (?q=…&tag=…) so a filtered view can be shared.
+      const q = document.getElementById("q");
+      const tagBar = document.getElementById("tags");
+      const params = new URLSearchParams(location.search);
+      const active = new Set(params.getAll("tag"));
+      q.value = params.get("q") ?? "";
+
+      // Most used first; a tag only one starter has is still worth a button once there are many.
+      const counts = new Map();
+      for (const t of templates) for (const tag of t.tags ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+      for (const [tag, n] of [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
+        const b = document.createElement("ty-button");
+        b.setAttribute("size", "sm");
+        b.setAttribute("appearance", "outlined");
+        b.setAttribute("pill", "");
+        b.dataset.tag = tag;
+        b.textContent = tag;
+        tagBar.append(b);
+      }
+
+      const cards = [...document.querySelectorAll("a.card[data-find]")];
+      const apply = () => {
+        const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+        let shown = 0;
+        for (const c of cards) {
+          const tags = JSON.parse(c.dataset.tags);
+          const ok = words.every((w) => c.dataset.find.includes(w)) && [...active].every((t) => tags.includes(t));
+          c.hidden = !ok;
+          shown += ok;
+        }
+        for (const b of tagBar.children) {
+          b.setAttribute("aria-pressed", active.has(b.dataset.tag));
+          b.setAttribute("flavor", active.has(b.dataset.tag) ? "primary" : "neutral");
+        }
+        const filtering = words.length || active.size;
+        for (const id of ["official", "community"]) {
+          const list = document.getElementById(`${id}-list`);
+          document.getElementById(`${id}-section`).hidden = !!filtering && ![...list.children].some((c) => !c.hidden);
+        }
+        // The invitation to share only belongs to the unfiltered page.
+        document.getElementById("community-empty").hidden = !!filtering || templates.some((t) => !t.official);
+        document.getElementById("none").hidden = !!shown;
+        const next = new URLSearchParams();
+        if (q.value.trim()) next.set("q", q.value.trim());
+        active.forEach((t) => next.append("tag", t));
+        history.replaceState(null, "", next.size ? `?${next}` : location.pathname);
+      };
+      const toggle = (tag) => { active.has(tag) ? active.delete(tag) : active.add(tag); apply(); };
+      q.addEventListener("input", apply);
+      tagBar.addEventListener("click", (e) => { const b = e.target.closest("[data-tag]"); if (b) toggle(b.dataset.tag); });
+      // A chip on a card filters instead of opening the starter.
+      document.addEventListener("click", (e) => {
+        const chip = e.target.closest(".chips [data-tag]");
+        if (!chip) return;
+        e.preventDefault();
+        toggle(chip.dataset.tag);
+      });
+      apply();
     </script>
   </body>
 </html>

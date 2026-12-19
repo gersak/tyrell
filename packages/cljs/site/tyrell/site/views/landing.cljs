@@ -112,6 +112,15 @@
              :tabindex (when-not live? "-1")
              :aria-hidden (when-not live? "true")}]])
 
+(defn- starter-still
+  "A starter as its pre-rendered thumbnail (templates/thumbs), for the hero."
+  [{:keys [id name]}]
+  [:div.starter-box {:replicant/key id}
+   [:img {:src (templates-url (str "thumbs/" id "-" (if (= "dark" (:theme @state/state)) "dark" "light") ".webp"))
+          :alt (str name " starter")
+          :decoding "async"
+          :style {:width "100%" :height "100%" :object-fit "cover" :object-position "top left" :display "block"}}]])
+
 (defonce ^:private fan-timer
   ;; The hero's two cards walk through the starters. Still for reduced motion.
   (when-not (.-matches (js/matchMedia "(prefers-reduced-motion: reduce)"))
@@ -139,7 +148,7 @@
          :style (merge {:width "86%"
                         :box-shadow "0 24px 48px -16px rgb(0 0 0 / 0.28), 0 2px 6px rgb(0 0 0 / 0.06)"}
                        pos)}
-        (starter-frame starter false)])]))
+        (starter-still starter)])]))
 
 (declare primitive-count)
 
