@@ -335,9 +335,13 @@ https://github.com/gersak/tyrell/blob/master/packages/cljs/public/templates/ledg
       const themeButton = document.getElementById("theme");
       const syncIcon = () => themeButton.querySelector("ty-icon").setAttribute("name", root.classList.contains("dark") ? "sun" : "moon");
       themeButton.addEventListener("click", () => {
+        // Components keep their own transitions still while the theme colours cross-fade; without this they flicker.
+        const roots = [root, ...[...document.querySelectorAll(".preview iframe")].map((f) => f.contentDocument?.documentElement).filter(Boolean)];
+        roots.forEach((el) => el.classList.add("ty-theme-switching"));
+        setTimeout(() => roots.forEach((el) => el.classList.remove("ty-theme-switching")), 600);
         localStorage.setItem("theme", root.classList.toggle("dark") ? "dark" : "light");
         syncIcon();
-        document.querySelectorAll(".preview iframe").forEach((f) => f.contentDocument?.documentElement.classList.toggle("dark", root.classList.contains("dark")));
+        roots.forEach((el) => el.classList.toggle("dark", root.classList.contains("dark")));
       });
       syncIcon();
 

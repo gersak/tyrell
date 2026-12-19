@@ -1,3 +1,8 @@
+import { watchThemeSwitch } from './theme-switch.js'
+
+// Every component imports this module, so the watcher is installed with the first one.
+watchThemeSwitch()
+
 /**
  * CSS Utilities for Ty Components
  * Handles dynamic CSS loading into Shadow DOM

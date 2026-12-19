@@ -2013,7 +2013,11 @@
       const syncThemeIcon = () =>
         themeToggle.querySelector("ty-icon").setAttribute("name", document.documentElement.classList.contains("dark") ? "sun" : "moon");
       themeToggle.addEventListener("click", () => {
-        localStorage.setItem("theme", document.documentElement.classList.toggle("dark") ? "dark" : "light");
+        const root = document.documentElement;
+        // Components keep their own transitions still while the theme colours cross-fade; without this they flicker.
+        root.classList.add("ty-theme-switching");
+        setTimeout(() => root.classList.remove("ty-theme-switching"), 600);
+        localStorage.setItem("theme", root.classList.toggle("dark") ? "dark" : "light");
         syncThemeIcon();
       });
       syncThemeIcon();

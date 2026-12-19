@@ -96,6 +96,7 @@ Below 640px fields drop `lg` to 36 and `xl` to 40 (below 480px `xl` to 36). Butt
 - Text: `ty-text++`, `ty-text+`, `ty-text`, `ty-text-`, `ty-text--`. Semantic: `ty-text-{flavor}`, `ty-bg-{flavor}` (`+` stronger, `-` softer), `ty-border-{flavor}`.
 - Flavors: `primary`, `success`, `danger`, `warning`, `neutral`. There is no `info`, `secondary` or `accent`. For a project flavor `X`, define `--ty-color-X`, `--ty-bg-X`, `--ty-border-X` (and `--ty-solid-X` for solid buttons), then use `flavor="X"`.
 - Brand: load `tyrell-theme.css` after `tyrell.css` and set `--ty-primary-seed: oklch(0.5 <chroma> <hue>)` on `:root`. Not just `--ty-primary-hue`/`--ty-primary-chroma` on `:root`: dark mode re-declares them and the brand vanishes there.
+- Theme toggle: toggle `dark` (or `data-theme`) on `<html>` and nothing else; Tyrell keeps components from flickering during the colour cross-fade. Only a theme scoped to another element (`[data-ty-theme]`) needs the class `ty-theme-switching` on that element for the switch, removed 600ms later.
 
 ## 8. Events, properties, icons, SSR
 

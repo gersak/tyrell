@@ -140,7 +140,8 @@
       (.setItem js/localStorage "theme" theme))
     (let [raw (js/parseFloat (.getPropertyValue (js/getComputedStyle root) "--ty-theme-transition"))
           ms (if (js/isNaN raw) 450 (* 1000 raw))]
-      (js/setTimeout #(.remove (.-classList root) "ty-theme-switching") ms))))
+      ;; 150ms longer than the crossfade: removed while colours still move, components flicker at the end.
+      (js/setTimeout #(.remove (.-classList root) "ty-theme-switching") (+ ms 150)))))
 
 (defn scroll-main-to-top!
   "Smoothly scrolls the main content area to the top"

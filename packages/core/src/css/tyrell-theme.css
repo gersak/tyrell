@@ -1448,8 +1448,10 @@ html:root,
  *   root.classList.add('ty-theme-switching');
  *   root.classList.toggle('dark');            // or flip the theme pack
  *   setTimeout(() => root.classList.remove('ty-theme-switching'),
- *              parseFloat(getComputedStyle(root)
- *                .getPropertyValue('--ty-theme-transition')) * 1000 || 450);
+ *              (parseFloat(getComputedStyle(root)
+ *                .getPropertyValue('--ty-theme-transition')) * 1000 || 450) + 150);
+ *   // 150ms longer than the crossfade: removed while colours still move,
+ *   // the components flicker at the end.
  *
  * Two mechanisms, because Shadow DOM blocks the first from reaching the
  * second: the `*` rule below only matches LIGHT-DOM elements (your own

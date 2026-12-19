@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Switching the theme on `<html>` (`dark`, `data-theme`, `data-ty-theme`) no longer makes inputs and buttons flicker. Tyrell now sets `ty-theme-switching` for the cross-fade by itself; before, every app had to. A theme scoped to another element still sets the class itself.
+- Templates, their gallery and viewer set the class in their own toggles too, so they are calm on rc.25 as well.
+- Docs: the `ty-theme-switching` snippet removes the class 150ms after the crossfade ends. Removed exactly at the end, components could flicker once more.
+
 ## [1.0.0-rc.25] - 2026-12-19
 
 ### Added

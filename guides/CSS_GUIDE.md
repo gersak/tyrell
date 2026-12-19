@@ -502,13 +502,16 @@ Every dial in the theme engine is a typed, `@property`-registered number — and
 
 Reduced-motion users never get the animation. Browsers without `@property` fall back to instant switching.
 
+**On `<html>` this is automatic:** when `dark`, `data-theme` or `data-ty-theme` changes there, Tyrell sets `ty-theme-switching` for the cross-fade and removes it afterwards. The rest of this section is for a theme scoped to another element.
+
 **Jittery instead of smooth?** Interactive components (`ty-button`, `ty-input`, `ty-switch`, …) each carry their own short hover/focus transition (~0.15–0.2s on `background-color`/`border-color`/`color`). CSS transitions fire on any computed-value change, not just interaction, so a theme switch also retriggers every one of those at once — hundreds of elements racing the coordinated dial crossfade at a different speed, which reads as jitter rather than one smooth wash. Add the `ty-theme-switching` class to whatever you toggle (`<html>`, or a scoped `[data-ty-theme]` root) for the duration of the switch to silence those local transitions:
 
 ```js
 root.classList.add('ty-theme-switching')
 root.classList.toggle('dark')   // or swap in a theme pack
+// 150ms longer than the crossfade: removed while colours still move, the components flicker at the end
 setTimeout(() => root.classList.remove('ty-theme-switching'),
-  parseFloat(getComputedStyle(root).getPropertyValue('--ty-theme-transition')) * 1000 || 450)
+  (parseFloat(getComputedStyle(root).getPropertyValue('--ty-theme-transition')) * 1000 || 450) + 150)
 ```
 
 Purely additive — nothing changes unless you add the class yourself. Works through Shadow DOM too: every `ty-*` component's own local transition is wired to an inheriting custom property that `.ty-theme-switching` sets, not to a selector that Shadow DOM encapsulation would block.

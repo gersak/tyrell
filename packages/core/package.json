@@ -6,6 +6,7 @@
   "sideEffects": [
     "./lib/index.js",
     "./lib/components/**/*.js",
+    "./lib/utils/styles.js",
     "./dist/*.js"
   ],
   "main": "./lib/index.js",

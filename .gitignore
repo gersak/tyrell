@@ -55,3 +55,7 @@ tyrell-drafts/
 packages/*/AGENTS.md
 packages/*/guides/
 packages/*/CHANGELOG.md
+
+# Local session notes, plans and designs (not shared)
+/notes/
+/screenshot-*.png
