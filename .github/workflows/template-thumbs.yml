@@ -1,0 +1,91 @@
+# Renders the gallery thumbnails (packages/cljs/public/templates/thumbs) on the runner, so a contributor
+# who only adds a template folder still gets them. Runs after a merge to master, never on a pull request:
+# that code is not trusted with a write token, and a fork's branch can't be pushed to anyway.
+name: Template thumbnails
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'packages/cljs/public/templates/**'
+      - '!packages/cljs/public/templates/thumbs/**'
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: 'Template ids to render, space separated (empty: every template)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: template-thumbs
+  cancel-in-progress: false
+
+jobs:
+  thumbs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Which templates
+        id: ids
+        env:
+          INPUT_IDS: ${{ inputs.ids }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Templates changed by this push, plus any that have no thumbnails yet.
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            ids="$INPUT_IDS"
+          else
+            changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- packages/cljs/public/templates 2>/dev/null || git diff --name-only HEAD~1 HEAD -- packages/cljs/public/templates)
+            ids=$(CHANGED="$changed" node -e '
+              const fs = require("fs"), root = "packages/cljs/public/templates";
+              const all = JSON.parse(fs.readFileSync(root + "/templates.json", "utf8")).templates.map((t) => t.id);
+              const touched = new Set(process.env.CHANGED.split("\n").map((f) => f.replace(root + "/", "").split("/")[0]));
+              const missing = (id) => ["light", "dark"].some((t) => !fs.existsSync(`${root}/thumbs/${id}-${t}.webp`));
+              console.log(all.filter((id) => touched.has(id) || missing(id)).join(" "));
+            ')
+          fi
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          echo "Rendering: ${ids:-every template}"
+
+      - name: Nothing to render
+        if: github.event_name != 'workflow_dispatch' && steps.ids.outputs.ids == ''
+        run: echo "No template changed and none is missing thumbnails."
+
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'workflow_dispatch' || steps.ids.outputs.ids != ''
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: packages/core/package-lock.json
+
+      - name: Build the library the templates load
+        if: github.event_name == 'workflow_dispatch' || steps.ids.outputs.ids != ''
+        working-directory: packages/core
+        run: |
+          npm ci
+          npm run build:cdn
+          npx playwright install --with-deps chromium
+
+      - name: Render
+        if: github.event_name == 'workflow_dispatch' || steps.ids.outputs.ids != ''
+        working-directory: packages/core
+        env:
+          IDS: ${{ steps.ids.outputs.ids }}
+        run: node scripts/template-thumbs.mjs $IDS
+
+      - name: Commit
+        if: github.event_name == 'workflow_dispatch' || steps.ids.outputs.ids != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/cljs/public/templates/thumbs
+          if git diff --cached --quiet; then echo "Thumbnails unchanged."; exit 0; fi
+          git commit -m "Template thumbnails [skip ci]"
+          git pull --rebase origin master
+          git push origin HEAD:master

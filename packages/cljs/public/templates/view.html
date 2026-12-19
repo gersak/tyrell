@@ -80,6 +80,7 @@
       }
 
       .stage {
+        position: relative;
         display: flex;
         justify-content: center;
         overflow: auto;
@@ -93,7 +94,21 @@
         height: 100%;
         border: 0;
         background: var(--ty-surface-canvas);
-        transition: width 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+        transition: width 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s;
+      }
+
+      /* A still of the starter (see `npm run thumbs`) holds the place until the real page has loaded. */
+      iframe.loading { opacity: 0; }
+
+      .still {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top left;
+        pointer-events: none;
+        transition: opacity 0.3s;
       }
 
       /* Framed widths: a device-sized box in the middle of the stage */
@@ -146,6 +161,20 @@
       document.getElementById("name").textContent = t.name;
       document.getElementById("source").href = SOURCE + t.path;
       document.getElementById("open").href = t.path;
+      // Only where the starter shows its desktop layout, which is what the still is.
+      if (stage.clientWidth >= 900) {
+        const still = new Image();
+        still.className = "still";
+        still.alt = "";
+        still.src = `thumbs/${t.id}-${root.classList.contains("dark") ? "dark" : "light"}.webp`;
+        stage.append(still);
+        frame.classList.add("loading");
+        frame.addEventListener("load", () => {
+          frame.classList.remove("loading");
+          still.style.opacity = 0;
+          setTimeout(() => still.remove(), 300);
+        }, { once: true });
+      }
       frame.src = t.path;
 
       // Theme lives in localStorage and the template reads it too, so both stay in step.

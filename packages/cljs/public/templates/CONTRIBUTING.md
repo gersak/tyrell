@@ -33,8 +33,9 @@ Templates here are references: pages people and coding agents read to see how a 
    }
    ```
 
-   `components` is every `ty-*` tag the page uses, `patterns` the screen pieces it shows. Agents use both to find the page that shows what they need.
+   `components` is every `ty-*` tag the page uses, `patterns` the screen pieces it shows. Agents use both to find the page that shows what they need. The gallery's search looks through the name, description, tags, `components` and `patterns`, and shows one filter button per tag, so reuse a tag the gallery already has ("Dark first", "Admin", "RTL") before inventing one.
 
 3. Check it in the gallery: `npm run dev:site` in `packages/cljs`, then open `http://localhost:8010/templates/index.html`.
-4. Run `npm run test:templates` in `packages/core`. It loads every template in `templates.json` on desktop and at 390px and fails on page errors, unknown `ty-*` tags, unregistered icons and sideways scroll. For official templates it also checks that `components` matches the markup, that each one shows the everyday set (button, icon, tag, input, popup, tooltip, modal, tabs, scroll container, sortable) and that together they show every public component.
-5. Open a pull request with a screenshot in light and dark.
+4. Run `npm run thumbs <id>` in `packages/core`. It renders your template in light and dark and writes `thumbs/<id>-light.webp` and `thumbs/<id>-dark.webp`, which the gallery shows. Commit both. If you leave them out, a workflow renders them after your pull request is merged (the gallery shows no image for a few minutes).
+5. Run `npm run test:templates` in `packages/core`. It loads every template in `templates.json` on desktop and at 390px and fails on page errors, unknown `ty-*` tags, unregistered icons and sideways scroll. For official templates it also checks that `components` matches the markup, that each one shows the everyday set (button, icon, tag, input, popup, tooltip, modal, tabs, scroll container, sortable) and that together they show every public component.
+6. Open a pull request with a screenshot in light and dark.

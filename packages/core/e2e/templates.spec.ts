@@ -104,3 +104,56 @@ for (const id of ['qamar', 'chalou', 'shizuku']) {
     expect(found).toEqual([])
   })
 }
+
+// The gallery shows stills, not live pages: a starter without them would show a broken image.
+test('every starter has a light and a dark thumbnail', () => {
+  for (const t of templates as { id: string }[]) {
+    for (const theme of ['light', 'dark']) {
+      expect(fs.existsSync(path.join(ROOT, 'thumbs', `${t.id}-${theme}.webp`)), `${t.id}-${theme}.webp — run \`npm run thumbs\``).toBe(true)
+    }
+  }
+})
+
+// The gallery's search and tag filters, checked against templates.json itself so a new starter needs no test change.
+test('gallery: search and tags filter the cards, the URL keeps the state', async ({ page }) => {
+  await page.route('**/npm/tyrell-components@*/**', (route) => route.fulfill({ path: path.join(PKG, new URL(route.request().url()).pathname.replace(/^\/npm\/tyrell-components@[^/]+\//, '')) }))
+  await page.route('**/templates/**', (route) => {
+    const file = path.join(ROOT, new URL(route.request().url()).pathname.replace(/^\/templates\//, ''))
+    if (!file.startsWith(ROOT) || !fs.existsSync(file)) return route.fulfill({ status: 404 })
+    route.fulfill({ path: file, contentType: TYPES[path.extname(file)] })
+  })
+  const all = templates as { id: string; name: string; tags?: string[] }[]
+  await page.goto('/templates/index.html')
+  await expect(page.locator('a.card[data-find]')).toHaveCount(all.length)
+  const shown = () => page.locator('a.card[data-find]:visible').evaluateAll((cs) => cs.map((c) => new URL((c as HTMLAnchorElement).href).searchParams.get('t')))
+
+  const tag = all.flatMap((t) => t.tags ?? [])[0]
+  await page.locator(`#tags [data-tag="${tag}"]`).click()
+  expect(await shown()).toEqual(all.filter((t) => t.tags?.includes(tag)).map((t) => t.id))
+  expect(new URL(page.url()).searchParams.getAll('tag')).toEqual([tag])
+  await page.locator(`#tags [data-tag="${tag}"]`).click()
+  expect(await shown()).toEqual(all.map((t) => t.id))
+
+  const type = async (text: string) => {
+    await page.locator('#q').click()
+    await page.keyboard.press('ControlOrMeta+A')
+    await page.keyboard.type(text)
+  }
+  await type(all[1].name.toUpperCase())
+  const name = all[1].name
+  const byName = all.filter((t) => `${t.name} ${t.id}`.toLowerCase().includes(name.toLowerCase())).map((t) => t.id)
+  await expect.poll(shown, 'search is case-insensitive and finds by name').toEqual(expect.arrayContaining([all[1].id]))
+  await expect.poll(async () => (await shown()).length, 'and narrows the list').toBeLessThan(all.length)
+  expect(byName).toContain(all[1].id)
+  await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe(name.toUpperCase())
+
+  await type('no starter is called this')
+  await expect(page.locator('#none')).toBeVisible()
+  expect(await shown()).toEqual([])
+  await expect(page.locator('#community-empty')).toBeHidden()
+
+  // a shared link restores the filter
+  await page.goto(`/templates/index.html?tag=${encodeURIComponent(tag)}`)
+  await expect(page.locator('a.card[data-find]')).toHaveCount(all.length)
+  expect(await shown()).toEqual(all.filter((t) => t.tags?.includes(tag)).map((t) => t.id))
+})

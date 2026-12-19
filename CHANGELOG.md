@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Templates gallery: the cards show pre-rendered thumbnails (light and dark) instead of nine live pages. It makes 17 requests instead of about 270 and no longer flickers when the theme changes in Safari. The viewer shows the thumbnail until the template has loaded. `npm run thumbs [id]` in `packages/core` regenerates them.
+- Templates gallery: a search box (name, description, tag, component, pattern) and a button per tag filter the cards, and clicking a tag on a card does the same. The state is in the URL (`?q=…&tag=…`), so a filtered view can be shared.
+- A workflow (`template-thumbs.yml`) renders the thumbnails of changed or new templates after a merge to `master` and commits them, so a contributor who only adds a template folder gets them.
+
 ## [1.0.0-rc.27] - 2026-12-19
 
 ### Fixed

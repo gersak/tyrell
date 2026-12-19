@@ -16,7 +16,7 @@
     "shadow-cljs": "^2.28.10"
   },
   "dependencies": {
-    "tyrell-components": "1.0.0-rc.26",
-    "tyrell-react": "1.0.0-rc.26"
+    "tyrell-components": "1.0.0-rc.27",
+    "tyrell-react": "1.0.0-rc.27"
   }
 }

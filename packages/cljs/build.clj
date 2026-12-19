@@ -7,8 +7,8 @@
    [deps-deploy.deps-deploy :as deploy]
    [tyrell.template :as template]))
 
-(def ty-version "1.0.0-rc.26")
-(def ty-icons-version "1.0.0-rc.26")
+(def ty-version "1.0.0-rc.27")
+(def ty-icons-version "1.0.0-rc.27")
 (def class-dir "target/classes")
 
 ;; Library configurations

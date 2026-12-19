@@ -35,9 +35,9 @@ Web Components that work everywhere: React, Vue, Svelte, HTMX, Datastar, vanilla
 **CDN** (any stack, including server-rendered Go, Python, Clojure):
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.26/css/tyrell.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.26/css/tyrell-theme.css">
-<script src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.26/dist/tyrell.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/css/tyrell.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/css/tyrell-theme.css">
+<script src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/dist/tyrell.js"></script>
 ```
 
 **npm:** `npm install tyrell-components` (React wrappers: `tyrell-react`)
@@ -45,8 +45,8 @@ Web Components that work everywhere: React, Vue, Svelte, HTMX, Datastar, vanilla
 **ClojureScript** (`deps.edn`; shadow-cljs installs the npm package itself):
 
 ```clojure
-{:deps {dev.gersak/tyrell              {:mvn/version "1.0.0-rc.26"}
-        dev.gersak/tyrell-icons-lucide {:mvn/version "1.0.0-rc.26"}}}
+{:deps {dev.gersak/tyrell              {:mvn/version "1.0.0-rc.27"}
+        dev.gersak/tyrell-icons-lucide {:mvn/version "1.0.0-rc.27"}}}
 ```
 
 ## Use
@@ -73,7 +73,7 @@ Every release ships a rules card, `AGENTS.md`, for that exact version. An agent 
 
 ```sh
 npx tyrell-components agents                  # Tyrell from npm or deps.edn
-npx tyrell-components@1.0.0-rc.26 agents      # CDN pin (Go, Python, HTML): use the version in your <script> tag
+npx tyrell-components@1.0.0-rc.27 agents      # CDN pin (Go, Python, HTML): use the version in your <script> tag
 ```
 
 This writes the card into `AGENTS.md` (Codex, Cursor, Copilot and others read it) and makes `CLAUDE.md` import it. Re-run after upgrading Tyrell.
