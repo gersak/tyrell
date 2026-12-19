@@ -261,3 +261,16 @@ export function pruneSessions(days = 7) {
     }
   } catch {}
 }
+
+/** Literal `id="x"` values that appear more than once in an HTML file: [{ id, line }] for each repeat. Ids built by a template (`{{ }}`, `<% %>`, `${ }`) are skipped. */
+export function duplicateIds(text) {
+  const seen = new Set()
+  const repeats = []
+  text.split('\n').forEach((line, i) => {
+    for (const m of line.matchAll(/(?<![\w-])id\s*=\s*"([^"{}<>$%]+)"/g)) {
+      if (seen.has(m[1])) repeats.push({ id: m[1], line: i + 1 })
+      else seen.add(m[1])
+    }
+  })
+  return repeats
+}

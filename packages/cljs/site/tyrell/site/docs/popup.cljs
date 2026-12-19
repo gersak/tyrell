@@ -303,7 +303,7 @@ item.dispatchEvent(new CustomEvent(
               ["close" "—" "Closed. Doesn't bubble."]
               ["ty:close-popup" "—" "Dispatch it (bubbling) from inside the content to close the popup."]]
      :slots [["(default)" "The popup content. The anchor is the popup's parent element; a ty-button anchor inside a form needs type=\"button\", or its press submits."]]
-     :keyboard [["Enter / Space on the anchor" "Open, on a ty-button as on a native button. Opening, by key or click, moves focus into the popup: an [autofocus] control in it, else the popup itself."]
+     :keyboard [["Enter / Space on the anchor" "Open, on a ty-button or a clickable ty-tag as on a native button. Opening, by key or click, moves focus into the popup: an [autofocus] control in it, else the popup itself."]
                 ["Esc" "Close, unless disable-close. A select list or date picker calendar open inside closes first."]]
      :css-vars [["--ty-popup-duration" "Entrance and exit duration."]
                 ["--ty-popup-ease" "Entrance easing."]

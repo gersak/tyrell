@@ -1,5 +1,7 @@
 import { fixture, html, expect, nextFrame, oneEvent } from '@open-wc/testing';
 import '../lib/components/tag.js';
+import '../lib/components/popup.js';
+import { sendKeys } from '@web/test-runner-commands';
 
 describe('ty-tag', () => {
   it('fires click when the tag body is clicked', async () => {
@@ -73,4 +75,44 @@ describe('ty-tag custom flavors', () => {
     const rerendered = el.shadowRoot!.querySelector('.tag-container')!;
     expect(getComputedStyle(rerendered).backgroundColor).to.equal('rgba(0, 0, 0, 0)');
   });
+});
+
+describe('ty-tag as a popup anchor', () => {
+  it('a mouse click on a clickable tag opens its popup and leaves it open', async () => {
+    const tag = (await fixture(html`<ty-tag clickable>All tags<ty-popup><div>list</div></ty-popup></ty-tag>`)) as HTMLElement;
+    await nextFrame();
+    const dialog = tag.querySelector('ty-popup')!.shadowRoot!.querySelector('dialog')!;
+    // A real press: pointerdown, then the click once the popup has finished opening.
+    tag.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+    await new Promise((r) => setTimeout(r, 200));
+    tag.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 1 }));
+    await new Promise((r) => setTimeout(r, 200));
+    expect(dialog.open).to.equal(true);
+    expect(dialog.classList.contains('open')).to.equal(true);
+  });
+});
+
+describe('ty-tag clickable semantics', () => {
+  it('a clickable tag is a focusable button for assistive tech; a plain one is not', async () => {
+    const on = (await fixture(html`<ty-tag clickable>A</ty-tag>`)) as HTMLElement;
+    const off = (await fixture(html`<ty-tag>A</ty-tag>`)) as HTMLElement;
+    const c = (e: HTMLElement) => e.shadowRoot!.querySelector('.tag-container')!;
+    expect(c(on).getAttribute('role')).to.equal('button');
+    expect(c(on).getAttribute('tabindex')).to.equal('0');
+    expect(c(off).hasAttribute('role')).to.equal(false);
+  });
+});
+
+describe('ty-tag as a popup anchor: keyboard', () => {
+  for (const key of ['Enter', ' ']) {
+    it(`${JSON.stringify(key)} on the focused clickable tag opens its popup`, async () => {
+      const tag = (await fixture(html`<ty-tag clickable>All tags<ty-popup><div>list</div></ty-popup></ty-tag>`)) as HTMLElement;
+      await nextFrame();
+      const dialog = tag.querySelector('ty-popup')!.shadowRoot!.querySelector('dialog')!;
+      (tag.shadowRoot!.querySelector('.tag-container') as HTMLElement).focus();
+      await sendKeys({ press: key === ' ' ? 'Space' : key });
+      await new Promise((r) => setTimeout(r, 300));
+      expect(dialog.open).to.equal(true);
+    });
+  }
 });

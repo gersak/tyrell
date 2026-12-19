@@ -13,9 +13,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;500;600;700&display=swap" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/css/tyrell.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/css/tyrell-theme.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/dist/tyrell.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.29/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.29/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.29/dist/tyrell.js"></script>
     <script type="module" src="icons.js"></script>
 
     <style>
@@ -1252,7 +1252,7 @@
             </ty-step>
             <ty-step id="review" label="Review">
               <div class="wizard-step">
-                <dl class="review" id="review"></dl>
+                <dl class="review" id="review-list"></dl>
               </div>
             </ty-step>
           </ty-wizard>
@@ -1448,7 +1448,7 @@
           ["Contact", `${data.get("name")} · +91 ${data.get("phone")}`],
           ["Total", rupees.format(total())],
         ];
-        const review = document.getElementById("review");
+        const review = document.getElementById("review-list");
         review.replaceChildren();
         for (const [k, v] of rows) {
           const dt = document.createElement("dt");

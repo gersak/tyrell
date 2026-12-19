@@ -113,6 +113,8 @@ export interface TyIconElement extends HTMLElement {
 export interface TyTagEventDetail {
   /** Target tag element */
   target: HTMLElement
+  /** The native click or key press behind a `click`: a `ty-popup` inside the tag reads it to tell a key press from a mouse press. */
+  originalEvent?: Event
 }
 
 /** Tag component interface */

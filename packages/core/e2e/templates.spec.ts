@@ -74,6 +74,19 @@ test('starters cover the components', () => {
   expect(PUBLIC.filter((n) => !all.has(n)), 'no starter shows').toEqual([])
 })
 
+// An id is used once per page, also after the page's script has run (a ty-tab id repeated on the element inside it broke Ledger's checks once).
+for (const t of (templates as { id: string }[])) {
+  test(`starter ${t.id}: every id is unique`, async ({ page }) => {
+    await openTemplate(page, t.id)
+    const dup = await page.evaluate(() => {
+      const n: Record<string, number> = {}
+      document.querySelectorAll('[id]').forEach((e) => (n[e.id] = (n[e.id] ?? 0) + 1))
+      return Object.entries(n).filter(([, c]) => c > 1).map(([id, c]) => `${id} ×${c}`)
+    })
+    expect(dup).toEqual([])
+  })
+}
+
 // The non-English starters set every built-in text attribute their components
 // show (and the ty-sortable labels), so no English default is left in them.
 const ENGLISH = /^(Copy to clipboard|Copied!|Copy failed|Close modal|Close|Clear selection|Searching…|Search\.\.\.|No options available|Selected|Available|Steps|Select date\.\.\.|Time|Hours|Minutes|Pick a day|Previous (month|year)|Next (month|year)|Choose month and year|Back to days|Show password|Hide password|Retry|Couldn't load\.|Drop files here.*)$|^Remove |^Step \d|step \d+ of|^\d+ tabs$|files? selected|^Accepted:/
@@ -128,9 +141,14 @@ test('gallery: search and tags filter the cards, the URL keeps the state', async
   const shown = () => page.locator('a.card[data-find]:visible').evaluateAll((cs) => cs.map((c) => new URL((c as HTMLAnchorElement).href).searchParams.get('t')))
 
   const tag = all.flatMap((t) => t.tags ?? [])[0]
-  await page.locator(`#tags [data-tag="${tag}"]`).click()
+  // Picked from the "All tags" popup (every tag is there), which stays open for more picks;
+  // the active tag then shows in the row too, and a click there drops it.
+  await page.locator('#all-tags').click()
+  await page.locator(`#tag-list [data-tag="${tag}"]`).click()
+  await expect(page.locator('#tag-list')).toBeVisible()
   expect(await shown()).toEqual(all.filter((t) => t.tags?.includes(tag)).map((t) => t.id))
   expect(new URL(page.url()).searchParams.getAll('tag')).toEqual([tag])
+  await page.keyboard.press('Escape')
   await page.locator(`#tags [data-tag="${tag}"]`).click()
   expect(await shown()).toEqual(all.map((t) => t.id))
 

@@ -9,7 +9,7 @@
  * session-start found Tyrell.
  */
 import { extname, relative } from 'node:path'
-import { lintSkipper, loadSession, readInput, readText, takeTouched } from './common.mjs'
+import { duplicateIds, lintSkipper, loadSession, readInput, readText, takeTouched } from './common.mjs'
 
 const MAX_SHOWN = 40
 const CONTROL = '(?:btn|pill|chip|badge|seg|segmented|drawer)'
@@ -114,6 +114,13 @@ try {
         if (line.includes('tyrell-ignore')) return
         for (const msg of lintLine(line, kind)) findings.push({ file, line: i + 1, msg, src: line.trim().slice(0, 90) })
       })
+      // A ty-tab / ty-step id repeated on the element inside it is the usual way this happens.
+      if (/\.html?$/i.test(file)) {
+        const lines = text.split('\n')
+        for (const d of duplicateIds(text)) {
+          if (!lines[d.line - 1].includes('tyrell-ignore')) findings.push({ file, line: d.line, msg: `id "${d.id}" is already used in this file: an id is used once (a ty-tab or ty-step id must not repeat on an element inside it)`, src: lines[d.line - 1].trim().slice(0, 90) })
+        }
+      }
     }
 
     if (findings.length) {

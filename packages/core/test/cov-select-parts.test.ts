@@ -15,7 +15,7 @@ const micro = () => new Promise(r => setTimeout(r, 0));
 const box = (t: any) => t.shadowRoot.querySelector('.tag-container') as HTMLElement;
 
 describe('ty-tag — clickable', () => {
-  it('a mouse click emits one custom click (detail.target) plus pointerdown, the native click stays inside', async () => {
+  it('a mouse click emits one custom click (detail.target) and no made-up pointerdown, the native click stays inside', async () => {
     const el = (await fixture(html`<ty-tag clickable value="a">A</ty-tag>`)) as any;
     await micro();
     const clicks: Event[] = [];
@@ -26,7 +26,7 @@ describe('ty-tag — clickable', () => {
     expect(clicks.length).to.equal(1);
     expect(clicks[0]).to.be.instanceOf(CustomEvent);
     expect((clicks[0] as CustomEvent).detail.target).to.equal(el);
-    expect(downs.length).to.equal(1);
+    expect(downs.length).to.equal(0);
     expect(box(el).getAttribute('tabindex')).to.equal('0');
   });
 

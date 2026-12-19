@@ -8,7 +8,8 @@ Templates here are references: pages people and coding agents read to see how a 
 - Tyrell loaded from the CDN (`tyrell-components`, the same `<link>`/`<script>` tags the official templates use). No build step, no framework, no npm install.
 - Tyrell components for every control: buttons, inputs, selects, checkboxes, popups, modals, tabs, tooltips. Plain CSS only for what Tyrell leaves to you (layout, cards, tables, menus, accordions).
 - Colors only from `--ty-*` tokens (`var(--ty-text)`, `var(--ty-surface-elevated)`, `ty-text-primary`, …). Your brand goes in the theme seeds (`--ty-primary-seed`, `--ty-neutral-hue`, …), never as hex in rules.
-- Works in light and dark (`html.dark`), and at 390px wide with no sideways scroll.
+- Works in light and dark (`html.dark`), and at 390px wide with no sideways scroll. A side navigation becomes a header strip with the current section and a menu button that opens the sections in a `ty-modal` drawer (see `ledger/`), not a strip that scrolls.
+- Every `id` is used once, including a `ty-tab` or `ty-step` id and the element inside it.
 - Icons: `<ty-icon name="…">` with Lucide names, registered by an `icons.js` next to your page. Run `node scripts/template-icons.mjs` from `packages/cljs` to generate it.
 - No analytics, trackers, or third-party scripts. Web fonts are fine.
 - Made-up data only: no real people, companies, or customer records.

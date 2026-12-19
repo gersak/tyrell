@@ -175,8 +175,8 @@ export class TyTag extends TyComponent<TagState> implements TyTagElement {
     if (this.clickable && !this.disabled) {
       event.preventDefault();
       event.stopPropagation();
-      this.dispatchTagEvent("click", { target: this });
-      this.dispatchTagEvent("pointerdown", { target: this });
+      // Only a click: a made-up pointerdown after it made a popup inside the tag toggle twice.
+      this.dispatchTagEvent("click", { target: this, originalEvent: event });
     }
   };
 
@@ -199,7 +199,7 @@ export class TyTag extends TyComponent<TagState> implements TyTagElement {
       case 32: // Space
         if (this.clickable) {
           keyboardEvent.preventDefault();
-          this.dispatchTagEvent("click", { target: this });
+          this.dispatchTagEvent("click", { target: this, originalEvent: keyboardEvent });
         }
         break;
 
@@ -259,7 +259,7 @@ export class TyTag extends TyComponent<TagState> implements TyTagElement {
   protected render(): void {
     const shadow = this.shadowRoot!;
 
-    const tabindex = this.clickable ? ' tabindex="0"' : "";
+    const tabindex = this.clickable ? ' tabindex="0" role="button"' : "";
     const ariaDisabled = this.disabled ? ' aria-disabled="true"' : "";
 
     const dismissButton = this.dismissible

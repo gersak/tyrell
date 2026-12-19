@@ -7,11 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.29] - 2026-12-19
+
+### Fixed
+
+- `ty-tag clickable`: Enter and Space open a `ty-popup` inside it (the `click` event now carries `detail.originalEvent`, as `ty-button`'s does).
+- Pipeline template: the media view and its grid no longer share an id.
+
+### Changed
+
+- Agent instructions and the popup page: a `ty-popup` opens from a `ty-button` or a clickable `ty-tag`; an id is used once per page.
+- Templates guide: on phones a side navigation is a header strip with a menu button and a `ty-modal` drawer; ids are unique.
+- Plugin lint: reports an `id` used twice in an HTML file.
+- Template tests check that every id on every template page is unique.
+
+## [1.0.0-rc.28] - 2026-12-19
+
 ### Changed
 
 - Templates gallery: the cards show pre-rendered thumbnails (light and dark) instead of nine live pages. It makes 17 requests instead of about 270 and no longer flickers when the theme changes in Safari. The viewer shows the thumbnail until the template has loaded. `npm run thumbs [id]` in `packages/core` regenerates them.
-- Templates gallery: a search box (name, description, tag, component, pattern) and a button per tag filter the cards, and clicking a tag on a card does the same. The state is in the URL (`?q=…&tag=…`), so a filtered view can be shared.
+- Templates gallery: a search box (name, description, tag, component, pattern) and the most used tags beside it filter the cards; "All tags" opens a popup with every tag, and clicking a tag on a card does the same. The state is in the URL (`?q=…&tag=…`), so a filtered view can be shared.
 - A workflow (`template-thumbs.yml`) renders the thumbnails of changed or new templates after a merge to `master` and commits them, so a contributor who only adds a template folder gets them.
+- Welcome page: the hero cards show the template thumbnails instead of two live pages.
+- Ledger and Pipeline templates on phones: the side navigation is a strip with the current section and a menu button that opens every section (and the account) in a left drawer (`ty-modal`). In Ledger, Status and More filters share one row and the More filters popover fits the screen.
+
+### Fixed
+
+- `ty-tag clickable` has `role="button"`, so a screen reader announces it as something to press.
+- Pipeline and Jhilmil templates: an element no longer shares its id with the `ty-tab` or `ty-step` that holds it (`board`, `media`, `review`).
+- `ty-tag clickable`: a mouse click no longer dispatches a made-up `pointerdown` after its `click`. A `ty-popup` inside the tag read it as a second press and closed as soon as it opened.
 
 ## [1.0.0-rc.27] - 2026-12-19
 

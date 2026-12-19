@@ -14,9 +14,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/css/tyrell.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/css/tyrell-theme.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/dist/tyrell.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.29/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.29/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.29/dist/tyrell.js"></script>
     <script type="module" src="icons.js"></script>
 
     <style>
@@ -298,6 +298,11 @@
         box-shadow: inset 0 -2px 0 oklch(0 0 0 / 0.15);
       }
 
+      /* Phone nav: a strip with the current section; the drawer holds the rest. */
+      .nav-strip {
+        display: none;
+      }
+
       /* Below 900px the sidebar turns into a horizontal strip on top. */
 
       @media (max-width: 900px) {
@@ -329,12 +334,26 @@
             display: none;
         }
 
-        .sidebar .menu {
-            display: flex;
+        .sidebar {
+            overflow: visible;
+            padding-block: 0;
         }
 
-        .sidebar .menu a {
-            white-space: nowrap;
+        .sidebar .menu {
+            display: none;
+        }
+
+        .nav-drawer .menu {
+            display: grid;
+        }
+
+        .nav-strip {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-width: 0;
         }
 
         .topbar,
@@ -344,6 +363,67 @@
 
         .pagination > span:first-child {
             flex-basis: 100%;
+        }
+      }
+
+      /* Narrow phones: the filter labels need the room their leading icons take */
+      @media (max-width: 380px) {
+        .filters ty-button > ty-icon[slot="start"] {
+          display: none;
+        }
+      }
+
+
+      .nav-current {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+        white-space: nowrap;
+      }
+
+      /* Drawer from the left edge (ty-modal is centered by default) */
+      ty-modal.nav-drawer::part(dialog) {
+        top: 0;
+        left: 0;
+        right: auto;
+        transform: none;
+        padding: 0;
+        height: 100dvh;
+        max-height: 100dvh;
+        animation: nav-in 0.24s ease-out;
+      }
+
+      @keyframes nav-in {
+        from {
+          translate: -100% 0;
+        }
+      }
+
+      .nav-drawer .modal-panel {
+        display: flex;
+        flex-direction: column;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        border-radius: 0;
+        border-width: 0 1px 0 0;
+      }
+
+      .nav-drawer .modal-body {
+        flex: 1;
+        align-content: start;
+        overflow-y: auto;
+        padding: 8px 12px;
+      }
+
+      .nav-drawer .modal-panel > footer {
+        justify-content: flex-start;
+      }
+
+      @media (min-width: 901px) {
+        ty-modal.nav-drawer {
+          display: none;
         }
       }
 
@@ -408,6 +488,12 @@
         background: var(--ty-surface-floating);
         border: 1px solid var(--ty-floating-border);
         box-shadow: var(--ty-shadow-lg);
+      }
+
+      /* Min – max: the two inputs share what the popover leaves them */
+      .popover .row ty-input {
+        flex: 1 1 0;
+        min-width: 0;
       }
 
       .popover-menu {
@@ -1053,14 +1139,38 @@
           flex-wrap: wrap;
         }
 
-        /* Trigger keeps one width whichever status is picked */
-      #filter-status > ty-button {
-        min-width: 158px;
-      }
+        /* Search on its own row, Status and More filters halves under it */
+        .filters {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
 
-      .filters ty-input {
-          flex-basis: 100%;
+        .filters > :not(#filter-status, ty-button) {
+          grid-column: 1 / -1;
+        }
+
+        .filters ty-input {
           max-width: none;
+        }
+
+        /* The select wraps its trigger tightly: size the trigger from the select's own width */
+        #filter-status {
+          container-type: inline-size;
+        }
+
+        #filter-status > ty-button {
+          width: 100cqw;
+          min-width: 0;
+        }
+
+        .filters > ty-button {
+          width: 100%;
+        }
+
+        .filters ty-button::part(button) {
+          width: 100%;
+          min-width: 0;
+          padding-inline: 10px;
         }
 
         .bulkbar {
@@ -1297,6 +1407,13 @@
           <a href="#"><ty-icon name="settings" size="sm"></ty-icon> Settings</a>
         </nav>
 
+        <!-- Phones: the sidebar is a strip: the current section and a button that opens the
+             same sections in a drawer (#nav-drawer). -->
+        <div class="nav-strip">
+          <span class="nav-current"><ty-icon name="file-text" size="sm"></ty-icon> Invoices <ty-tag size="xs" flavor="primary">128</ty-tag></span>
+          <ty-button action appearance="ghost" size="lg" aria-label="Menu" id="nav-open"><ty-icon name="menu"></ty-icon></ty-button>
+        </div>
+
         <div class="sidebar-footer stack-sm">
           <div class="card stat" style="box-shadow: none">
             <div class="row" style="justify-content: space-between">
@@ -1451,7 +1568,7 @@
                 <ty-button size="lg" appearance="outlined">
                   <ty-icon slot="start" name="sliders-horizontal" size="sm"></ty-icon> <span id="filters-label">More filters</span>
                   <ty-popup placement="bottom-start">
-                    <form class="popover" id="filters-form" style="width: 320px">
+                    <form class="popover" id="filters-form" style="width: min(320px, calc(100vw - 24px))">
                       <div class="popover-label">Amount</div>
                       <div class="popover-body">
                         <div class="row">
@@ -1783,6 +1900,31 @@
     </template>
 
     <!-- New invoice -->
+    <!-- Phone navigation: a drawer from the left with every section and the account -->
+    <ty-modal id="nav-drawer" class="nav-drawer" label="Menu" close-label="Close">
+      <div class="modal-panel">
+        <header class="row" style="justify-content: space-between; padding-bottom: 8px">
+          <a class="brand" href="#"><span class="brand-mark"><ty-icon name="receipt" size="sm"></ty-icon></span><span class="brand-name">Ledger</span></a>
+          <ty-button action appearance="ghost" size="md" aria-label="Close" data-close><ty-icon name="x"></ty-icon></ty-button>
+        </header>
+        <nav class="menu modal-body" aria-label="Main">
+          <a href="#"><ty-icon name="layout-dashboard" size="sm"></ty-icon> Overview</a>
+          <a href="#" aria-current="page"><ty-icon name="file-text" size="sm"></ty-icon> Invoices <ty-tag size="xs" flavor="primary">128</ty-tag></a>
+          <a href="#"><ty-icon name="users" size="sm"></ty-icon> Customers</a>
+          <a href="#"><ty-icon name="package" size="sm"></ty-icon> Products</a>
+          <a href="#"><ty-icon name="credit-card" size="sm"></ty-icon> Payments</a>
+          <a href="#"><ty-icon name="chart-column" size="sm"></ty-icon> Reports</a>
+          <div class="menu-label">Workspace</div>
+          <a href="#"><ty-icon name="plug" size="sm"></ty-icon> Integrations</a>
+          <a href="#"><ty-icon name="settings" size="sm"></ty-icon> Settings</a>
+        </nav>
+        <footer class="row" style="justify-content: flex-start">
+          <span class="avatar avatar-sm ty-bg-primary ty-text-primary">MK</span>
+          <div><strong class="ty-text+">Maya Kovač</strong><div class="faint" style="font-size: 12.5px">maya@northwind.io</div></div>
+        </footer>
+      </div>
+    </ty-modal>
+
     <ty-modal id="new-invoice" label="New invoice" sheet>
       <form class="modal-panel" id="new-invoice-form">
         <header>
@@ -1922,6 +2064,11 @@
         if (label) label.textContent = e.target.querySelector(`ty-option[value="${e.detail.value}"]`).textContent;
       });
       text.addEventListener("input", applyFilter);
+
+      // Phone nav drawer
+      const navDrawer = document.getElementById("nav-drawer");
+      document.getElementById("nav-open").addEventListener("click", () => navDrawer.show());
+      navDrawer.querySelector("[data-close]").addEventListener("click", () => navDrawer.hide());
 
       // More filters popover: Apply reads the form, Reset clears it.
       const filtersForm = document.getElementById("filters-form");

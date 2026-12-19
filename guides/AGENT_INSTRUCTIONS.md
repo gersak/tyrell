@@ -68,6 +68,8 @@ Below 640px fields drop `lg` to 36 and `xl` to 40 (below 480px `xl` to 36). Butt
 
 - From the back: `ty-canvas` (app background) → `ty-content` (main area) → `ty-elevated` (cards, panels, sidebars) → `ty-floating` (modals, popovers, menus). `ty-input` is the background of form controls.
 - `ty-modal` and `ty-popup` are transparent: put a `ty-floating` panel inside with your own padding and radius.
+- A `ty-popup` opens from its parent: make that a `ty-button` or a `clickable` `ty-tag` (both work with Enter and Space). A plain `div` is not keyboard-operable.
+- An `id` is used once per page: a `ty-tab` or `ty-step` id must not repeat on an element inside it.
 - Dividers between rows inside a surface: `ty-divide-y` / `ty-divide-x`, not Tailwind's `divide-*`.
 - `ty-bg-*` is for small accents (a callout box, a highlighted row, a status dot). Never for cards, and never to fake a button or badge.
 

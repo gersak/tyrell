@@ -14,9 +14,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/css/tyrell.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/css/tyrell-theme.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/dist/tyrell.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.29/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.29/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.29/dist/tyrell.js"></script>
     <script type="module" src="icons.js"></script>
 
     <style>
@@ -299,6 +299,11 @@
         box-shadow: inset 0 -2px 0 oklch(0 0 0 / 0.15);
       }
 
+      /* Phone nav: a strip with the current section; the drawer holds the rest. */
+      .nav-strip {
+        display: none;
+      }
+
       /* Below 900px the sidebar turns into a horizontal strip on top. */
 
       @media (max-width: 900px) {
@@ -330,12 +335,26 @@
             display: none;
         }
 
-        .sidebar .menu {
-            display: flex;
+        .sidebar {
+            overflow: visible;
+            padding-block: 0;
         }
 
-        .sidebar .menu a {
-            white-space: nowrap;
+        .sidebar .menu {
+            display: none;
+        }
+
+        .nav-drawer .menu {
+            display: grid;
+        }
+
+        .nav-strip {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-width: 0;
         }
 
         .topbar,
@@ -345,6 +364,129 @@
 
         .pagination > span:first-child {
             flex-basis: 100%;
+        }
+      }
+
+      /* Narrow phones: the filter labels need the room their leading icons take */
+      @media (max-width: 380px) {
+        .filters ty-button > ty-icon[slot="start"] {
+          display: none;
+        }
+      }
+
+
+      .nav-current {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+        white-space: nowrap;
+      }
+
+            /* Below 900px the sidebar turns into a horizontal strip on top. */
+
+      @media (max-width: 900px) {
+        .app {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .sidebar {
+            position: static;
+            height: auto;
+            flex-direction: row;
+            align-items: center;
+            padding: 8px 12px;
+            overflow-x: auto;
+            border-right: 0;
+            border-bottom: 1px solid var(--ty-elevated-border);
+            scrollbar-width: none;
+        }
+
+        .sidebar .brand {
+            padding: 0 8px 0 0;
+        }
+
+        .sidebar .brand-name,
+          .sidebar .menu-label,
+          .sidebar .sidebar-footer,
+          .sidebar .menu.sidebar-footer,
+          .sidebar .hide-mobile {
+            display: none;
+        }
+
+        .sidebar {
+            overflow: visible;
+        }
+
+        .sidebar .menu {
+            display: none;
+        }
+
+        .nav-drawer .menu {
+            display: grid;
+        }
+
+        .nav-strip {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .topbar,
+          .page {
+            padding-inline: 16px;
+        }
+
+        .pagination > span:first-child {
+            flex-basis: 100%;
+        }
+      }
+
+      /* Drawer from the left edge (ty-modal is centered by default) */
+      ty-modal.nav-drawer::part(dialog) {
+        top: 0;
+        left: 0;
+        right: auto;
+        transform: none;
+        padding: 0;
+        height: 100dvh;
+        max-height: 100dvh;
+        animation: nav-in 0.24s ease-out;
+      }
+
+      @keyframes nav-in {
+        from {
+          translate: -100% 0;
+        }
+      }
+
+      .nav-drawer .modal-panel {
+        display: flex;
+        flex-direction: column;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        border-radius: 0;
+        border-width: 0 1px 0 0;
+      }
+
+      .nav-drawer .modal-body {
+        flex: 1;
+        align-content: start;
+        overflow-y: auto;
+        padding: 8px 12px;
+      }
+
+      .nav-drawer .modal-panel > footer {
+        justify-content: flex-start;
+      }
+
+      @media (min-width: 901px) {
+        ty-modal.nav-drawer {
+          display: none;
         }
       }
 
@@ -1273,9 +1415,9 @@
       - Tabs (ty-tabs): Board / Calendar / Media / List                     #views
       - Kanban: cards drag within and between columns (ty-sortable group),
         each column scrolls (ty-scroll-container), card menu with a submenu
-        (ty-popup), right-click opens it too                                #board
+        (ty-popup), right-click opens it too                                #board-lanes
       - Publishing calendar: ty-calendar with custom day content            #pub-calendar
-      - Media library: drop zone (ty-file-upload) + image cards             #media
+      - Media library: drop zone (ty-file-upload) + image cards             #media-panel
       - Table of posts                                                      #post-table
       - Activity feed in a ty-scroll-container, style guide accordion       #activity, #style-guide
       - Publish wizard in a modal (ty-wizard + ty-step): maxlength, slug
@@ -1302,6 +1444,13 @@
           <a href="#"><ty-icon name="mail" size="sm"></ty-icon> Newsletter</a>
           <a href="#"><ty-icon name="megaphone" size="sm"></ty-icon> Social</a>
         </nav>
+
+        <!-- Phones: the sidebar is a strip: the current space and a button that opens the
+             same sections in a drawer (#nav-drawer). -->
+        <div class="nav-strip">
+          <span class="nav-current"><ty-icon name="newspaper" size="sm"></ty-icon> Blog <ty-tag size="xs" flavor="primary">8</ty-tag></span>
+          <ty-button action appearance="ghost" size="lg" aria-label="Menu" id="nav-open"><ty-icon name="menu"></ty-icon></ty-button>
+        </div>
 
         <div class="sidebar-footer">
           <ty-button appearance="ghost" wide size="lg" aria-label="Account menu">
@@ -1387,7 +1536,7 @@
               <ty-tab id="board" label="Board">
                 <!-- Lanes share group="board", so cards move between them. ty-sortable
                      only reports the move (ty-sortable-change); the script applies it. -->
-                <div class="board" id="board">
+                <div class="board" id="board-lanes">
                 <section class="column" aria-label="Ideas">
                   <header>
                     <ty-icon name="lightbulb" size="sm" class="ty-text-"></ty-icon> Ideas
@@ -1538,7 +1687,7 @@
               </ty-tab>
 
               <ty-tab id="media" label="Media">
-                <div class="media-view" id="media">
+                <div class="media-view" id="media-panel">
                   <ty-file-upload id="upload" name="media" multiple accept="image/*" placeholder="Drop images here, or click to browse"></ty-file-upload>
                   <div class="media-grid" id="media-grid">
                     <figure class="media"><div class="thumb ty-bg-primary ty-text-primary"><ty-icon name="image" size="lg"></ty-icon></div><figcaption><strong>rijeka-press-room.jpg</strong><span class="faint">2.4 MB · Interview</span></figcaption></figure>
@@ -1635,6 +1784,29 @@
     </template>
 
     <!-- Publish: a wizard in a modal. Next checks the current step's fields only. -->
+    <!-- Phone navigation: a drawer from the left with every section and the account -->
+    <ty-modal id="nav-drawer" class="nav-drawer" label="Menu" close-label="Close">
+      <div class="modal-panel">
+        <header class="row" style="justify-content: space-between; padding-bottom: 8px">
+          <a class="brand" href="#"><span class="brand-mark"><ty-icon name="kanban" size="sm"></ty-icon></span><span class="brand-name">Pipeline</span></a>
+          <ty-button action appearance="ghost" size="md" aria-label="Close" data-close><ty-icon name="x"></ty-icon></ty-button>
+        </header>
+        <nav class="menu modal-body" aria-label="Main">
+          <a href="#" aria-current="page"><ty-icon name="layout-dashboard" size="sm"></ty-icon> Plan</a>
+          <a href="#"><ty-icon name="chart-line" size="sm"></ty-icon> Analytics</a>
+          <a href="#"><ty-icon name="users" size="sm"></ty-icon> Contributors</a>
+          <div class="menu-label">Spaces</div>
+          <a href="#" aria-current="true"><ty-icon name="newspaper" size="sm"></ty-icon> Blog <ty-tag size="xs" flavor="primary">8</ty-tag></a>
+          <a href="#"><ty-icon name="mail" size="sm"></ty-icon> Newsletter</a>
+          <a href="#"><ty-icon name="megaphone" size="sm"></ty-icon> Social</a>
+        </nav>
+        <footer class="row" style="justify-content: flex-start">
+          <span class="avatar avatar-sm ty-bg-primary ty-text-primary">JL</span>
+          <strong class="ty-text+">Jana Lovrić</strong>
+        </footer>
+      </div>
+    </ty-modal>
+
     <ty-modal id="publish" label="New post" sheet>
       <form class="modal-panel" id="publish-form" style="width: min(640px, calc(100vw - 32px))" novalidate>
         <header>
@@ -1693,7 +1865,7 @@
             </ty-step>
             <ty-step id="review" label="Review">
               <div class="wizard-step">
-                <dl class="review" id="review"></dl>
+                <dl class="review" id="review-list"></dl>
               </div>
             </ty-step>
           </ty-wizard>
@@ -1738,7 +1910,7 @@
       }
 
       // ---------- Board ----------
-      const board = document.getElementById("board");
+      const board = document.getElementById("board-lanes");
       const lanes = [...board.querySelectorAll("ty-sortable")];
       // A clean copy before menus are added: new posts are stamped from it.
       const blankPost = board.querySelector(".post").cloneNode(true);
@@ -1886,7 +2058,7 @@
           ["Tags", data.getAll("tags").join(", ") || "none"],
           ["Publishes", new Date(data.get("publish")).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" })],
         ];
-        const review = document.getElementById("review");
+        const review = document.getElementById("review-list");
         review.replaceChildren();
         for (const [k, v] of rows) {
           const dt = document.createElement("dt");
@@ -1942,6 +2114,11 @@
     </a>
     <script>
       if (window === window.top) document.getElementById("gallery-link").hidden = false;
+
+      // Phone nav drawer
+      const navDrawer = document.getElementById("nav-drawer");
+      document.getElementById("nav-open").addEventListener("click", () => navDrawer.show());
+      navDrawer.querySelector("[data-close]").addEventListener("click", () => navDrawer.hide());
     </script>
   </body>
 </html>

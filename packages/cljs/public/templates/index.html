@@ -13,9 +13,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/css/tyrell.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/css/tyrell-theme.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.27/dist/tyrell.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.29/css/tyrell.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.29/css/tyrell-theme.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/tyrell-components@1.0.0-rc.29/dist/tyrell.js"></script>
     <script type="module" src="icons.js"></script>
 
     <style>
@@ -105,18 +105,48 @@
 
       [hidden] { display: none !important; }
 
+      /* Search, the most used tags, then "All tags" with the rest in a popup. */
       .finder {
-        display: grid;
-        gap: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 8px;
         padding-top: 32px;
       }
 
-      .finder ty-input { max-width: 420px; }
+      .finder ty-input { flex: 1 1 260px; max-width: 360px; margin-right: 4px; }
 
-      .tags {
+      .tags { display: contents; }
+
+      .finder ty-tag, .tag-panel ty-tag { cursor: pointer; user-select: none; }
+
+      /* The check only on a tag that is filtering. */
+      ty-tag[data-tag]:not([flavor="primary"]) > ty-icon { display: none; }
+
+      .tag-count { margin-left: 5px; font-variant-numeric: tabular-nums; opacity: 0.55; }
+
+      .tag-panel {
+        display: grid;
+        gap: 12px;
+        width: min(340px, calc(100vw - 32px));
+        padding: 14px;
+        border-radius: 12px;
+      }
+
+      .tag-panel .panel-head {
         display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ty-text-strong);
+      }
+
+      .tag-panel .list { display: flex; flex-wrap: wrap; gap: 6px; }
+
+      @media (max-width: 640px) {
+        .finder ty-input { flex-basis: 100%; max-width: none; margin-right: 0; }
       }
 
       .chips ty-tag { cursor: pointer; }
@@ -285,11 +315,26 @@
       </div>
 
       <div class="finder">
-        <ty-input type="search" id="q" size="md" placeholder="Search by name, tag, component or pattern" aria-label="Search starters">
+        <ty-input type="search" id="q" size="md" placeholder="Search starters, components, patterns" aria-label="Search starters">
           <ty-icon slot="start" name="search" size="sm"></ty-icon>
         </ty-input>
         <div class="tags" id="tags" role="group" aria-label="Filter by tag"></div>
+        <ty-tag clickable size="md" id="all-tags" aria-label="All tags">
+          <ty-icon slot="start" name="tags" size="xs"></ty-icon>
+          <span id="all-tags-label">All tags</span>
+          <ty-icon slot="end" name="chevron-down" size="xs"></ty-icon>
+          <ty-popup placement="bottom-end">
+            <div class="ty-floating tag-panel">
+              <div class="panel-head">
+                <span>Filter by tag</span>
+                <ty-button size="sm" appearance="ghost" id="clear-tags"><ty-icon slot="start" name="x" size="xs"></ty-icon>Clear</ty-button>
+              </div>
+              <div class="list" id="tag-list" role="group" aria-label="All tags"></div>
+            </div>
+          </ty-popup>
+        </ty-tag>
       </div>
+      <template id="tag-chip"><ty-tag clickable size="md"><ty-icon slot="start" name="check" size="xs"></ty-icon></ty-tag></template>
 
       <section aria-labelledby="official" id="official-section">
         <div class="section-head">
@@ -411,15 +456,25 @@ https://github.com/gersak/tyrell/blob/master/packages/cljs/public/templates/ledg
       // Most used first; a tag only one starter has is still worth a button once there are many.
       const counts = new Map();
       for (const t of templates) for (const tag of t.tags ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
-      for (const [tag, n] of [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
-        const b = document.createElement("ty-button");
-        b.setAttribute("size", "sm");
-        b.setAttribute("appearance", "outlined");
-        b.setAttribute("pill", "");
-        b.dataset.tag = tag;
-        b.textContent = tag;
-        tagBar.append(b);
-      }
+      const byUse = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      const TOP = 4; // shown beside the search; every tag is in the "All tags" popup
+      const chip = (tag, n) => {
+        const c = document.getElementById("tag-chip").content.firstElementChild.cloneNode(true);
+        c.dataset.tag = tag;
+        c.append(tag);
+        if (n) { const s = document.createElement("span"); s.className = "tag-count"; s.textContent = n; c.append(s); }
+        return c;
+      };
+      const tagList = document.getElementById("tag-list");
+      for (const [tag, n] of byUse) tagList.append(chip(tag, n));
+      const allTags = document.getElementById("all-tags");
+      const allLabel = document.getElementById("all-tags-label");
+      // The row: the most used tags plus any active one the popup chose.
+      const renderBar = () => {
+        const inline = byUse.slice(0, TOP).map(([t]) => t);
+        for (const t of active) if (!inline.includes(t)) inline.push(t);
+        tagBar.replaceChildren(...inline.map((t) => chip(t)));
+      };
 
       const cards = [...document.querySelectorAll("a.card[data-find]")];
       const apply = () => {
@@ -431,10 +486,13 @@ https://github.com/gersak/tyrell/blob/master/packages/cljs/public/templates/ledg
           c.hidden = !ok;
           shown += ok;
         }
-        for (const b of tagBar.children) {
+        renderBar();
+        for (const b of document.querySelectorAll(".finder ty-tag[data-tag], #tag-list ty-tag")) {
           b.setAttribute("aria-pressed", active.has(b.dataset.tag));
           b.setAttribute("flavor", active.has(b.dataset.tag) ? "primary" : "neutral");
         }
+        allLabel.textContent = active.size ? `All tags · ${active.size}` : "All tags";
+        allTags.setAttribute("flavor", active.size ? "primary" : "neutral");
         const filtering = words.length || active.size;
         for (const id of ["official", "community"]) {
           const list = document.getElementById(`${id}-list`);
@@ -451,6 +509,8 @@ https://github.com/gersak/tyrell/blob/master/packages/cljs/public/templates/ledg
       const toggle = (tag) => { active.has(tag) ? active.delete(tag) : active.add(tag); apply(); };
       q.addEventListener("input", apply);
       tagBar.addEventListener("click", (e) => { const b = e.target.closest("[data-tag]"); if (b) toggle(b.dataset.tag); });
+      tagList.addEventListener("click", (e) => { const b = e.target.closest("[data-tag]"); if (b) toggle(b.dataset.tag); });
+      document.getElementById("clear-tags").addEventListener("click", () => { active.clear(); apply(); });
       // A chip on a card filters instead of opening the starter.
       document.addEventListener("click", (e) => {
         const chip = e.target.closest(".chips [data-tag]");
